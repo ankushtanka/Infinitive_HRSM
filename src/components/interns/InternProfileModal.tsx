@@ -155,13 +155,29 @@ export function InternProfileModal({ intern, mentorName, onClose, onEdit }: Inte
               <Field label="Start Date" value={formatDate(internship.startDate || String(intern.joiningDate || '').slice(0, 10))} />
               <Field label="Planned End Date" value={formatDate(internship.endDate)} />
               {internship.extendedEndDate && internship.extendedEndDate !== internship.endDate && (
-                <Field label="Extended Till (leave)" value={<span className="font-semibold text-orange-700">{formatDate(internship.extendedEndDate)}</span>} />
+                <Field label="Extended Till (leave / WFH rules)" value={<span className="font-semibold text-orange-700">{formatDate(internship.extendedEndDate)}</span>} />
               )}
               <Field label="Internship Ends" value={formatDate(endDate)} />
               <Field label="Department" value={show(intern.department)} />
               <Field label="Designation" value={show(intern.designation)} />
               <Field label="Mentor / Reporting Manager" value={mentorName || <span className="font-semibold text-amber-600">Not assigned</span>} />
               <Field label="Work Location" value={show(intern.location)} />
+              {Array.isArray((internship as any).extensions) && (internship as any).extensions.length > 0 && (
+                <div className="col-span-2">
+                  <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-400">Extension History</p>
+                  <ul className="mt-1.5 space-y-1.5">
+                    {[...(internship as any).extensions].reverse().map((e: any, i: number) => (
+                      <li
+                        key={`${e.sourceType}-${e.sourceId}-${i}`}
+                        className="flex items-start justify-between gap-3 rounded-lg border border-orange-100 bg-orange-50/50 px-3 py-2 text-xs"
+                      >
+                        <span className="text-slate-700">{String(e.reason || 'Internship extended')}</span>
+                        <span className="shrink-0 font-bold text-orange-700">+{Number(e.days) || 0} days</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
             </div>
           )}
 

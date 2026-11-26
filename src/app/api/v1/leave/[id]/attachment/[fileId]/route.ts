@@ -65,10 +65,16 @@ export async function GET(
       return NextResponse.json({ success: false, message: 'Attachment file not found in storage.' }, { status: 404 });
     }
 
+    // Only PDFs and images open in the browser; anything else (or older uploads with an unchecked type) downloads
+    const contentType = String(fileResult.contentType || '').toLowerCase();
+    const inlineSafe = ['application/pdf', 'image/jpeg', 'image/png', 'image/webp', 'image/gif'].includes(contentType);
+    const filename = String(fileResult.filename || leaveDoc.attachmentName || 'document').replace(/[\r\n"]/g, '_');
+
     return new NextResponse(fileResult.stream as any, {
       headers: {
-        'Content-Type': fileResult.contentType || 'application/octet-stream',
-        'Content-Disposition': `inline; filename="${encodeURIComponent(fileResult.filename || leaveDoc.attachmentName || 'document')}"`,
+        'Content-Type': inlineSafe ? contentType : 'application/octet-stream',
+        'Content-Disposition': `${inlineSafe ? 'inline' : 'attachment'}; filename*=UTF-8''${encodeURIComponent(filename)}`,
+        'X-Content-Type-Options': 'nosniff',
         'Cache-Control': 'private, max-age=3600',
       },
     });

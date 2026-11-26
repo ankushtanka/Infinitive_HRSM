@@ -316,22 +316,22 @@ export default function ManagerDashboardPage() {
   }, [fetchDashboardData]);
 
   // Handle Manager Self Check-In / Check-Out
-    const handleManagerClock = async (action: 'CLOCK_IN' | 'CLOCK_OUT') => {
+  const handleManagerClock = async (action: 'CLOCK_IN' | 'CLOCK_OUT') => {
     setIsClocking(true);
     try {
       // Check In asks "Office or Work From Home" and checks the location; Check Out sends the location for the record
       const result = action === 'CLOCK_IN' ? await openCheckInDialog() : await openCheckOutDialog();
       if (!result) return; // dialog closed
       if (result.success) {
-        if (action === 'CLOCK_IN') {
+        // Live tracking runs only for office days, never from home
+        if (action === 'CLOCK_IN' && result.data?.workMode !== 'WFH') {
           fetch('/api/v1/tracking/start', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ consent: true }),
           }).catch(() => {});
-        } else {
-          fetch('/api/v1/tracking/stop', {
-            method: 'POST',
+        } else if (action === 'CLOCK_OUT') {
+          fetch('/api/v1/tracking/stop', {            method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({}),
           }).catch(() => {});
@@ -1092,8 +1092,13 @@ export default function ManagerDashboardPage() {
                                     ? 'bg-blue-50 text-blue-700 border-blue-200'
                                     : emp.todayAttendance.status === 'Late'
                                     ? 'bg-amber-50 text-amber-700 border-amber-200'
-                                    : 'bg-slate-100 text-slate-600 border-slate-200'
-                                }`}
+                                    : emp.todayAttendance.status === 'Work From Home' || emp.todayAttendance.status === 'WFH (Pending)'
+                                    ? 'bg-sky-50 text-sky-700 border-sky-200'
+                                    : emp.todayAttendance.status === 'Half Day'
+                                    ? 'bg-violet-50 text-violet-700 border-violet-200'
+                                    : emp.todayAttendance.status === 'Absent'
+                                    ? 'bg-rose-50 text-rose-700 border-rose-200'
+                                    : 'bg-slate-100 text-slate-600 border-slate-200'                                }`}
                               >
                                 {emp.todayAttendance.status || 'Not Marked'}
                               </span>

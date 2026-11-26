@@ -618,7 +618,6 @@ export const EditEmployeeModal: React.FC<EditEmployeeModalProps> = ({
                     <option value="Full-time">Full-time</option>
                     <option value="Part-time">Part-time</option>
                     <option value="Contract">Contract</option>
-                    <option value="Intern">Intern</option>
                     <option value="Temporary">Temporary</option>
                   </select>
                 </div>

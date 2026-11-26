@@ -16,6 +16,7 @@ import {
 } from '@/lib/attendanceAlerts';
 import { startAttendanceAlertsCronJob } from '@/jobs/attendanceAlertsJob';
 import { parseGeo } from '@/lib/geo';
+import { getShiftTimeSlots } from '@/lib/leaveUtils';
 import {
   checkOfficeLocation,
   isLateCheckIn,
@@ -61,12 +62,23 @@ export async function GET(req: NextRequest) {
     const monthParam = searchParams.get('month'); // YYYY-MM
     const page = Math.max(1, parseInt(searchParams.get('page') || '1', 10));
     const limitParam = searchParams.get('limit');
-    const limit = Math.max(1, Math.min(100, parseInt(limitParam || '50', 10)));
+    // HR / admin screens list a whole date range at once
+    const maxLimit = ['SUPER_ADMIN', 'ADMIN', 'HR', 'MANAGER'].includes(auth.role) ? 1000 : 100;
+    const limit = Math.max(1, Math.min(maxLimit, parseInt(limitParam || '50', 10) || 50));
+    const fromParam = (searchParams.get('from') || '').trim();
+    const toParam = (searchParams.get('to') || '').trim();
+    const isIsoDay = (v: string) => /^\d{4}-\d{2}-\d{2}$/.test(v);
 
     let query: any = { organizationId: orgId };
     if (date) query.date = date;
-    if (monthParam) {
+    if (monthParam && /^\d{4}-\d{2}$/.test(monthParam)) {
       query.date = { $regex: `^${monthParam}` };
+    }
+    if (!date && (isIsoDay(fromParam) || isIsoDay(toParam))) {
+      query.date = {
+        ...(isIsoDay(fromParam) ? { $gte: fromParam } : {}),
+        ...(isIsoDay(toParam) ? { $lte: toParam } : {}),
+      };
     }
     if (employeeId) query.employeeId = employeeId;
     if (statusParam && statusParam !== 'All') query.status = statusParam;
@@ -217,13 +229,27 @@ export async function POST(req: NextRequest) {
         );
       }
 
+      // An approved half-day leave today: the person works the other half and checks in for it
+      const halfDayLeave = await db.collection('leaves').findOne({
+        organizationId: orgId,
+        employeeId: targetEmpId,
+        status: { $in: ['Approved', 'APPROVED'] },
+        startDate: { $lte: targetDate },
+        endDate: { $gte: targetDate },
+        durationType: { $in: ['HALF_DAY', 'CUSTOM_HOURS'] },
+      });
+
       const existingToday = await db.collection('attendance').findOne({
         organizationId: orgId,
         employeeId: targetEmpId,
         date: targetDate,
       });
-      const alreadyIn = hasPunch(existingToday?.checkIn) || hasPunch(existingToday?.checkInTime);
-      const alreadyOut = hasPunch(existingToday?.checkOut) || hasPunch(existingToday?.checkOutTime);
+      // Older half-day leave rows were written with expected times but no real check-in: not a punch
+      const isLeavePlaceholder = Boolean(
+        existingToday && existingToday.leaveId && !existingToday.checkInTime && existingToday.status === 'Half Day'
+      );
+      const alreadyIn = !isLeavePlaceholder && (hasPunch(existingToday?.checkIn) || hasPunch(existingToday?.checkInTime));
+      const alreadyOut = !isLeavePlaceholder && (hasPunch(existingToday?.checkOut) || hasPunch(existingToday?.checkOutTime));
       if (alreadyIn && !alreadyOut) {
         return NextResponse.json(
           { success: false, message: 'You are already checked in for today.' },
@@ -276,8 +302,14 @@ export async function POST(req: NextRequest) {
         wfhStatus = wfhRequest?.status === 'Approved' ? 'APPROVED' : 'PENDING';
       }
 
-      const isLate = isLateCheckIn(attRules, nowTimeStr);
-      const calculatedStatus = workMode === 'WFH' ? 'Work From Home' : isLate ? 'Late' : 'Present';
+      // First half on leave: the working day starts with the second half
+      const halfDaySession = halfDayLeave ? (halfDayLeave.session === 'SECOND_HALF' ? 'SECOND_HALF' : 'FIRST_HALF') : null;
+      const lateRules =
+        halfDayLeave && halfDayLeave.durationType === 'HALF_DAY' && halfDaySession === 'FIRST_HALF'
+          ? { ...attRules, workStartTime: getShiftTimeSlots(attRules).secondHalf.startTime }
+          : attRules;
+      const isLate = isLateCheckIn(lateRules, nowTimeStr);
+      const calculatedStatus = halfDayLeave ? 'Half Day' : workMode === 'WFH' ? 'Work From Home' : isLate ? 'Late' : 'Present';
 
       const clockInDoc: Record<string, any> = {
         organizationId: orgId,
@@ -298,6 +330,9 @@ export async function POST(req: NextRequest) {
         geo: geoDoc,
         checkOutGeo: null,
         workingHours: 0,
+        ...(halfDayLeave
+          ? { leaveId: String(halfDayLeave._id), leaveSession: halfDaySession, notes: existingToday?.notes || `Approved Half-Day Leave (${halfDayLeave.leaveType})` }
+          : {}),
         updatedAt: now,
       };
 
@@ -361,8 +396,8 @@ export async function POST(req: NextRequest) {
       }
 
       let message = isLate ? `Checked in at ${nowTimeStr} (marked Late).` : `Checked in at ${nowTimeStr}.`;
-      if (workMode === 'OFFICE' && officeName) message = `${message} Location: ${officeName}.`;
-      if (workMode === 'WFH') {
+      if (halfDayLeave) message = `${message} Half-day leave today (${halfDaySession === 'FIRST_HALF' ? 'first half' : 'second half'}).`;
+      if (workMode === 'OFFICE' && officeName) message = `${message} Location: ${officeName}.`;      if (workMode === 'WFH') {
         message = wfhStatus === 'APPROVED'
           ? `${message} Work From Home (already approved).`
           : `${message} Work From Home is waiting for approval from your mentor / HR.`;
@@ -383,7 +418,10 @@ export async function POST(req: NextRequest) {
         date: targetDate,
       });
 
-      if (!existingToday || (!hasPunch(existingToday.checkIn) && !hasPunch(existingToday.checkInTime))) {
+      const outPlaceholder = Boolean(
+        existingToday && existingToday.leaveId && !existingToday.checkInTime && existingToday.status === 'Half Day'
+      );
+      if (!existingToday || outPlaceholder || (!hasPunch(existingToday.checkIn) && !hasPunch(existingToday.checkInTime))) {
         return NextResponse.json(
           { success: false, message: 'Cannot check out without checking in first.' },
           { status: 400 }
@@ -494,12 +532,27 @@ export async function POST(req: NextRequest) {
 
     const allowedStatuses = ['Present', 'Absent', 'Late', 'Half Day', 'Early Leave', 'Work From Home', 'On Leave'];
     const manualStatus = typeof status === 'string' ? status : 'Present';
+    // Absent / On Leave have no punch times and no hours
+    const noPunch = manualStatus === 'Absent' || manualStatus === 'On Leave';
     const validTime = (value: unknown) => typeof value === 'string' && /^(0?[1-9]|1[0-2]):[0-5]\d\s?(AM|PM)$/i.test(value.trim());
-    const checkInValue = typeof checkIn === 'string' ? checkIn.trim() : '09:00 AM';
-    const checkOutValue = typeof checkOut === 'string' ? checkOut.trim() : '06:00 PM';
-    const workingHoursValue = Number(body.workingHours ?? 8);
-    if (!allowedStatuses.includes(manualStatus) || !validTime(checkInValue) || !validTime(checkOutValue) || !Number.isFinite(workingHoursValue) || workingHoursValue < 0 || workingHoursValue > 24) {
-      return NextResponse.json({ success: false, message: 'Attendance status, time, or working-hours value is invalid.' }, { status: 400 });
+    const checkInValue = noPunch ? '--:--' : typeof checkIn === 'string' ? checkIn.trim() : '10:00 AM';
+    const checkOutValue = noPunch ? '--:--' : typeof checkOut === 'string' ? checkOut.trim() : '06:00 PM';
+    if (!allowedStatuses.includes(manualStatus) || (!noPunch && (!validTime(checkInValue) || !validTime(checkOutValue)))) {
+      return NextResponse.json({ success: false, message: 'Attendance status or check-in / check-out time is invalid (use e.g. 10:00 AM).' }, { status: 400 });
+    }
+    // Hours from the times minus the break, unless the caller sent them
+    const breakText = typeof body.breakDuration === 'string' ? body.breakDuration.toLowerCase() : '1 hr';
+    const breakMatch = breakText.match(/(\d+(?:\.\d+)?)\s*(h|hr|hrs|hour|hours|m|min|mins|minutes)/);
+    const breakHours = breakMatch ? (breakMatch[2].startsWith('h') ? Number(breakMatch[1]) : Number(breakMatch[1]) / 60) : 0;
+    const inMins = parseTimeToMinutes(checkInValue);
+    const outMins = parseTimeToMinutes(checkOutValue);
+    const computedHours =
+      noPunch || inMins === null || outMins === null || outMins <= inMins
+        ? 0
+        : Math.max(0, Math.round(((outMins - inMins) / 60 - breakHours) * 10) / 10);
+    const workingHoursValue = noPunch ? 0 : body.workingHours !== undefined && body.workingHours !== '' ? Number(body.workingHours) : computedHours;
+    if (!Number.isFinite(workingHoursValue) || workingHoursValue < 0 || workingHoursValue > 24) {
+      return NextResponse.json({ success: false, message: 'Working hours must be between 0 and 24.' }, { status: 400 });
     }
 
     // Direct manual attendance upsert (HR / Admin / Super Admin / permitted manager)
@@ -510,12 +563,16 @@ export async function POST(req: NextRequest) {
       date: targetDate,
       checkIn: checkInValue,
       checkOut: checkOutValue,
-      breakDuration: body.breakDuration || '1 hr',
+      // Manual times replace any punch timestamps, so lists show the times HR entered
+      checkInTime: null,
+      checkOutTime: null,
+      breakDuration: noPunch ? '--' : body.breakDuration || '1 hr',
       workingHours: workingHoursValue,
       status: manualStatus,
+      isLate: manualStatus === 'Late',
       workMode: manualStatus === 'Work From Home' ? 'WFH' : 'OFFICE',
-      method: method || 'Web',
-      location: location || (manualStatus === 'Work From Home' ? 'Work From Home' : 'Office HQ'),
+      ...(manualStatus === 'Work From Home' ? { wfhStatus: 'APPROVED' } : {}),
+      method: method || 'Web',      location: location || (manualStatus === 'Work From Home' ? 'Work From Home' : 'Office HQ'),
       updatedAt: now,
     };
 

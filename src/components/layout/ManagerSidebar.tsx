@@ -59,6 +59,7 @@ const managerNavSections: NavSection[] = [
   {
     category: 'TIME & ATTENDANCE',
     items: [
+      { name: 'Approvals', href: '/manager/approvals', icon: ShieldCheck },
       { name: 'Attendance', href: '/manager/attendance', icon: Clock },
       { name: 'Attendance Alerts', href: '/admin/attendance/alerts', icon: ShieldAlert },
       { name: 'Leave', href: '/manager/leave', icon: CalendarDays, badgeKey: 'leave' },

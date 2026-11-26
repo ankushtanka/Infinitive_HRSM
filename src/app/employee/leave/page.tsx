@@ -1,5 +1,7 @@
 'use client';
 import { Portal } from '@/components/modals/Portal';
+import { requiredProofFor, proofMessage, countsTowardInternLimit, extensionDaysFor } from '@/lib/internMonthlyPolicy';
+import { InternPolicyCard, fetchInternPolicy, type InternPolicyData } from '@/components/interns/InternPolicyCard';
 
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { AuthGuard } from '@/components/auth/AuthGuard';
@@ -76,8 +78,9 @@ interface PersonalLeaveItem {
   rejectionReason?: string;
   attachmentFileId?: string;
   attachmentName?: string;
+  proofType?: 'MEDICAL' | 'EXAM' | null;
   approver?: string;
-  history?: Array<{
+    history?: Array<{
     action: string;
     performedBy: string;
     role?: string;
@@ -106,6 +109,9 @@ export default function EmployeeLeavePage() {
   const [balances, setBalances] = useState<Record<string, LeaveBalanceCategory>>({});
   const [leaveTypes, setLeaveTypes] = useState<LeaveTypeOption[]>(DEFAULT_LEAVE_TYPES);
   const [myRequests, setMyRequests] = useState<PersonalLeaveItem[]>([]);
+  // Interns: monthly limit, intern leave types and internship dates (null for regular employees)
+  const [internPolicy, setInternPolicy] = useState<InternPolicyData | null>(null);
+  const isIntern = internPolicy?.isIntern === true;
 
   // Pagination & Filtering
   const [currentPage, setCurrentPage] = useState(1);
@@ -167,10 +173,28 @@ export default function EmployeeLeavePage() {
       customEndTime,
       shiftConfig: shiftSlots,
     });
-  }, [durationType, startDate, endDate, session, customStartTime, customEndTime, shiftSlots]);
+        }, [durationType, startDate, endDate, session, customStartTime, customEndTime, shiftSlots]);
+
+  // Proof (medical slip / exam time table) is an intern rule; regular employees keep the normal policy
+  const proofKindFor = useCallback((type: string) => (isIntern ? requiredProofFor(type) : null), [isIntern]);
+  const selectedProofKind = proofKindFor(selectedLeaveType);
+
+  // Intern: how much of this request goes over the free leave days of the month (from the server's usage)
+  const internOverPreview = useMemo(() => {
+    if (!isIntern || !internPolicy?.usage || !internPolicy.rules || !calculatedDurationDetails?.isValid || !startDate) return null;
+    if (!countsTowardInternLimit(selectedLeaveType)) return null;
+    if (startDate.slice(0, 7) !== internPolicy.month) return null;
+    const already = internPolicy.usage.leaveApproved + internPolicy.usage.leavePending;
+    const adding = calculatedDurationDetails.durationDays;
+    const limit = internPolicy.rules.leaveLimit;
+    const over = Math.max(0, already + adding - limit) - Math.max(0, already - limit);
+    if (over <= 0) return { over: 0, extensionDays: 0, free: Math.max(0, limit - already) };
+    return { over, extensionDays: extensionDaysFor(over, internPolicy.rules.leaveExtensionDays), free: Math.max(0, limit - already) };
+  }, [isIntern, internPolicy, calculatedDurationDetails, startDate, selectedLeaveType]);
 
   const fetchData = useCallback(async () => {
     setIsLoading(true);
+
     setIsError(false);
     try {
       const params = new URLSearchParams();
@@ -181,14 +205,16 @@ export default function EmployeeLeavePage() {
       params.append('page', String(currentPage));
       params.append('limit', String(pageSize));
 
-      const [balRes, typesRes, requestsRes] = await Promise.all([
+      const [balRes, typesRes, requestsRes, policy] = await Promise.all([
         fetch('/api/v1/leave/balances').catch(() => null),
         fetch('/api/v1/leave/types').catch(() => null),
         fetch(`/api/v1/leave?${params.toString()}`).catch(() => null),
+        fetchInternPolicy(),
       ]);
+      setInternPolicy(policy);
 
       if (balRes && balRes.ok) {
-        const balData = await balRes.json();
+                const balData = await balRes.json();
         if (balData.success && balData.data?.balances) {
           setBalances(balData.data.balances);
         }
@@ -223,6 +249,7 @@ export default function EmployeeLeavePage() {
   }, [filterStatus, filterLeaveType, filterUrgency, filterDurationType, currentPage, pageSize, selectedLeaveType]);
 
   const effectiveLeaveTypes = useMemo(() => {
+    if (isIntern && internPolicy?.leaveTypes?.length) return internPolicy.leaveTypes as LeaveTypeOption[];
     if (leaveTypes && leaveTypes.length > 0) return leaveTypes;
     if (balances && Object.keys(balances).length > 0) {
       return Object.keys(balances).map((name) => ({
@@ -234,7 +261,7 @@ export default function EmployeeLeavePage() {
       }));
     }
     return DEFAULT_LEAVE_TYPES;
-  }, [leaveTypes, balances]);
+  }, [leaveTypes, balances, isIntern, internPolicy]);
 
   useEffect(() => {
     fetchData();
@@ -273,8 +300,18 @@ export default function EmployeeLeavePage() {
       showToast(err.message || 'Error uploading file.', 'error');
     } finally {
       setIsUploading(false);
+      // Lets the same file be picked again after removing it
+      e.target.value = '';
     }
   };
+
+  // Remove attached file
+  const handleRemoveFile = () => {
+        setUploadedFileId(null);
+    setUploadedFileName(null);
+    setAttachmentFile(null);
+  };
+
 
   // Submit Leave Request
   const handleSubmitLeave = async (e: React.FormEvent) => {
@@ -293,6 +330,14 @@ export default function EmployeeLeavePage() {
       showToast(calculatedDurationDetails?.errorMessage || 'Invalid leave duration calculation.', 'error');
       return;
     }
+
+    // Intern medical / exam leave requires document upload
+    const proofKind = proofKindFor(selectedLeaveType);
+    if (proofKind && !uploadedFileId) {
+            showToast(proofMessage(proofKind), 'error');
+      return;
+    }
+
 
     setIsSubmitting(true);
     try {
@@ -471,10 +516,12 @@ export default function EmployeeLeavePage() {
             </div>
           ) : (
             <div className="space-y-6">
+              {/* Interns: monthly limit card instead of the yearly balance */}
+              {isIntern && <InternPolicyCard policy={internPolicy} />}
+
               {/* Leave Balance Cards */}
-              <div className="space-y-3">
-                <h2 className="text-xs font-bold uppercase tracking-wider text-slate-400">Leave Balance Summary</h2>
-                {balanceEntries.length === 0 ? (
+              <div className={`space-y-3 ${isIntern ? 'hidden' : ''}`}>
+                <h2 className="text-xs font-bold uppercase tracking-wider text-slate-400">Leave Balance Summary</h2>                {balanceEntries.length === 0 ? (
                   <div className="rounded-xl border border-dashed border-[#F0E4D6] bg-white p-6 text-center text-xs text-slate-400">
                     No leave balance available.
                   </div>
@@ -709,9 +756,8 @@ export default function EmployeeLeavePage() {
                                 <Eye className="h-3.5 w-3.5" />
                                 <span>Details</span>
                               </button>
-                              {(req.status === 'Pending' || req.status === 'Approved') && (
-                                <button
-                                  onClick={() => {
+                              {(req.status === 'Pending' || (req.status === 'Approved' && req.startDate > todayIST)) && (
+                                <button                                  onClick={() => {
                                     setRequestToCancel(req);
                                     setCancelModalOpen(true);
                                   }}
@@ -763,556 +809,710 @@ export default function EmployeeLeavePage() {
           )}
 
           {/* Apply for Leave Modal */}
+                    {/* Apply for Leave Modal */}
           {isApplyModalOpen && (
             <Portal>
-        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-xs">
-              <div className="w-full max-w-lg max-h-[92vh] overflow-y-auto rounded-2xl bg-white p-5 shadow-2xl text-xs text-slate-800 space-y-3.5 animate-fade-in">
-                <div className="flex items-center justify-between border-b border-[#F0E4D6] pb-3 font-bold text-sm text-slate-900">
-                  <div className="flex items-center gap-2">
-                    <CalendarDays className="h-4 w-4 text-[#C2410C]" />
-                    <span>Apply for Leave</span>
-                  </div>
-                  <button
-                    onClick={() => setIsApplyModalOpen(false)}
-                    className="rounded-lg p-1 text-slate-400 hover:text-slate-700 cursor-pointer"
-                  >
-                    <X className="h-4 w-4" />
-                  </button>
-                </div>
-
-                <form onSubmit={handleSubmitLeave} className="space-y-3.5">
-                  {/* Category Selection Dropdown */}
-                  <div>
-                    <div className="flex items-center justify-between mb-1">
-                      <label className="font-bold text-slate-900">Leave Category *</label>
-                      {selectedLeaveType && (
-                        <span className="text-[11px] font-bold text-[#C2410C] bg-[#FFF7ED] px-2 py-0.5 rounded-lg border border-[#FED7AA]">
-                          {balances[selectedLeaveType]?.remaining !== undefined
-                            ? `${balances[selectedLeaveType].remaining} day(s) balance available`
-                            : 'Available'}
-                        </span>
-                      )}
+              <div className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-xs animate-in fade-in duration-200">
+                <div className="w-full max-w-lg max-h-[92vh] overflow-y-auto rounded-2xl bg-white shadow-2xl text-xs text-slate-800 border border-slate-100 flex flex-col">
+                  
+                  {/* Clean Modal Header */}
+                  <div className="flex items-center justify-between border-b border-slate-100 px-6 py-4">
+                    <div className="flex items-center gap-2.5">
+                      <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-orange-50 text-orange-600 border border-orange-200/60">
+                        <CalendarDays className="h-4 w-4" />
+                      </div>
+                      <div>
+                        <h3 className="text-sm font-bold text-slate-900">Apply for Leave</h3>
+                        <p className="text-[11px] text-slate-400 font-medium">Submit your time-off request for review & approval</p>
+                      </div>
                     </div>
-                    <select
-                      required
-                      value={selectedLeaveType}
-                      onChange={(e) => setSelectedLeaveType(e.target.value)}
-                      className="mt-1 w-full rounded-xl border border-slate-300 bg-white p-2.5 text-xs font-bold text-slate-800 shadow-2xs focus:border-[#F97316] focus:ring-1 focus:ring-[#F97316] outline-none cursor-pointer"
+                    <button
+                      onClick={() => setIsApplyModalOpen(false)}
+                      className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700 transition-colors cursor-pointer"
                     >
-                      <option value="" disabled>-- Select Leave Category from Dropdown List --</option>
-                      {effectiveLeaveTypes.map((t) => {
-                        const remainingDays = balances[t.name]?.remaining;
-                        const balanceNotice = remainingDays !== undefined ? `${remainingDays} days left` : `${t.allowanceDays || 12} days/yr`;
-                        return (
-                          <option key={t.id || t.name} value={t.name}>
-                            {t.name} ({balanceNotice} • {t.isPaid ? 'Paid Leave' : 'Unpaid Leave'})
-                          </option>
-                        );
-                      })}
-                    </select>
+                      <X className="h-4 w-4" />
+                    </button>
                   </div>
 
-                  {/* Duration Type Segmented Tabs */}
-                  <div>
-                    <div className="flex items-center justify-between mb-1">
-                      <label className="font-bold text-slate-900">Leave Duration Type *</label>
-                      <button
-                        type="button"
-                        onClick={setQuickSameDay}
-                        className="text-[11px] font-bold text-[#EA580C] hover:text-[#C2410C] underline cursor-pointer"
-                      >
-                        ⚡ Apply for Today ({todayIST})
-                      </button>
-                    </div>
-
-                    <div className="grid grid-cols-3 gap-2 rounded-xl bg-slate-100 p-1">
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setDurationType('FULL_DAY');
-                          if (!endDate) setEndDate(startDate);
-                        }}
-                        className={`rounded-lg py-2 text-xs font-bold transition-all cursor-pointer ${
-                          durationType === 'FULL_DAY'
-                            ? 'bg-[#F97316] text-[#081220] font-bold shadow-xs'
-                            : 'text-slate-600 hover:text-slate-900'
-                        }`}
-                      >
-                        Full Day
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setDurationType('HALF_DAY');
-                          setEndDate(startDate);
-                        }}
-                        className={`rounded-lg py-2 text-xs font-bold transition-all cursor-pointer ${
-                          durationType === 'HALF_DAY'
-                            ? 'bg-[#F97316] text-[#081220] font-bold shadow-xs'
-                            : 'text-slate-600 hover:text-slate-900'
-                        }`}
-                      >
-                        Half Day (0.5)
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setDurationType('CUSTOM_HOURS');
-                          setEndDate(startDate);
-                        }}
-                        className={`rounded-lg py-2 text-xs font-bold transition-all cursor-pointer ${
-                          durationType === 'CUSTOM_HOURS'
-                            ? 'bg-[#F97316] text-[#081220] font-bold shadow-xs'
-                            : 'text-slate-600 hover:text-slate-900'
-                        }`}
-                      >
-                        Custom Hours
-                      </button>
-                    </div>
-                  </div>
-
-                  {/* Date Input(s) */}
-                  {durationType === 'FULL_DAY' ? (
-                    <div className="grid grid-cols-2 gap-3">
-                      <div>
-                        <label className="font-bold text-slate-900">Start Date *</label>
-                        <input
-                          type="date"
-                          required
-                          value={startDate}
-                          onChange={(e) => {
-                            setStartDate(e.target.value);
-                            if (!endDate || endDate < e.target.value) setEndDate(e.target.value);
-                          }}
-                          className="mt-1 w-full rounded-xl border border-[#F0E4D6] bg-slate-50 p-2.5 focus:border-[#F97316] focus:ring-1 focus:ring-[#F97316] focus:bg-white font-semibold"
-                        />
-                      </div>
-                      <div>
-                        <label className="font-bold text-slate-900">End Date *</label>
-                        <input
-                          type="date"
-                          required
-                          value={endDate}
-                          min={startDate}
-                          onChange={(e) => setEndDate(e.target.value)}
-                          className="mt-1 w-full rounded-xl border border-[#F0E4D6] bg-slate-50 p-2.5 focus:border-[#F97316] focus:ring-1 focus:ring-[#F97316] focus:bg-white font-semibold"
-                        />
-                      </div>
-                    </div>
-                  ) : (
+                  <form onSubmit={handleSubmitLeave} className="p-6 space-y-4">
+                    
+                    {/* Category Selection */}
                     <div>
-                      <label className="font-bold text-slate-900">Leave Date *</label>
-                      <div className="mt-1 flex items-center gap-2">
-                        <input
-                          type="date"
-                          required
-                          value={startDate}
-                          onChange={(e) => {
-                            setStartDate(e.target.value);
-                            setEndDate(e.target.value);
-                          }}
-                          className="flex-1 rounded-xl border border-[#F0E4D6] bg-slate-50 p-2.5 focus:border-[#F97316] focus:ring-1 focus:ring-[#F97316] focus:bg-white font-semibold"
-                        />
+                      <div className="flex items-center justify-between mb-1.5">
+                                                <label className="font-bold text-slate-800">Leave Category <span className="text-rose-500">*</span></label>
+                        {selectedLeaveType && !isIntern && (
+                          <span className="text-[10px] font-bold text-orange-700 bg-orange-50 border border-orange-200/80 px-2 py-0.5 rounded-full">
+                            {balances[selectedLeaveType]?.remaining !== undefined
+                              ? `${balances[selectedLeaveType].remaining} days available`
+                              : 'Available'}
+                          </span>
+                        )}
+                        {isIntern && internPolicy?.usage && (
+                          <span className="text-[10px] font-bold text-orange-700 bg-orange-50 border border-orange-200/80 px-2 py-0.5 rounded-full">
+                            {Math.max(0, internPolicy.usage.leaveLimit - internPolicy.usage.leaveApproved - internPolicy.usage.leavePending)} free day(s) left this month
+                          </span>
+                        )}
+                      </div>
+                      <select
+                        required
+                        value={selectedLeaveType}
+                        onChange={(e) => setSelectedLeaveType(e.target.value)}
+                        className="w-full rounded-xl border border-slate-200 bg-slate-50/50 p-2.5 text-xs font-semibold text-slate-800 focus:bg-white focus:border-orange-500 focus:ring-2 focus:ring-orange-500/10 outline-none cursor-pointer transition-all"
+                      >
+                        <option value="" disabled>-- Select Leave Category --</option>
+                        {effectiveLeaveTypes.map((t) => {
+                          if (isIntern) {
+                            return (
+                              <option key={t.id || t.name} value={t.name}>
+                                {t.name}
+                                {requiredProofFor(t.name) === 'MEDICAL' ? ' (medical slip needed)' : requiredProofFor(t.name) === 'EXAM' ? ' (exam time table needed, not counted)' : ''}
+                              </option>
+                            );
+                          }
+                          const remainingDays = balances[t.name]?.remaining;
+                          const balanceNotice = remainingDays !== undefined ? `${remainingDays} days left` : `${t.allowanceDays || 12} days/yr`;
+                          return (
+                            <option key={t.id || t.name} value={t.name}>
+                              {t.name} ({balanceNotice} • {t.isPaid ? 'Paid' : 'Unpaid'})
+                            </option>
+                          );
+                        })}
+                      </select>
+
+                      {/* Dynamic Proof Required Banner (interns) */}
+                      {(() => {
+                        const proofKind = selectedProofKind;
+                        if (proofKind === 'MEDICAL') {
+                          return (
+                            <div className="mt-2 flex items-start gap-2 rounded-xl border border-rose-200 bg-rose-50/70 p-2.5 text-[11px] text-rose-900 animate-in fade-in">
+                              <span className="text-sm">🏥</span>
+                              <div>
+                                <span className="font-bold">Medical Document Mandatory:</span>
+                                <span className="text-rose-700 ml-1">Doctor&apos;s prescription ya medical slip attach karna compulsory hai.</span>
+                              </div>
+                            </div>
+                          );
+                        }
+                        if (proofKind === 'EXAM') {
+                          return (
+                            <div className="mt-2 flex items-start gap-2 rounded-xl border border-indigo-200 bg-indigo-50/70 p-2.5 text-[11px] text-indigo-900 animate-in fade-in">
+                              <span className="text-sm">📚</span>
+                              <div>
+                                <span className="font-bold">Exam Schedule Mandatory:</span>
+                                <span className="text-indigo-700 ml-1">Exam time table / hall ticket attach karna compulsory hai. HR approve karega, monthly limit mein count nahi hoga.</span>
+                              </div>
+                            </div>
+                          );
+                        }
+                        return null;
+                      })()}
+                    </div>
+
+                    {/* Duration Type Segmented Tabs */}
+                    <div>
+                      <div className="flex items-center justify-between mb-1.5">
+                        <label className="font-bold text-slate-800">Duration Type <span className="text-rose-500">*</span></label>
+                        <button
+                          type="button"
+                          onClick={setQuickSameDay}
+                          className="text-[11px] font-bold text-orange-600 hover:text-orange-700 hover:underline cursor-pointer"
+                        >
+                          ⚡ Apply for Today ({todayIST})
+                        </button>
+                      </div>
+
+                      <div className="grid grid-cols-3 gap-1.5 rounded-xl bg-slate-100 p-1">
                         <button
                           type="button"
                           onClick={() => {
-                            setStartDate(todayIST);
-                            setEndDate(todayIST);
+                            setDurationType('FULL_DAY');
+                            if (!endDate) setEndDate(startDate);
                           }}
-                          className={`rounded-xl border px-3 py-2.5 text-xs font-bold cursor-pointer transition-all ${
-                            startDate === todayIST
-                              ? 'border-[#F97316] bg-[#FFF7ED] text-[#C2410C]'
-                              : 'border-[#F0E4D6] bg-white text-slate-600 hover:bg-slate-50'
+                          className={`rounded-lg py-2 text-xs font-bold transition-all cursor-pointer ${
+                            durationType === 'FULL_DAY'
+                              ? 'bg-white text-orange-600 shadow-xs'
+                              : 'text-slate-600 hover:text-slate-900'
                           }`}
                         >
-                          Today
+                          Full Day
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setDurationType('HALF_DAY');
+                            setEndDate(startDate);
+                          }}
+                          className={`rounded-lg py-2 text-xs font-bold transition-all cursor-pointer ${
+                            durationType === 'HALF_DAY'
+                              ? 'bg-white text-orange-600 shadow-xs'
+                              : 'text-slate-600 hover:text-slate-900'
+                          }`}
+                        >
+                          Half Day (0.5)
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setDurationType('CUSTOM_HOURS');
+                            setEndDate(startDate);
+                          }}
+                          className={`rounded-lg py-2 text-xs font-bold transition-all cursor-pointer ${
+                            durationType === 'CUSTOM_HOURS'
+                              ? 'bg-white text-orange-600 shadow-xs'
+                              : 'text-slate-600 hover:text-slate-900'
+                          }`}
+                        >
+                          Custom Hours
                         </button>
                       </div>
                     </div>
-                  )}
 
-                  {/* Half-Day Session Radio Cards */}
-                  {durationType === 'HALF_DAY' && (
-                    <div className="space-y-1.5">
-                      <label className="font-bold text-slate-900 block">Select Half-Day Session *</label>
-                      <div className="grid grid-cols-2 gap-2.5">
-                        <label
-                          className={`flex flex-col rounded-xl border p-3 cursor-pointer transition-all ${
-                            session === 'FIRST_HALF'
-                              ? 'border-[#F97316] bg-[#FFF7ED] text-[#C2410C] shadow-xs'
-                              : 'border-[#F0E4D6] bg-slate-50 hover:bg-slate-100'
-                          }`}
-                        >
-                          <div className="flex items-center justify-between">
-                            <span className="font-bold text-slate-900 flex items-center gap-1.5">
-                              <Sun className="h-4 w-4 text-amber-500" />
-                              <span>First Half</span>
-                            </span>
-                            <input
-                              type="radio"
-                              name="halfDaySession"
-                              value="FIRST_HALF"
-                              checked={session === 'FIRST_HALF'}
-                              onChange={() => setSession('FIRST_HALF')}
-                              className="accent-orange-500"
-                            />
-                          </div>
-                          <span className="text-[11px] font-bold text-[#C2410C] mt-1">
-                            {shiftSlots.firstHalf.startTime} - {shiftSlots.firstHalf.endTime}
-                          </span>
-                          <span className="text-[10px] text-slate-500 mt-0.5">Morning session (4.5 hrs)</span>
-                        </label>
-
-                        <label
-                          className={`flex flex-col rounded-xl border p-3 cursor-pointer transition-all ${
-                            session === 'SECOND_HALF'
-                              ? 'border-[#F97316] bg-[#FFF7ED] text-[#C2410C] shadow-xs'
-                              : 'border-[#F0E4D6] bg-slate-50 hover:bg-slate-100'
-                          }`}
-                        >
-                          <div className="flex items-center justify-between">
-                            <span className="font-bold text-slate-900 flex items-center gap-1.5">
-                              <Moon className="h-4 w-4 text-[#C2410C]" />
-                              <span>Second Half</span>
-                            </span>
-                            <input
-                              type="radio"
-                              name="halfDaySession"
-                              value="SECOND_HALF"
-                              checked={session === 'SECOND_HALF'}
-                              onChange={() => setSession('SECOND_HALF')}
-                              className="accent-orange-500"
-                            />
-                          </div>
-                          <span className="text-[11px] font-bold text-[#C2410C] mt-1">
-                            {shiftSlots.secondHalf.startTime} - {shiftSlots.secondHalf.endTime}
-                          </span>
-                          <span className="text-[10px] text-slate-500 mt-0.5">Afternoon session (4.5 hrs)</span>
-                        </label>
+                    {/* Date Pickers */}
+                    {durationType === 'FULL_DAY' ? (
+                      <div className="grid grid-cols-2 gap-3">
+                        <div>
+                          <label className="font-bold text-slate-700 block mb-1">Start Date <span className="text-rose-500">*</span></label>
+                          <input
+                            type="date"
+                            required
+                            value={startDate}
+                            onChange={(e) => {
+                              setStartDate(e.target.value);
+                              if (!endDate || endDate < e.target.value) setEndDate(e.target.value);
+                            }}
+                            className="w-full rounded-xl border border-slate-200 bg-slate-50/50 p-2.5 font-semibold text-slate-800 focus:bg-white focus:border-orange-500 focus:ring-2 focus:ring-orange-500/10 outline-none"
+                          />
+                        </div>
+                        <div>
+                          <label className="font-bold text-slate-700 block mb-1">End Date <span className="text-rose-500">*</span></label>
+                          <input
+                            type="date"
+                            required
+                            value={endDate}
+                            min={startDate}
+                            onChange={(e) => setEndDate(e.target.value)}
+                            className="w-full rounded-xl border border-slate-200 bg-slate-50/50 p-2.5 font-semibold text-slate-800 focus:bg-white focus:border-orange-500 focus:ring-2 focus:ring-orange-500/10 outline-none"
+                          />
+                        </div>
                       </div>
-                      <p className="text-[10px] text-slate-400">
-                        Assigned Shift: {shiftSlots.workStartTime} to {shiftSlots.workEndTime} (1 hr lunch break).
-                      </p>
-                    </div>
-                  )}
-
-                  {/* Custom Hours Interval */}
-                  {durationType === 'CUSTOM_HOURS' && (
-                    <div className="grid grid-cols-2 gap-3 rounded-xl border border-[#F0E4D6] bg-slate-50 p-3">
+                    ) : (
                       <div>
-                        <label className="font-bold text-slate-900">Start Time *</label>
-                        <input
-                          type="text"
-                          required
-                          value={customStartTime}
-                          placeholder="09:00 AM"
-                          onChange={(e) => setCustomStartTime(e.target.value)}
-                          className="mt-1 w-full rounded-xl border border-[#F0E4D6] bg-white p-2 text-xs font-semibold"
-                        />
+                        <label className="font-bold text-slate-700 block mb-1">Leave Date <span className="text-rose-500">*</span></label>
+                        <div className="flex items-center gap-2">
+                          <input
+                            type="date"
+                            required
+                            value={startDate}
+                            onChange={(e) => {
+                              setStartDate(e.target.value);
+                              setEndDate(e.target.value);
+                            }}
+                            className="flex-1 rounded-xl border border-slate-200 bg-slate-50/50 p-2.5 font-semibold text-slate-800 focus:bg-white focus:border-orange-500 focus:ring-2 focus:ring-orange-500/10 outline-none"
+                          />
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setStartDate(todayIST);
+                              setEndDate(todayIST);
+                            }}
+                            className={`rounded-xl border px-3.5 py-2.5 text-xs font-bold cursor-pointer transition-all ${
+                              startDate === todayIST
+                                ? 'border-orange-400 bg-orange-50 text-orange-700'
+                                : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
+                            }`}
+                          >
+                            Today
+                          </button>
+                        </div>
                       </div>
-                      <div>
-                        <label className="font-bold text-slate-900">End Time *</label>
-                        <input
-                          type="text"
-                          required
-                          value={customEndTime}
-                          placeholder="01:30 PM"
-                          onChange={(e) => setCustomEndTime(e.target.value)}
-                          className="mt-1 w-full rounded-xl border border-[#F0E4D6] bg-white p-2 text-xs font-semibold"
-                        />
-                      </div>
-                      <p className="col-span-2 text-[10px] text-slate-500">
-                        Time must fall within shift hours ({shiftSlots.workStartTime} - {shiftSlots.workEndTime}).
-                      </p>
-                    </div>
-                  )}
+                    )}
 
-                  {/* Urgent / Emergency Leave Priority Checkbox */}
-                  <div className="rounded-xl border border-amber-300 bg-amber-50/70 p-3 space-y-1">
-                    <label className="flex items-start gap-2.5 cursor-pointer">
+                    {/* Half-Day Session Selection */}
+                    {durationType === 'HALF_DAY' && (
+                      <div className="space-y-1.5">
+                        <label className="font-bold text-slate-800 block">Select Session <span className="text-rose-500">*</span></label>
+                        <div className="grid grid-cols-2 gap-2.5">
+                          <label
+                            className={`flex flex-col rounded-xl border p-2.5 cursor-pointer transition-all ${
+                              session === 'FIRST_HALF'
+                                ? 'border-orange-500 bg-orange-50/50 text-orange-900 shadow-xs'
+                                : 'border-slate-200 bg-slate-50/50 hover:bg-slate-100'
+                            }`}
+                          >
+                            <div className="flex items-center justify-between">
+                              <span className="font-bold flex items-center gap-1.5">
+                                <Sun className="h-3.5 w-3.5 text-amber-500" />
+                                <span>First Half</span>
+                              </span>
+                              <input
+                                type="radio"
+                                name="halfDaySession"
+                                value="FIRST_HALF"
+                                checked={session === 'FIRST_HALF'}
+                                onChange={() => setSession('FIRST_HALF')}
+                                className="accent-orange-500"
+                              />
+                            </div>
+                            <span className="text-[10px] text-slate-500 mt-1">
+                              {shiftSlots.firstHalf.startTime} - {shiftSlots.firstHalf.endTime} (Morning)
+                            </span>
+                          </label>
+
+                          <label
+                            className={`flex flex-col rounded-xl border p-2.5 cursor-pointer transition-all ${
+                              session === 'SECOND_HALF'
+                                ? 'border-orange-500 bg-orange-50/50 text-orange-900 shadow-xs'
+                                : 'border-slate-200 bg-slate-50/50 hover:bg-slate-100'
+                            }`}
+                          >
+                            <div className="flex items-center justify-between">
+                              <span className="font-bold flex items-center gap-1.5">
+                                <Moon className="h-3.5 w-3.5 text-indigo-500" />
+                                <span>Second Half</span>
+                              </span>
+                              <input
+                                type="radio"
+                                name="halfDaySession"
+                                value="SECOND_HALF"
+                                checked={session === 'SECOND_HALF'}
+                                onChange={() => setSession('SECOND_HALF')}
+                                className="accent-orange-500"
+                              />
+                            </div>
+                            <span className="text-[10px] text-slate-500 mt-1">
+                              {shiftSlots.secondHalf.startTime} - {shiftSlots.secondHalf.endTime} (Afternoon)
+                            </span>
+                          </label>
+                        </div>
+                      </div>
+                    )}
+
+                    {/* Custom Hours Interval */}
+                    {durationType === 'CUSTOM_HOURS' && (
+                      <div className="grid grid-cols-2 gap-3 rounded-xl border border-slate-200 bg-slate-50/50 p-3">
+                        <div>
+                          <label className="font-bold text-slate-700 block mb-1">Start Time <span className="text-rose-500">*</span></label>
+                          <input
+                            type="text"
+                            required
+                            value={customStartTime}
+                            placeholder="09:00 AM"
+                            onChange={(e) => setCustomStartTime(e.target.value)}
+                            className="w-full rounded-xl border border-slate-200 bg-white p-2 text-xs font-semibold outline-none focus:border-orange-500"
+                          />
+                        </div>
+                        <div>
+                          <label className="font-bold text-slate-700 block mb-1">End Time <span className="text-rose-500">*</span></label>
+                          <input
+                            type="text"
+                            required
+                            value={customEndTime}
+                            placeholder="01:30 PM"
+                            onChange={(e) => setCustomEndTime(e.target.value)}
+                            className="w-full rounded-xl border border-slate-200 bg-white p-2 text-xs font-semibold outline-none focus:border-orange-500"
+                          />
+                        </div>
+                      </div>
+                    )}
+
+                    {/* Calculated Duration & Sunday-skip Notice */}
+                    {calculatedDurationDetails && calculatedDurationDetails.isValid && (
+                      <div className="rounded-xl bg-orange-50/80 p-3 border border-orange-200/80 space-y-1 text-orange-950">
+                        <div className="flex items-center justify-between font-bold">
+                          <span>Calculated Duration:</span>
+                          <span className="text-sm font-black text-orange-600">
+                            {formatLeaveDurationText({
+                              durationDays: calculatedDurationDetails.durationDays,
+                              durationType: calculatedDurationDetails.durationType,
+                              session: calculatedDurationDetails.session,
+                              requestedHours: calculatedDurationDetails.requestedHours,
+                              requestedStartTime: calculatedDurationDetails.requestedStartTime,
+                              requestedEndTime: calculatedDurationDetails.requestedEndTime,
+                            })}
+                          </span>
+                        </div>
+                        <div className="flex items-center justify-between text-[10px] text-orange-800/80 font-medium pt-0.5 border-t border-orange-200/50">
+                          <span>Shift: {shiftSlots.workStartTime} - {shiftSlots.workEndTime}</span>
+                          <span>Sundays are excluded automatically</span>
+                        </div>
+                      </div>
+                    )}
+
+                    {/* Reason for Leave */}
+                    <div>
+                      <div className="flex items-center justify-between mb-1.5">
+                        <label className="font-bold text-slate-800">Reason for Leave <span className="text-rose-500">*</span></label>
+                      </div>
+
+                      <select
+                        value={selectedReasonTemplate}
+                        onChange={(e) => {
+                          const val = e.target.value;
+                          setSelectedReasonTemplate(val);
+                          if (val && val !== 'OTHER') {
+                            setReason(val);
+                          }
+                        }}
+                        className="w-full mb-1.5 rounded-xl border border-slate-200 bg-slate-50/50 p-2 font-semibold text-xs text-slate-700 focus:bg-white focus:border-orange-500 outline-none cursor-pointer"
+                      >
+                        <option value="">-- Choose Reason Template (Optional) --</option>
+                        <option value="Personal Emergency / Urgent Personal Matter">Personal Emergency / Urgent Personal Matter</option>
+                        <option value="Medical Sickness / Viral Fever / Unwell">Medical Sickness / Viral Fever / Unwell</option>
+                        <option value="Doctor Consultation / Clinic Appointment">Doctor Consultation / Clinic Appointment</option>
+                        <option value="Family Function / Wedding / Ceremony">Family Function / Wedding / Ceremony</option>
+                        <option value="Out of Station / Hometown Travel">Out of Station / Hometown Travel</option>
+                        <option value="Urgent Domestic Work / Home Maintenance">Urgent Domestic Work / Home Maintenance</option>
+                        <option value="Academic Exam / Certification Preparation">Academic Exam / Certification Preparation</option>
+                        <option value="OTHER">Other / Custom Reason (Type below)</option>
+                      </select>
+
+                      <textarea
+                        required
+                        placeholder="Please describe reason or details..."
+                        value={reason}
+                        onChange={(e) => {
+                          setReason(e.target.value);
+                          if (selectedReasonTemplate && e.target.value !== selectedReasonTemplate) {
+                            setSelectedReasonTemplate('OTHER');
+                          }
+                        }}
+                        rows={2}
+                        className="w-full rounded-xl border border-slate-200 bg-slate-50/50 p-2.5 font-medium text-xs text-slate-800 focus:border-orange-500 focus:bg-white outline-none"
+                      />
+                    </div>
+
+                    {/* Urgent Checkbox (Compact Sleek Design) */}
+                    <div className="flex items-center justify-between rounded-xl border border-slate-200 bg-slate-50/50 p-3">
+                      <div className="flex items-center gap-2">
+                        <Flame className={`h-4 w-4 ${isUrgent ? 'text-rose-500 fill-rose-500' : 'text-slate-400'}`} />
+                        <div>
+                          <p className="font-bold text-slate-800 text-xs">Mark as Urgent Leave</p>
+                          <p className="text-[10px] text-slate-500">Flags for fast management review (for emergencies)</p>
+                        </div>
+                      </div>
                       <input
                         type="checkbox"
                         checked={isUrgent}
                         onChange={(e) => setIsUrgent(e.target.checked)}
-                        className="mt-0.5 h-4 w-4 rounded accent-amber-600"
+                        className="h-4 w-4 rounded accent-orange-600 cursor-pointer"
                       />
-                      <div>
-                        <span className="font-bold text-amber-950 flex items-center gap-1">
-                          <Flame className="h-3.5 w-3.5 text-amber-600 fill-amber-500" />
-                          <span>Urgent / Emergency Leave (Priority Flag)</span>
-                        </span>
-                        <p className="text-[11px] text-amber-800 mt-0.5 leading-snug">
-                          Flags this request for immediate management review and allows same-day emergency applications without advance notice.
-                        </p>
-                      </div>
-                    </label>
-                  </div>
-
-                  {/* Duration & Shift Breakdown Banner */}
-                  {calculatedDurationDetails && calculatedDurationDetails.isValid && (
-                    <div className="rounded-xl bg-[#FFF7ED]/90 p-3 border border-[#FED7AA] space-y-1 text-orange-950">
-                      <div className="flex items-center justify-between font-bold">
-                        <span>Calculated Duration:</span>
-                        <span className="text-sm font-black text-orange-600">
-                          {formatLeaveDurationText({
-                            durationDays: calculatedDurationDetails.durationDays,
-                            durationType: calculatedDurationDetails.durationType,
-                            session: calculatedDurationDetails.session,
-                            requestedHours: calculatedDurationDetails.requestedHours,
-                            requestedStartTime: calculatedDurationDetails.requestedStartTime,
-                            requestedEndTime: calculatedDurationDetails.requestedEndTime,
-                          })}
-                        </span>
-                      </div>
-                      <div className="flex items-center justify-between text-[11px] text-slate-500 border-t border-[#FED7AA] pt-1">
-                        <span>Shift Schedule:</span>
-                        <span className="font-mono text-slate-700">
-                          {shiftSlots.workStartTime} - {shiftSlots.workEndTime} (8h work + 1h break)
-                        </span>
-                      </div>
-                    </div>
-                  )}
-
-                  {/* Reason for Leave with Dropdown List Selection */}
-                  <div>
-                    <div className="flex items-center justify-between mb-1">
-                      <label className="font-bold text-slate-900">Reason for Leave *</label>
-                      <span className="text-[10px] text-slate-400 font-medium">Select from dropdown or type below</span>
                     </div>
 
-                    {/* Predefined Reasons Dropdown List */}
-                    <select
-                      value={selectedReasonTemplate}
-                      onChange={(e) => {
-                        const val = e.target.value;
-                        setSelectedReasonTemplate(val);
-                        if (val && val !== 'OTHER') {
-                          setReason(val);
-                        }
-                      }}
-                      className="w-full mb-1.5 rounded-xl border border-slate-300 bg-slate-50 p-2 font-semibold text-xs text-slate-700 focus:bg-white focus:border-orange-500 focus:ring-1 focus:ring-orange-500/20 outline-none cursor-pointer"
-                    >
-                      <option value="">-- Choose Reason from Dropdown List --</option>
-                      <option value="Personal Emergency / Urgent Personal Matter">🚨 Personal Emergency / Urgent Personal Matter</option>
-                      <option value="Medical Sickness / Viral Fever / Unwell">🤒 Medical Sickness / Viral Fever / Unwell</option>
-                      <option value="Doctor Consultation / Clinic Appointment">🏥 Doctor Consultation / Clinic Appointment</option>
-                      <option value="Family Function / Wedding / Religious Ceremony">🎉 Family Function / Wedding / Ceremony</option>
-                      <option value="Out of Station / Hometown Travel">✈️ Out of Station / Hometown Travel</option>
-                      <option value="Urgent Domestic Work / Home Maintenance">🏠 Urgent Domestic Work / Home Maintenance</option>
-                      <option value="Government / Bank / Legal Documentation Work">🏛️ Government / Bank / Legal Work</option>
-                      <option value="Academic Exam / Certification Preparation">📚 Academic Exam / Certification Preparation</option>
-                      <option value="OTHER">✍️ Other / Custom Reason (Type below)</option>
-                    </select>
+                    {/* Modern Supporting Document Upload Zone */}
+                    {(() => {
+                      const proofKind = selectedProofKind;
+                      const isMandatory = Boolean(proofKind);                      const isMissing = isMandatory && !uploadedFileId;
 
-                    <textarea
-                      required
-                      placeholder="Provide details or reason for time off..."
-                      value={reason}
-                      onChange={(e) => {
-                        setReason(e.target.value);
-                        if (selectedReasonTemplate && e.target.value !== selectedReasonTemplate) {
-                          setSelectedReasonTemplate('OTHER');
-                        }
-                      }}
-                      rows={3}
-                      className="w-full rounded-xl border border-slate-300 bg-slate-50 p-2.5 font-medium text-xs text-slate-800 focus:border-orange-500 focus:bg-white focus:ring-1 focus:ring-orange-500/20 outline-none"
-                    />
-                  </div>
+                      return (
+                        <div className="space-y-1.5">
+                          <div className="flex items-center justify-between">
+                            <label className="font-bold text-slate-800">
+                              Supporting Document{' '}
+                              {isMandatory ? (
+                                <span className="text-rose-600 font-bold">* (Mandatory for {proofKind === 'MEDICAL' ? 'Medical' : 'Exam'})</span>
+                              ) : (
+                                <span className="text-slate-400 font-normal">(Optional)</span>
+                              )}
+                            </label>
+                            {isMissing && (
+                              <span className="text-[10px] font-bold text-rose-600 bg-rose-50 border border-rose-200 px-2 py-0.5 rounded-full">
+                                File Required
+                              </span>
+                            )}
+                          </div>
 
-                  {/* Attachment Upload */}
-                  <div>
-                    <label className="font-bold text-slate-900 block mb-1">Supporting Document (GridFS)</label>
-                    <div className="flex items-center gap-2">
-                      <label className="flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed border-slate-300 bg-slate-50 p-2.5 hover:bg-slate-100">
-                        <Upload className="h-4 w-4 text-slate-400" />
-                        <span className="text-slate-600 font-medium truncate max-w-[200px]">
-                          {isUploading ? 'Uploading to Vault...' : uploadedFileName || 'Choose File (Max 10MB)'}
-                        </span>
-                        <input type="file" onChange={handleFileUpload} className="hidden" accept=".pdf,.png,.jpg,.jpeg,.doc,.docx" />
-                      </label>
-                      {uploadedFileId && (
-                        <span className="rounded-full bg-emerald-100 p-1.5 text-emerald-700" title="File Uploaded">
-                          <CheckCircle2 className="h-4 w-4" />
-                        </span>
-                      )}
+                          {!uploadedFileId ? (
+                            <label
+                              className={`flex flex-col items-center justify-center gap-1.5 rounded-xl border-2 border-dashed p-4 transition-all cursor-pointer ${
+                                isMissing
+                                  ? 'border-rose-300 bg-rose-50/40 hover:bg-rose-50/70'
+                                  : 'border-slate-200 bg-slate-50/40 hover:bg-slate-50 hover:border-slate-300'
+                              }`}
+                            >
+                              <div className={`rounded-full p-2 ${isMissing ? 'bg-rose-100 text-rose-600' : 'bg-slate-100 text-slate-500'}`}>
+                                <Upload className="h-4 w-4" />
+                              </div>
+                              <div className="text-center">
+                                <span className="font-bold text-slate-700 block text-xs">
+                                  {isUploading
+                                    ? 'Uploading document...'
+                                    : isMandatory
+                                    ? `Upload ${proofKind === 'MEDICAL' ? 'Doctor Prescription / Medical Slip' : 'Exam Date Sheet'}`
+                                    : 'Click to attach supporting file'}
+                                </span>
+                                <span className="text-[10px] text-slate-400 block mt-0.5">
+                                  PDF, PNG, JPG, or DOCX (Max 10MB)
+                                </span>
+                              </div>
+                              <input
+                                type="file"
+                                onChange={handleFileUpload}
+                                className="hidden"
+                                accept=".pdf,.png,.jpg,.jpeg,.doc,.docx"
+                                disabled={isUploading}
+                              />
+                            </label>
+                          ) : (
+                            /* Uploaded File Card with Remove Button */
+                            <div className="flex items-center justify-between rounded-xl border border-emerald-200 bg-emerald-50/70 p-3">
+                              <div className="flex items-center gap-2.5 truncate max-w-[320px]">
+                                <div className="rounded-lg bg-emerald-100 p-1.5 text-emerald-700">
+                                  <FileText className="h-4 w-4" />
+                                </div>
+                                <div className="truncate">
+                                  <p className="font-bold text-emerald-950 text-xs truncate">{uploadedFileName}</p>
+                                  <span className="text-[10px] text-emerald-700 font-semibold flex items-center gap-1">
+                                    <CheckCircle2 className="h-3 w-3" /> Attached & Verified
+                                  </span>
+                                </div>
+                              </div>
+                              <button
+                                type="button"
+                                onClick={handleRemoveFile}
+                                className="text-slate-400 hover:text-rose-600 p-1.5 rounded-lg hover:bg-white transition-colors cursor-pointer"
+                                title="Remove file"
+                              >
+                                <X className="h-4 w-4" />
+                              </button>
+                            </div>
+                          )}
+                        </div>
+                      );
+                    })()}
+
+                    {/* Intern Policy Reminder (interns only, with this month's real usage) */}
+                    {isIntern && internPolicy?.rules && (
+                      <div
+                        className={`rounded-xl border px-3 py-2 text-[11px] ${
+                          internOverPreview && internOverPreview.over > 0
+                            ? 'border-rose-200 bg-rose-50 text-rose-800'
+                            : 'border-slate-200/80 bg-slate-50 text-slate-600'
+                        }`}
+                      >
+                        {internOverPreview && internOverPreview.over > 0 ? (
+                          <span>
+                            <b>Over the monthly limit:</b> {internOverPreview.over} day(s) of this leave are over your {internPolicy.rules.leaveLimit} free days.
+                            If approved, your internship will be extended by {internOverPreview.extensionDays} days.
+                          </span>
+                        ) : (
+                          <span>
+                            <b>Intern rules:</b> {internPolicy.rules.leaveLimit} leave days a month are free (Sundays not counted). Each extra day adds{' '}
+                            {internPolicy.rules.leaveExtensionDays} days to the internship.
+                          </span>
+                        )}
+                      </div>
+                    )}
+
+                    {/* Footer Actions */}                    <div className="flex items-center justify-end gap-2.5 border-t border-slate-100 pt-4">
+                      <button
+                        type="button"
+                        onClick={() => setIsApplyModalOpen(false)}
+                        className="rounded-xl border border-slate-200 px-4 py-2 text-xs font-bold text-slate-600 hover:bg-slate-50 cursor-pointer transition-colors"
+                      >
+                        Cancel
+                      </button>
+                      <button
+                        type="submit"
+                        disabled={
+                          isSubmitting ||
+                          isUploading ||
+                          !calculatedDurationDetails?.isValid ||
+                          Boolean(selectedProofKind && !uploadedFileId)
+                        }                        className="inline-flex items-center gap-1.5 rounded-xl bg-orange-500 px-5 py-2 text-xs font-bold text-white shadow-xs hover:bg-orange-600 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer transition-colors"
+                      >
+                        {isSubmitting ? (
+                          <>
+                            <RefreshCw className="h-3.5 w-3.5 animate-spin" />
+                            <span>Submitting...</span>
+                          </>
+                        ) : (
+                          <span>Submit Application</span>
+                        )}
+                      </button>
                     </div>
-                  </div>
 
-                  {/* Submit / Cancel Buttons */}
-                  <div className="flex justify-end gap-2 border-t border-[#F0E4D6] pt-3 mt-4">
-                    <button
-                      type="button"
-                      onClick={() => setIsApplyModalOpen(false)}
-                      className="rounded-xl border border-[#F0E4D6] px-3.5 py-2 font-semibold text-slate-600 hover:bg-slate-50 cursor-pointer"
-                    >
-                      Cancel
-                    </button>
-                    <button
-                      type="submit"
-                      disabled={isSubmitting || isUploading || !calculatedDurationDetails?.isValid}
-                      className="inline-flex items-center gap-1.5 rounded-xl bg-orange-500 px-5 py-2 font-bold text-white shadow-xs hover:bg-orange-600 disabled:opacity-50 cursor-pointer"
-                    >
-                      {isSubmitting ? (
-                        <>
-                          <RefreshCw className="h-3.5 w-3.5 animate-spin" />
-                          <span>Submitting...</span>
-                        </>
-                      ) : (
-                        <span>Submit Application</span>
-                      )}
-                    </button>
-                  </div>
-                </form>
+                  </form>
+                </div>
               </div>
-            </div>
-        </Portal>
+            </Portal>
           )}
-
-          {/* Details Modal */}
+          
+        </div>
+                  {/* Details Modal */}
           {detailModalOpen && selectedDetailRequest && (
             <Portal>
-        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-xs">
-              <div className="w-full max-w-md rounded-2xl bg-white p-5 shadow-2xl text-xs text-slate-800 space-y-4 animate-fade-in">
-                <div className="flex items-center justify-between border-b border-[#F0E4D6] pb-3 font-bold text-sm text-slate-900">
-                  <div className="flex items-center gap-2">
-                    <FileText className="h-4 w-4 text-[#C2410C]" />
-                    <span>Leave Request Details</span>
+              <div className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-xs">
+                <div className="w-full max-w-md rounded-2xl bg-white p-5 shadow-2xl text-xs text-slate-800 space-y-4 animate-fade-in">
+                  <div className="flex items-center justify-between border-b border-[#F0E4D6] pb-3 font-bold text-sm text-slate-900">
+                    <div className="flex items-center gap-2">
+                      <FileText className="h-4 w-4 text-[#C2410C]" />
+                      <span>Leave Request Details</span>
+                    </div>
+                    <button onClick={() => setDetailModalOpen(false)} className="rounded-lg p-1 text-slate-400 hover:text-slate-700 cursor-pointer" aria-label="Close">
+                      <X className="h-4 w-4" />
+                    </button>
                   </div>
-                  <button onClick={() => setDetailModalOpen(false)} className="rounded-lg p-1 text-slate-400 hover:text-slate-700 cursor-pointer">
-                    <X className="h-4 w-4" />
-                  </button>
-                </div>
 
-                <div className="space-y-2.5 rounded-xl bg-slate-50 p-4 text-xs font-medium text-slate-700 border border-[#F0E4D6]">
-                  <div className="flex justify-between border-b border-[#F0E4D6]/60 pb-2">
-                    <span className="text-slate-400">Request ID:</span>
-                    <span className="font-bold text-slate-900 font-mono">{(selectedDetailRequest._id || selectedDetailRequest.id).substring(0, 10)}</span>
-                  </div>
-                  <div className="flex justify-between border-b border-[#F0E4D6]/60 pb-2">
-                    <span className="text-slate-400">Leave Type:</span>
-                    <span className="font-bold text-slate-900">{selectedDetailRequest.leaveType}</span>
-                  </div>
-                  <div className="flex justify-between border-b border-[#F0E4D6]/60 pb-2">
-                    <span className="text-slate-400">Priority Level:</span>
-                    <span>
-                      {selectedDetailRequest.isUrgent ? (
-                        <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-extrabold text-amber-800 border border-amber-300">
-                          <Flame className="h-3 w-3 text-amber-600 fill-amber-500" />
-                          <span>URGENT / EMERGENCY</span>
-                        </span>
-                      ) : (
-                        <span className="text-slate-700 font-semibold">Standard Application</span>
-                      )}
-                    </span>
-                  </div>
-                  <div className="flex justify-between border-b border-[#F0E4D6]/60 pb-2">
-                    <span className="text-slate-400">Duration Type:</span>
-                    <span className="font-bold text-orange-700">
-                      {selectedDetailRequest.durationType === 'HALF_DAY'
-                        ? `Half Day (${selectedDetailRequest.session === 'SECOND_HALF' ? 'Second Half' : 'First Half'})`
-                        : selectedDetailRequest.durationType === 'CUSTOM_HOURS'
-                        ? 'Custom Hours'
-                        : 'Full Day'}
-                    </span>
-                  </div>
-                  <div className="flex justify-between border-b border-[#F0E4D6]/60 pb-2">
-                    <span className="text-slate-400">Date Range:</span>
-                    <span className="font-bold text-slate-900">{selectedDetailRequest.startDate} to {selectedDetailRequest.endDate}</span>
-                  </div>
-                  {selectedDetailRequest.requestedStartTime && selectedDetailRequest.requestedEndTime && (
+                  <div className="space-y-2.5 rounded-xl bg-slate-50 p-4 text-xs font-medium text-slate-700 border border-[#F0E4D6]">
                     <div className="flex justify-between border-b border-[#F0E4D6]/60 pb-2">
-                      <span className="text-slate-400">Time Interval:</span>
-                      <span className="font-bold text-orange-600 font-mono">
-                        {selectedDetailRequest.requestedStartTime} → {selectedDetailRequest.requestedEndTime}
+                      <span className="text-slate-400">Request ID:</span>
+                      <span className="font-bold text-slate-900 font-mono">{(selectedDetailRequest._id || selectedDetailRequest.id).substring(0, 10)}</span>
+                    </div>
+                    <div className="flex justify-between border-b border-[#F0E4D6]/60 pb-2">
+                      <span className="text-slate-400">Leave Type:</span>
+                      <span className="font-bold text-slate-900">{selectedDetailRequest.leaveType}</span>
+                    </div>
+                    <div className="flex justify-between border-b border-[#F0E4D6]/60 pb-2">
+                      <span className="text-slate-400">Priority Level:</span>
+                      <span>
+                        {selectedDetailRequest.isUrgent ? (
+                          <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-extrabold text-amber-800 border border-amber-300">
+                            <Flame className="h-3 w-3 text-amber-600 fill-amber-500" />
+                            <span>URGENT / EMERGENCY</span>
+                          </span>
+                        ) : (
+                          <span className="text-slate-700 font-semibold">Standard Application</span>
+                        )}
                       </span>
                     </div>
+                    <div className="flex justify-between border-b border-[#F0E4D6]/60 pb-2">
+                      <span className="text-slate-400">Duration Type:</span>
+                      <span className="font-bold text-orange-700">
+                        {selectedDetailRequest.durationType === 'HALF_DAY'
+                          ? `Half Day (${selectedDetailRequest.session === 'SECOND_HALF' ? 'Second Half' : 'First Half'})`
+                          : selectedDetailRequest.durationType === 'CUSTOM_HOURS'
+                          ? 'Custom Hours'
+                          : 'Full Day'}
+                      </span>
+                    </div>
+                    <div className="flex justify-between border-b border-[#F0E4D6]/60 pb-2">
+                      <span className="text-slate-400">Date Range:</span>
+                      <span className="font-bold text-slate-900">{selectedDetailRequest.startDate} to {selectedDetailRequest.endDate}</span>
+                    </div>
+                    {selectedDetailRequest.requestedStartTime && selectedDetailRequest.requestedEndTime && (
+                      <div className="flex justify-between border-b border-[#F0E4D6]/60 pb-2">
+                        <span className="text-slate-400">Time Interval:</span>
+                        <span className="font-bold text-orange-600 font-mono">
+                          {selectedDetailRequest.requestedStartTime} → {selectedDetailRequest.requestedEndTime}
+                        </span>
+                      </div>
+                    )}
+                    <div className="flex justify-between border-b border-[#F0E4D6]/60 pb-2">
+                      <span className="text-slate-400">Total Duration:</span>
+                      <span className="font-bold text-orange-600">{formatLeaveDurationText(selectedDetailRequest)}</span>
+                    </div>
+                    <div className="flex justify-between gap-3 border-b border-[#F0E4D6]/60 pb-2">
+                      <span className="text-slate-400 shrink-0">Reason:</span>
+                      <span className="font-bold text-slate-900 text-right break-words">{selectedDetailRequest.reason || 'None provided'}</span>
+                    </div>
+                    <div className="flex justify-between gap-3 border-b border-[#F0E4D6]/60 pb-2">
+                      <span className="text-slate-400 shrink-0">Document:</span>
+                      {selectedDetailRequest.attachmentFileId ? (
+                        <a
+                          href={`/api/v1/leave/${selectedDetailRequest._id || selectedDetailRequest.id}/attachment/${selectedDetailRequest.attachmentFileId}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1 font-bold text-[#C2410C] hover:underline truncate"
+                        >
+                          <Paperclip className="h-3 w-3 shrink-0" />
+                          <span className="truncate max-w-[180px]">
+                            {selectedDetailRequest.proofType === 'MEDICAL' ? 'Medical slip: ' : selectedDetailRequest.proofType === 'EXAM' ? 'Exam time table: ' : ''}
+                            {selectedDetailRequest.attachmentName || 'Open'}
+                          </span>
+                        </a>
+                      ) : (
+                        <span className="text-slate-400 italic">None</span>
+                      )}
+                    </div>
+                    <div className="flex justify-between border-b border-[#F0E4D6]/60 pb-2">
+                      <span className="text-slate-400">Submitted On:</span>
+                      <span className="font-bold text-slate-900">{selectedDetailRequest.requestedDate}</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span className="text-slate-400">Approver Role:</span>
+                      <span className="font-bold text-slate-800">{selectedDetailRequest.approver || 'Manager / HR'}</span>
+                    </div>
+                  </div>
+
+                  {/* Workflow Timeline Indicator */}
+                  <div className="space-y-2 rounded-xl bg-slate-50/70 p-3 border border-[#F0E4D6] text-[11px]">
+                    <span className="font-bold text-slate-500 uppercase tracking-wider block">Approval Workflow Timeline</span>
+                    <div className="flex items-center justify-between text-slate-600 pt-1 font-medium">
+                      <span className="text-emerald-600 font-bold">1. Submitted</span>
+                      <span>→</span>
+                      <span className={selectedDetailRequest.status === 'Pending' ? 'text-amber-600 font-bold' : 'text-emerald-600 font-bold'}>2. Manager Review</span>
+                      <span>→</span>
+                      <span
+                        className={
+                          selectedDetailRequest.status === 'Approved'
+                            ? 'text-emerald-600 font-bold'
+                            : selectedDetailRequest.status === 'Rejected'
+                            ? 'text-rose-600 font-bold'
+                            : 'text-slate-400'
+                        }
+                      >
+                        3. {selectedDetailRequest.status}
+                      </span>
+                    </div>
+                  </div>
+
+                  {selectedDetailRequest.rejectionReason && (
+                    <div className="rounded-xl bg-rose-50 p-3 border border-rose-200 text-rose-800 text-xs">
+                      <span className="font-bold">Rejection Reason:</span>
+                      <p className="mt-0.5">{selectedDetailRequest.rejectionReason}</p>
+                    </div>
                   )}
-                  <div className="flex justify-between border-b border-[#F0E4D6]/60 pb-2">
-                    <span className="text-slate-400">Total Duration:</span>
-                    <span className="font-bold text-orange-600">{formatLeaveDurationText(selectedDetailRequest)}</span>
-                  </div>
-                  <div className="flex justify-between border-b border-[#F0E4D6]/60 pb-2">
-                    <span className="text-slate-400">Reason:</span>
-                    <span className="font-bold text-slate-900 text-right max-w-[200px] truncate">{selectedDetailRequest.reason || 'None provided'}</span>
-                  </div>
-                  <div className="flex justify-between border-b border-[#F0E4D6]/60 pb-2">
-                    <span className="text-slate-400">Submitted On:</span>
-                    <span className="font-bold text-slate-900">{selectedDetailRequest.requestedDate}</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span className="text-slate-400">Approver Role:</span>
-                    <span className="font-bold text-slate-800">{selectedDetailRequest.approver || 'Manager / HR'}</span>
-                  </div>
-                </div>
 
-                {/* Workflow Timeline Indicator */}
-                <div className="space-y-2 rounded-xl bg-slate-50/70 p-3 border border-[#F0E4D6] text-[11px]">
-                  <span className="font-bold text-slate-500 uppercase tracking-wider block">Approval Workflow Timeline</span>
-                  <div className="flex items-center justify-between text-slate-600 pt-1 font-medium">
-                    <span className="text-emerald-600 font-bold">1. Submitted</span>
-                    <span>→</span>
-                    <span className={selectedDetailRequest.status === 'Pending' ? 'text-amber-600 font-bold' : 'text-emerald-600 font-bold'}>2. Manager Review</span>
-                    <span>→</span>
-                    <span className={selectedDetailRequest.status === 'Approved' ? 'text-emerald-600 font-bold' : selectedDetailRequest.status === 'Rejected' ? 'text-rose-600 font-bold' : 'text-slate-400'}>
-                      3. {selectedDetailRequest.status}
-                    </span>
+                  <div className="flex justify-end pt-2 border-t border-[#F0E4D6]">
+                    <button
+                      onClick={() => setDetailModalOpen(false)}
+                      className="rounded-xl border border-[#F0E4D6] bg-white px-4 py-2 font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer"
+                    >
+                      Close
+                    </button>
                   </div>
-                </div>
-
-                {selectedDetailRequest.rejectionReason && (
-                  <div className="rounded-xl bg-rose-50 p-3 border border-rose-200 text-rose-800 text-xs">
-                    <span className="font-bold">Rejection Reason:</span>
-                    <p className="mt-0.5">{selectedDetailRequest.rejectionReason}</p>
-                  </div>
-                )}
-
-                <div className="flex justify-end pt-2 border-t border-[#F0E4D6]">
-                  <button
-                    onClick={() => setDetailModalOpen(false)}
-                    className="rounded-xl border border-[#F0E4D6] bg-white px-4 py-2 font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer"
-                  >
-                    Close
-                  </button>
                 </div>
               </div>
-            </div>
-        </Portal>
+            </Portal>
           )}
 
           {/* Cancel Confirmation Modal */}
           {cancelModalOpen && requestToCancel && (
             <Portal>
-        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-xs">
-              <div className="w-full max-w-sm rounded-2xl bg-white p-5 shadow-2xl text-xs text-slate-800 space-y-3">
-                <div className="flex items-center gap-2 font-bold text-sm text-slate-900 border-b border-[#F0E4D6] pb-3">
-                  <CalendarOff className="h-4 w-4 text-amber-600" />
-                  <span>Cancel Leave Request</span>
-                </div>
+              <div className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-xs">
+                <div className="w-full max-w-sm rounded-2xl bg-white p-5 shadow-2xl text-xs text-slate-800 space-y-3">
+                  <div className="flex items-center gap-2 font-bold text-sm text-slate-900 border-b border-[#F0E4D6] pb-3">
+                    <CalendarOff className="h-4 w-4 text-amber-600" />
+                    <span>Cancel Leave Request</span>
+                  </div>
 
-                <p className="text-slate-600">
-                  Are you sure you want to cancel your <span className="font-bold text-slate-900">{requestToCancel.leaveType}</span> request ({requestToCancel.startDate} to {requestToCancel.endDate})?
-                </p>
+                  <p className="text-slate-600">
+                    Are you sure you want to cancel your <span className="font-bold text-slate-900">{requestToCancel.leaveType}</span> request ({requestToCancel.startDate} to{' '}
+                    {requestToCancel.endDate})?
+                  </p>
 
-                <div className="flex justify-end gap-2 border-t border-[#F0E4D6] pt-3">
-                  <button
-                    onClick={() => setCancelModalOpen(false)}
-                    className="rounded-xl border border-[#F0E4D6] px-3 py-1.5 font-semibold text-slate-600 hover:bg-slate-50 cursor-pointer"
-                  >
-                    Keep Request
-                  </button>
-                  <button
-                    onClick={handleCancelRequest}
-                    disabled={isSubmitting}
-                    className="rounded-xl bg-rose-600 px-3.5 py-1.5 font-bold text-white shadow-xs hover:bg-rose-700 disabled:opacity-50 cursor-pointer"
-                  >
-                    Confirm Cancellation
-                  </button>
+                  <div className="flex justify-end gap-2 border-t border-[#F0E4D6] pt-3">
+                    <button
+                      onClick={() => {
+                        setCancelModalOpen(false);
+                        setRequestToCancel(null);
+                      }}
+                      className="rounded-xl border border-[#F0E4D6] px-3 py-1.5 font-semibold text-slate-600 hover:bg-slate-50 cursor-pointer"
+                    >
+                      Keep Request
+                    </button>
+                    <button
+                      onClick={handleCancelRequest}
+                      disabled={isSubmitting}
+                      className="rounded-xl bg-rose-600 px-3.5 py-1.5 font-bold text-white shadow-xs hover:bg-rose-700 disabled:opacity-50 cursor-pointer"
+                    >
+                      Confirm Cancellation
+                    </button>
+                  </div>
                 </div>
               </div>
-            </div>
-        </Portal>
+            </Portal>
           )}
-        </div>
       </AdminLayout>
     </AuthGuard>
   );

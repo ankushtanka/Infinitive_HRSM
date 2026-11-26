@@ -1,4 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { ObjectId } from 'mongodb';
+import { INTERN_LEAVE_TYPES, findInternLeaveType, proofMessage } from '@/lib/internMonthlyPolicy';
+import { isInternRecord } from '@/lib/employmentType';
+import { addDaysToIsoDate } from '@/lib/internshipExtension';
 import { connectToDatabase } from '@/lib/mongodb';
 import { getAuthContext, checkPermissions } from '@/lib/auth';
 import { logAuditEvent } from '@/lib/audit';
@@ -170,8 +174,7 @@ export async function POST(req: NextRequest) {
 
     const body = await req.json();
     const {
-      employeeId,
-      leaveType,
+            employeeId,
       startDate,
       endDate,
       durationType,
@@ -181,8 +184,8 @@ export async function POST(req: NextRequest) {
       reason,
       isUrgent,
       attachmentFileId,
-      attachmentName,
     } = body;
+    let leaveType: string = typeof body.leaveType === 'string' ? body.leaveType.trim() : '';
 
     // Security: Employee can only create their own requests
     if (auth.role === 'EMPLOYEE' && employeeId && employeeId !== auth.employeeId) {
@@ -211,6 +214,21 @@ export async function POST(req: NextRequest) {
         { success: false, message: 'Employee profile not found in your organization.' },
         { status: 404 }
       );
+    }
+
+    // Interns have their own leave categories and a monthly limit instead of a yearly balance
+    const isIntern = isInternRecord(emp as any);
+    let proofKind: 'MEDICAL' | 'EXAM' | null = null;
+    if (isIntern) {
+      const internType = findInternLeaveType(leaveType);
+      if (!internType) {
+        return NextResponse.json(
+          { success: false, message: `Choose one of the intern leave types: ${INTERN_LEAVE_TYPES.map((t) => t.name).join(', ')}.` },
+          { status: 400 }
+        );
+      }
+      leaveType = internType.name;
+      proofKind = internType.proof;
     }
 
     const empName = emp ? `${emp.firstName} ${emp.lastName}`.trim() : auth.name || 'Employee';
@@ -305,10 +323,8 @@ export async function POST(req: NextRequest) {
     // Notice Period Validation
     // Notice period is skipped for emergency / urgent leaves!
     if (leavePolicy.noticePeriodDays > 0 && auth.role === 'EMPLOYEE' && !urgentFlag) {
-      const minNoticeDate = new Date();
-      minNoticeDate.setHours(0, 0, 0, 0);
-      minNoticeDate.setDate(minNoticeDate.getDate() + (leavePolicy.noticePeriodDays - 1));
-      const minNoticeStr = getISTDateString(minNoticeDate);
+      // Counted in India time, so it is right between midnight and 5:30 AM too
+      const minNoticeStr = addDaysToIsoDate(todayIST, Math.max(0, Number(leavePolicy.noticePeriodDays) - 1));
 
       if (cleanStartDate < minNoticeStr) {
         return NextResponse.json(
@@ -359,10 +375,34 @@ export async function POST(req: NextRequest) {
         { status: 400 }
       );
     }
+    // Intern medical leave needs a medical slip, exam leave the exam time table (urgent cannot skip this)
+    if (proofKind && !attachmentFileId) {
+      return NextResponse.json({ success: false, message: proofMessage(proofKind) }, { status: 400 });
+    }
 
-    // Fetch or initialize leave balance for employee
+    // The attached document must be one this person uploaded (not someone else's file id)
+    let attachmentName: string | null = null;
+    if (attachmentFileId) {
+      const fileDoc: any = ObjectId.isValid(String(attachmentFileId))
+        ? await db.collection('documents.files').findOne({ _id: new ObjectId(String(attachmentFileId)) })
+        : null;
+      const meta = fileDoc?.metadata || {};
+      const ownsFile =
+        fileDoc &&
+        meta.organizationId === orgId &&
+        ((auth.userId && meta.uploadedBy === auth.userId) || (meta.employeeId && meta.employeeId === targetEmpId));
+      if (!ownsFile) {
+        return NextResponse.json(
+          { success: false, message: 'The attached document could not be found. Please upload it again.' },
+          { status: 400 }
+        );
+      }
+      attachmentName = String(fileDoc.filename || 'Document').slice(0, 150);
+    }
+
+    // Fetch or initialize leave balance for employee (interns use the monthly limit instead)
     const currentYear = new Date().getFullYear();
-    let balanceDoc: any = await db.collection('leave_balances').findOne({
+    let balanceDoc: any = isIntern ? { balances: {} } : await db.collection('leave_balances').findOne({
       organizationId: orgId,
       employeeId: targetEmpId,
       year: currentYear,
@@ -406,9 +446,8 @@ export async function POST(req: NextRequest) {
     const matchedLt = leaveTypesDoc.find((lt: any) => lt.name?.toLowerCase() === leaveType.toLowerCase() || lt.code?.toLowerCase() === leaveType.toLowerCase());
     const isUnpaid = matchedLt ? (matchedLt.isPaid === false || matchedLt.isPaid === 'false') : (leaveType.toLowerCase().includes('unpaid') || leaveType.toLowerCase().includes('lop'));
 
-    if (!isUnpaid && (currentCategory.remaining || 0) < durationDays) {
-      return NextResponse.json(
-        {
+    if (!isIntern && !isUnpaid && (currentCategory.remaining || 0) < durationDays) {
+      return NextResponse.json(        {
           success: false,
           message: `Insufficient ${leaveType} balance. Available: ${currentCategory.remaining} day(s), Requested: ${durationDays} day(s).`,
         },
@@ -438,10 +477,11 @@ export async function POST(req: NextRequest) {
       requestedDays: durationDays,
       isUrgent: urgentFlag,
       reason: (reason || '').trim(),
-      attachmentFileId: attachmentFileId || null,
-      attachmentName: attachmentName || null,
-      requestedDate: todayIST,
-      approver: managerId ? 'Manager / HR' : 'HR Administrator',
+      attachmentFileId: attachmentFileId ? String(attachmentFileId) : null,
+      attachmentName,
+      proofType: proofKind,
+      isIntern,
+      requestedDate: todayIST,      approver: managerId ? 'Manager / HR' : 'HR Administrator',
       status: 'Pending',
       history: [
         {
@@ -461,13 +501,15 @@ export async function POST(req: NextRequest) {
     const insertedIdStr = insertRes.insertedId.toString();
 
     // Increment pending balance in leave_balances atomically using $inc
-    await db.collection('leave_balances').updateOne(
-      { organizationId: orgId, employeeId: targetEmpId, year: currentYear },
-      { $inc: { [`balances.${typeKey}.pending`]: durationDays }, $set: { updatedAt: now } }
-    );
-
-    // Formatted duration description for messages
+    if (!isIntern) {
+      await db.collection('leave_balances').updateOne(
+        { organizationId: orgId, employeeId: targetEmpId, year: currentYear },
+        { $inc: { [`balances.${typeKey}.pending`]: durationDays }, $set: { updatedAt: now } }
+      );
+    }
     const durationText = formatLeaveDurationText(leaveDoc);
+    // Formatted duration description for messages
+    //  const durationText = formatLeaveDurationText(leaveDoc);
 
     // High Priority Notification if Urgent or Same-Day
     const notifTitle = urgentFlag
@@ -488,7 +530,7 @@ export async function POST(req: NextRequest) {
       title: notifTitle,
       message: `${urgentFlag ? '[URGENT] ' : ''}${empName} submitted a ${leaveType} request for ${durationText} on ${cleanStartDate}.${reason ? ` Reason: "${reason.slice(0, 100)}"` : ''}`,
       priority: notifPriority,
-      actionUrl: '/admin/leave',
+      actionUrl: managerId ? '/manager/approvals' : '/admin/leave',
       metadata: {
         leaveId: insertedIdStr,
         employeeId: targetEmpId,

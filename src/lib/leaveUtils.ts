@@ -1,4 +1,5 @@
 import { getISTDateString, parseDateInput } from './dateUtils';
+import { countLeaveDaysExcludingSundays, isSunday } from '@/lib/internMonthlyPolicy';
 
 export type LeaveDurationType = 'FULL_DAY' | 'HALF_DAY' | 'CUSTOM_HOURS';
 export type HalfDaySession = 'FIRST_HALF' | 'SECOND_HALF';
@@ -273,7 +274,16 @@ export function calculateAuthoritativeDuration(params: {
     };
   }
 
-  const days = Math.max(1, Math.ceil((end.getTime() - start.getTime()) / (1000 * 3600 * 24)) + 1);
+const days = countLeaveDaysExcludingSundays(String(params.startDate).trim(), String(params.endDate).trim());
+if (days === 0) {
+  return {
+    isValid: false,
+    durationType: 'FULL_DAY',
+    durationDays: 0,
+    requestedHours: 0,
+    errorMessage: 'Sunday is already a weekly off. No leave is needed for it.',
+  };
+}
   const hours = days * (shiftSlots.totalSpanHours || 8);
 
   return {
@@ -381,6 +391,23 @@ export function formatLeaveDurationText(leave: {
   return `${days} Day${days > 1 ? 's' : ''}`;
 }
 
+/** A real check-in made by the person (not the '--:--' leave placeholder or an old half-day placeholder). */
+function hasRealPunch(att: any): boolean {
+  const value = typeof att?.checkIn === 'string' ? att.checkIn.trim() : '';
+  if (!value || value === '--:--' || att.location === 'Leave') return false;
+  // Older half-day rows had invented times and no check-in timestamp
+  if (att.leaveId && !att.checkInTime && String(att.notes || '').startsWith('Approved Half-Day Leave')) return false;
+  return true;
+}
+
+/** Status a punched day should show when no leave applies. */
+function statusFromPunch(att: any): string {
+  if (att.workMode === 'WFH') {
+    return String(att.wfhStatus || '').toUpperCase() === 'REJECTED' ? 'Absent' : 'Work From Home';
+  }
+  return att.isLate ? 'Late' : 'Present';
+}
+
 /**
  * Reconciles attendance status for an employee on a specific date based on all active approved leaves.
  * Solves:
@@ -424,37 +451,46 @@ export async function reconcileAttendanceForDate(params: {
   // Case 1: No approved leaves for this date (e.g. leave cancelled or rejected)
   if (approvedLeaves.length === 0) {
     if (existingAtt) {
-      const hadRealPunches = existingAtt.checkIn && existingAtt.checkIn !== '--:--' && existingAtt.location !== 'Leave';
-      if (hadRealPunches) {
+      if (hasRealPunch(existingAtt)) {
+        // Back to what the punches say (office / late / work from home)
+        const restored = statusFromPunch(existingAtt);
         await db.collection('attendance').updateOne(
           { _id: existingAtt._id },
           {
             $set: {
-              status: 'Present',
+              status: restored,
               notes: 'Leave was cancelled - punch attendance active',
               updatedAt: now,
             },
             $unset: { leaveId: '' },
           }
         );
-        return { status: 'Present', notes: 'Restored punch attendance' };
-      } else {
-        await db.collection('attendance').updateOne(
-          { _id: existingAtt._id },
-          {
-            $set: {
-              status: 'Absent',
-              checkIn: '--:--',
-              checkOut: '--:--',
-              workingHours: 0,
-              notes: 'Leave cancelled',
-              updatedAt: now,
-            },
-            $unset: { leaveId: '' },
-          }
-        );
-        return { status: 'Absent', notes: 'Leave cancelled' };
+        return { status: restored, notes: 'Restored punch attendance' };
       }
+      if (!existingAtt.leaveId && existingAtt.location !== 'Leave') {
+        // Not a leave row (e.g. marked by HR): leave it as it is
+        return { status: existingAtt.status || 'None' };
+      }
+      if (dateStr >= getISTDateString(now)) {
+        // Today / future: remove the leave placeholder so the day starts clean (they can still check in)
+        await db.collection('attendance').deleteOne({ _id: existingAtt._id });
+        return { status: 'None', notes: 'Leave cancelled' };
+      }
+      await db.collection('attendance').updateOne(
+        { _id: existingAtt._id },
+        {
+          $set: {
+            status: 'Absent',
+            checkIn: '--:--',
+            checkOut: '--:--',
+            workingHours: 0,
+            notes: 'Leave cancelled',
+            updatedAt: now,
+          },
+          $unset: { leaveId: '' },
+        }
+      );
+      return { status: 'Absent', notes: 'Leave cancelled' };
     }
     return { status: 'None' };
   }
@@ -464,6 +500,8 @@ export async function reconcileAttendanceForDate(params: {
   if (fullDayLeave) {
     const leaveNotes = `Approved Leave: ${fullDayLeave.leaveType}`;
     if (existingAtt) {
+      // A real check-in made before the leave was approved is kept (so cancelling the leave can restore it)
+      const keepPunch = hasRealPunch(existingAtt);
       await db.collection('attendance').updateOne(
         { _id: existingAtt._id },
         {
@@ -471,10 +509,7 @@ export async function reconcileAttendanceForDate(params: {
             status: 'On Leave',
             leaveId: fullDayLeave._id.toString(),
             notes: leaveNotes,
-            workingHours: 0,
-            checkIn: '--:--',
-            checkOut: '--:--',
-            location: 'Leave',
+            ...(keepPunch ? {} : { workingHours: 0, checkIn: '--:--', checkOut: '--:--', location: 'Leave' }),
             updatedAt: now,
           },
         }
@@ -515,6 +550,7 @@ export async function reconcileAttendanceForDate(params: {
     const combinedNotes = `Approved Combined Leave: Morning (${firstHalfLeave?.leaveType || 'Half Day'}) & Afternoon (${secondHalfLeave?.leaveType || 'Half Day'})`;
 
     if (existingAtt) {
+      const keepPunch = hasRealPunch(existingAtt);
       await db.collection('attendance').updateOne(
         { _id: existingAtt._id },
         {
@@ -522,10 +558,7 @@ export async function reconcileAttendanceForDate(params: {
             status: 'On Leave',
             leaveId: combinedLeaveId,
             notes: combinedNotes,
-            workingHours: 0,
-            checkIn: '--:--',
-            checkOut: '--:--',
-            location: 'Leave',
+            ...(keepPunch ? {} : { workingHours: 0, checkIn: '--:--', checkOut: '--:--', location: 'Leave' }),
             updatedAt: now,
           },
         }
@@ -555,25 +588,21 @@ export async function reconcileAttendanceForDate(params: {
   const singleHalfLeave = firstHalfLeave || secondHalfLeave || approvedLeaves[0];
   const session = singleHalfLeave.session === 'SECOND_HALF' ? 'SECOND_HALF' : 'FIRST_HALF';
   const sessionText = session === 'SECOND_HALF' ? 'Second Half' : 'First Half';
-  const halfNotes = `Approved Half-Day Leave (${sessionText} - ${singleHalfLeave.leaveType})`;
+    const halfNotes = `Approved Half-Day Leave (${sessionText} - ${singleHalfLeave.leaveType})`;
 
-  // When FIRST_HALF is on leave, employee is expected to work SECOND_HALF slot (e.g. 01:30 PM to 06:00 PM)
-  // When SECOND_HALF is on leave, employee is expected to work FIRST_HALF slot (e.g. 09:00 AM to 01:30 PM)
-  const expectedCheckIn = session === 'FIRST_HALF' ? shiftSlots.secondHalf.startTime : shiftSlots.firstHalf.startTime;
-  const expectedCheckOut = session === 'FIRST_HALF' ? shiftSlots.secondHalf.endTime : shiftSlots.firstHalf.endTime;
-
+  // The other half is worked normally: real check-in / check-out stay, nothing is invented.
+  // (Writing expected times here used to block the real check-in for the working half.)
   if (existingAtt) {
-    const keepRealCheckIn = existingAtt.checkIn && existingAtt.checkIn !== '--:--' && existingAtt.location !== 'Leave';
+    const realPunch = hasRealPunch(existingAtt);
     await db.collection('attendance').updateOne(
       { _id: existingAtt._id },
       {
         $set: {
           status: 'Half Day',
           leaveId: singleHalfLeave._id.toString(),
+          leaveSession: session,
           notes: halfNotes,
-          checkIn: keepRealCheckIn ? existingAtt.checkIn : expectedCheckIn,
-          checkOut: keepRealCheckIn ? existingAtt.checkOut : expectedCheckOut,
-          workingHours: keepRealCheckIn ? existingAtt.workingHours : shiftSlots.halfDayHours,
+          ...(realPunch ? {} : { checkIn: '', checkOut: '', workingHours: 0, location: 'Half Day Leave' }),
           updatedAt: now,
         },
       }
@@ -584,13 +613,16 @@ export async function reconcileAttendanceForDate(params: {
       employeeId,
       employeeName: resolvedName,
       date: dateStr,
-      checkIn: expectedCheckIn,
-      checkOut: expectedCheckOut,
-      workingHours: shiftSlots.halfDayHours,
+      checkIn: '',
+      checkOut: '',
+      checkInTime: null,
+      checkOutTime: null,
+      workingHours: 0,
       status: 'Half Day',
       method: 'Web',
-      location: 'Office HQ',
+      location: 'Half Day Leave',
       leaveId: singleHalfLeave._id.toString(),
+      leaveSession: session,
       notes: halfNotes,
       createdAt: now,
       updatedAt: now,
@@ -618,8 +650,9 @@ export async function reconcileAttendanceForLeaveRange(params: {
 
   for (let d = new Date(start); d <= end; d.setDate(d.getDate() + 1)) {
     const dateStr = d.toISOString().split('T')[0];
-    await reconcileAttendanceForDate({
-      ...params,
+    // Sunday is the weekly off: it is not a leave day, so no leave row is written for it
+    if (isSunday(dateStr)) continue;
+    await reconcileAttendanceForDate({      ...params,
       dateStr,
     });
   }

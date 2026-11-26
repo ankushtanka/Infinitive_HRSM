@@ -422,9 +422,8 @@ export default function InternsPage() {
                         </p>
                         {r.isExtended && (
                           <p className="flex items-center gap-1 text-[10px] font-semibold text-orange-700">
-                            <CalendarClock className="h-3 w-3" aria-hidden="true" /> Extended due to leave
-                          </p>
-                        )}
+                            <CalendarClock className="h-3 w-3" aria-hidden="true" /> Internship extended
+                          </p>                        )}
                       </td>
                       <td className="px-4 py-3.5 min-w-[150px]">
                         <div className="flex flex-wrap items-center gap-1">

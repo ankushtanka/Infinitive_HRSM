@@ -6,7 +6,7 @@ import { useBodyScrollLock } from '@/hooks/useBodyScrollLock';
 import React, { useState } from 'react';
 import { X, Clock, CheckCircle2 } from 'lucide-react';
 import { AttendanceRecord } from '@/types/admin';
-import { mockEmployees } from '@/data/employees';
+import { getISTDateString } from '@/lib/dateUtils';
 
 interface MarkAttendanceModalProps {
   isOpen: boolean;
@@ -23,13 +23,14 @@ export const MarkAttendanceModal: React.FC<MarkAttendanceModalProps> = ({
 }) => {
   useBodyScrollLock(isOpen);
 
-  const availableEmployees = employees && employees.length > 0 ? employees : mockEmployees;
+  // Real employees and interns only (never demo data)
+  const availableEmployees = Array.isArray(employees) ? employees : [];
 
   const [employeeId, setEmployeeId] = useState('');
   const [employeeName, setEmployeeName] = useState('');
   const [avatar, setAvatar] = useState('');
-  const [date, setDate] = useState(new Date().toISOString().split('T')[0]);
-  const [checkIn, setCheckIn] = useState('09:00 AM');
+  const [date, setDate] = useState(getISTDateString(new Date()));
+  const [checkIn, setCheckIn] = useState('10:00 AM');
   const [checkOut, setCheckOut] = useState('06:00 PM');
   const [breakDuration, setBreakDuration] = useState('1 hr');
   const [status, setStatus] = useState<AttendanceRecord['status']>('Present');
@@ -59,9 +60,9 @@ export const MarkAttendanceModal: React.FC<MarkAttendanceModalProps> = ({
       employeeName,
       avatar: avatar || 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=100&auto=format&fit=crop&q=80',
       date,
-      checkIn: status === 'Absent' ? '--' : checkIn,
-      checkOut: status === 'Absent' ? '--' : checkOut,
-      breakDuration: status === 'Absent' ? '--' : breakDuration,
+      checkIn: status === 'Absent' || status === 'On Leave' ? '--:--' : checkIn,
+      checkOut: status === 'Absent' || status === 'On Leave' ? '--:--' : checkOut,
+      breakDuration: status === 'Absent' || status === 'On Leave' ? '--' : breakDuration,
       status,
       method: method || 'Web',
       location,
@@ -99,9 +100,8 @@ export const MarkAttendanceModal: React.FC<MarkAttendanceModalProps> = ({
             >
               <option value="">-- Choose Employee --</option>
               {availableEmployees.map((emp) => (
-                <option key={emp.id} value={emp.employeeId}>
-                  {emp.firstName} {emp.lastName} ({emp.employeeId})
-                </option>
+                <option key={emp.id || emp.employeeId} value={emp.employeeId}>
+                  {emp.firstName} {emp.lastName} ({emp.employeeId})                </option>
               ))}
             </select>
           </div>

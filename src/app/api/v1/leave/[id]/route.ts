@@ -4,6 +4,9 @@ import { getAuthContext, checkPermissions } from '@/lib/auth';
 import { logAuditEvent } from '@/lib/audit';
 import { createNotification } from '@/lib/notifications/notificationService';
 import { ObjectId } from 'mongodb';
+import { applyInternLeaveLimitForRange, isExamLeave } from '@/lib/internMonthlyPolicy';
+import { isInternRecord } from '@/lib/employmentType';
+import { getISTDateString } from '@/lib/dateUtils';
 import { formatLeaveDurationText, reconcileAttendanceForLeaveRange, checkIsSelfApproval } from '@/lib/leaveUtils';
 
 export const dynamic = 'force-dynamic';
@@ -141,10 +144,16 @@ export async function PATCH(req: NextRequest, { params }: { params: { id: string
       if (normalizedStatus !== 'Cancelled') {
         return NextResponse.json({ success: false, message: 'Forbidden: Employees can only cancel their own leave requests.' }, { status: 403 });
       }
+      // An approved leave can be cancelled by the employee only before it starts; after that HR can do it
+      if (currentStatus === 'Approved' && String(leaveDoc.startDate) <= getISTDateString(now)) {
+        return NextResponse.json(
+          { success: false, message: 'This leave has already started. Please ask HR to cancel or change it.' },
+          { status: 400 }
+        );
+      }
     }
 
-    // -------------------------------------------------------------
-    // SECURITY CHECK 2: STRICT SELF-APPROVAL PREVENTION
+    // -------------------------------------------------------------    // SECURITY CHECK 2: STRICT SELF-APPROVAL PREVENTION
     // -------------------------------------------------------------
     if (normalizedStatus === 'Approved' || normalizedStatus === 'Rejected') {
       const isSelf = await checkIsSelfApproval({
@@ -162,6 +171,23 @@ export async function PATCH(req: NextRequest, { params }: { params: { id: string
         );
       }
     }
+
+    // Intern exam leave is decided by HR / Admin, not by the mentor
+    const leaveEmployee: any = await db.collection('employees').findOne({ organizationId: orgId, employeeId: empId });
+    const isInternLeave = leaveDoc.isIntern === true || isInternRecord(leaveEmployee);
+    if (
+      (normalizedStatus === 'Approved' || normalizedStatus === 'Rejected') &&
+      auth.role === 'MANAGER' &&
+      isInternLeave &&
+      isExamLeave(leaveType)
+    ) {
+      return NextResponse.json(
+        { success: false, message: 'Intern exam leave is approved by HR / Admin. Please ask HR to review it.' },
+        { status: 403 }
+      );
+    }
+    // Interns have no yearly balance (new intern leaves never add to it)
+    const skipBalance = leaveDoc.isIntern === true;
 
     // -------------------------------------------------------------
     // SECURITY CHECK 3: MANAGER TEAM SCOPE RESTRICTIONS
@@ -225,7 +251,7 @@ export async function PATCH(req: NextRequest, { params }: { params: { id: string
       }
 
       // Deduct balance from leave_balances atomically using $inc (handling fractional days)
-      const balanceDoc: any = await db.collection('leave_balances').findOne({
+      const balanceDoc: any = skipBalance ? null : await db.collection('leave_balances').findOne({
         organizationId: orgId,
         employeeId: empId,
         year: currentYear,
@@ -268,6 +294,17 @@ export async function PATCH(req: NextRequest, { params }: { params: { id: string
         console.error('Error integrating attendance with approved leave:', attErr);
       }
 
+      // Intern: more than 2 leave days in a month -> internship +3 days per extra day
+      let extendedTo: string | undefined;
+      if (isInternLeave) {
+        try {
+          const ext = await applyInternLeaveLimitForRange(db, orgId, empId, leaveDoc.startDate, leaveDoc.endDate, now);
+          if (ext.changed) extendedTo = ext.newEndDate;
+        } catch (extErr) {
+          console.error('Intern monthly leave limit check failed:', extErr);
+        }
+      }
+
       // Idempotent Notification
       await createNotification({
         organizationId: orgId,
@@ -296,9 +333,12 @@ export async function PATCH(req: NextRequest, { params }: { params: { id: string
 
       return NextResponse.json({
         success: true,
-        message: `Leave request approved successfully for ${leaveDoc.employeeName}.`,
-        data: { ...leaveDoc, status: 'Approved' },
+        message: `Leave request approved successfully for ${leaveDoc.employeeName}.${
+          extendedTo ? ` It is over the monthly leave limit, so the internship now ends on ${extendedTo}.` : ''
+        }`,
+        data: { ...leaveDoc, status: 'Approved', ...(extendedTo ? { internshipExtendedTo: extendedTo } : {}) },
       });
+    
     }
 
     // -------------------------------------------------------------
@@ -340,7 +380,7 @@ export async function PATCH(req: NextRequest, { params }: { params: { id: string
       }
 
       // Restore pending count atomically using $inc
-      const balanceDoc: any = await db.collection('leave_balances').findOne({
+      const balanceDoc: any = skipBalance ? null : await db.collection('leave_balances').findOne({
         organizationId: orgId,
         employeeId: empId,
         year: currentYear,
@@ -416,7 +456,7 @@ export async function PATCH(req: NextRequest, { params }: { params: { id: string
       }
 
       // Restore balances atomically using $inc
-      const balanceDoc: any = await db.collection('leave_balances').findOne({
+      const balanceDoc: any = skipBalance ? null : await db.collection('leave_balances').findOne({
         organizationId: orgId,
         employeeId: empId,
         year: currentYear,
@@ -467,6 +507,14 @@ export async function PATCH(req: NextRequest, { params }: { params: { id: string
         } catch (attErr) {
           console.error('Error reconciling attendance on leave cancellation:', attErr);
         }
+        // Intern: the extension this leave caused (over the monthly limit) is removed again
+        if (isInternLeave) {
+          try {
+            await applyInternLeaveLimitForRange(db, orgId, empId, leaveDoc.startDate, leaveDoc.endDate, now);
+          } catch (extErr) {
+            console.error('Intern monthly leave limit re-check failed:', extErr);
+          }
+        }
       }
 
       // Idempotent Notification
@@ -480,7 +528,7 @@ export async function PATCH(req: NextRequest, { params }: { params: { id: string
         title: 'Leave Request Cancelled',
         message: `${leaveDoc.employeeName}'s ${leaveType} leave request (${durationText}) has been cancelled.`,
         priority: 'NORMAL',
-        actionUrl: '/admin/leave',
+        actionUrl: auth.role === 'EMPLOYEE' ? (leaveDoc.managerId ? '/manager/leave' : '/admin/leave') : '/employee/leave',
         metadata: { leaveId: leaveDoc._id.toString() },
       });
 

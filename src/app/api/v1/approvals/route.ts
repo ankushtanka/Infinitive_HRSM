@@ -8,6 +8,8 @@ import { ApprovalItem, ApprovalType, ApprovalStatus } from '@/types/approval';
 import { formatLeaveDurationText, reconcileAttendanceForLeaveRange, checkIsSelfApproval } from '@/lib/leaveUtils';
 import { getISTDateString } from '@/lib/dateUtils';
 import { decideWfhRequest, ensureWfhRequestsForCheckIns, processRejectedWfhAbsences } from '@/lib/wfh';
+import { applyInternLeaveLimitForRange, isExamLeave } from '@/lib/internMonthlyPolicy';
+import { isInternRecord } from '@/lib/employmentType';
 
 export const dynamic = 'force-dynamic';
 
@@ -34,7 +36,9 @@ export async function GET(req: NextRequest) {
     const page = Math.max(1, parseInt(searchParams.get('page') || '1', 10));
     const limit = Math.max(1, Math.min(100, parseInt(searchParams.get('limit') || '15', 10)));
     const filterType = (searchParams.get('type') || 'ALL').toUpperCase();
-    const filterStatus = (searchParams.get('status') || 'ALL').toUpperCase();
+    // type can be one value or a comma list, e.g. "WFH,LEAVE"
+    const filterTypes = filterType.split(',').map((t) => t.trim()).filter(Boolean);
+    const wantsType = (t: string) => filterTypes.length === 0 || filterTypes.includes('ALL') || filterTypes.includes(t);    const filterStatus = (searchParams.get('status') || 'ALL').toUpperCase();
     const search = searchParams.get('search')?.trim() || '';
     const startDate = searchParams.get('startDate')?.trim();
     const endDate = searchParams.get('endDate')?.trim();
@@ -84,6 +88,10 @@ export async function GET(req: NextRequest) {
           isUrgent,
           reason: doc.reason || doc.rejectionReason || '',
           adminComments: doc.adminComments || doc.rejectionReason || '',
+           attachmentFileId: doc.attachmentFileId || null,
+          attachmentName: doc.attachmentName || null,
+          proofType: doc.proofType || null,
+          isIntern: doc.isIntern === true,
         },
         status: normStatus,
         submittedAt: doc.createdAt || doc.requestedDate || new Date().toISOString(),
@@ -215,7 +223,7 @@ export async function GET(req: NextRequest) {
     };
 
     // 1. Fetch Leaves
-    if (filterType === 'ALL' || filterType === 'LEAVE') {
+    if (wantsType('LEAVE')) {
       let leaveQuery: any = { organizationId: orgId };
       if (auth.role === 'MANAGER') {
         leaveQuery.employeeId = { $in: managerTeamEmpIds };
@@ -329,8 +337,8 @@ export async function GET(req: NextRequest) {
     }
 
     // Filter by Type if specific
-    if (filterType !== 'ALL') {
-      allItems = allItems.filter((i) => i.requestType === filterType);
+    if (!filterTypes.includes('ALL') && filterTypes.length) {
+      allItems = allItems.filter((i) => filterTypes.includes(i.requestType));
     }
 
     // Filter by Status if specific
@@ -377,11 +385,32 @@ export async function GET(req: NextRequest) {
       if (linkedEmp?.employeeId) callerEmployeeId = linkedEmp.employeeId;
     }
 
+    // Intern flag; an intern's exam leave is decided by HR / Admin, not by the mentor
+    const itemEmployeeIds = Array.from(new Set(allItems.map((i) => i.employeeId).filter(Boolean)));
+    const internEmployeeIds = new Set<string>();
+    if (itemEmployeeIds.length) {
+      const emps = await db
+        .collection('employees')
+        .find(
+          { organizationId: orgId, employeeId: { $in: itemEmployeeIds } },
+          { projection: { employeeId: 1, role: 1, employmentType: 1, status: 1 } }
+        )
+        .toArray();
+      emps.forEach((e: any) => {
+        if (isInternRecord(e)) internEmployeeIds.add(e.employeeId);
+      });
+    }
+
     allItems = allItems.map((item) => {
       const isSelf = Boolean(callerEmployeeId && item.employeeId === callerEmployeeId);
+      const isIntern = internEmployeeIds.has(item.employeeId) || item.details?.isIntern === true;
+      const hrOnly =
+        auth.role === 'MANAGER' && item.requestType === 'LEAVE' && isIntern && isExamLeave(String(item.details?.leaveType || ''));
       return {
         ...item,
-        canApprove: !isSelf,
+        isIntern,
+        canApprove: !isSelf && !hrOnly,
+        blockedReason: isSelf ? 'Self-approval is forbidden' : hrOnly ? 'Exam leave is approved by HR / Admin' : undefined,
       };
     });
 
@@ -470,7 +499,8 @@ export async function POST(req: NextRequest) {
     const orgId = auth.organizationId;
     const now = new Date();
 
-    // Determine target collection
+    // Determine target collection (only the approval collections; never a name sent by the browser as-is)
+    const APPROVAL_COLLECTIONS = ['leaves', 'attendance_corrections', 'attendance', 'wfh_requests', 'hr_requests'];
     let targetCollection = sourceCollection;
     if (!targetCollection) {
       if (requestType === 'LEAVE') targetCollection = 'leaves';
@@ -478,7 +508,9 @@ export async function POST(req: NextRequest) {
       else if (requestType === 'WFH') targetCollection = 'wfh_requests';
       else targetCollection = 'hr_requests';
     }
-
+    if (!APPROVAL_COLLECTIONS.includes(String(targetCollection))) {
+      return NextResponse.json({ success: false, message: 'Unknown request source.' }, { status: 400 });
+    }
     const targetObjId = ObjectId.isValid(requestId) ? new ObjectId(requestId) : requestId;
     const query: any = { organizationId: orgId };
     if (ObjectId.isValid(requestId)) {
@@ -578,8 +610,17 @@ export async function POST(req: NextRequest) {
         );
       }
 
-      const updateRes = await db.collection('leaves').updateOne(
-        { _id: targetDoc._id, organizationId: orgId, status: currentStatus },
+      // Intern exam leave is decided by HR / Admin, not by the mentor
+      const leaveEmployee: any = await db.collection('employees').findOne({ organizationId: orgId, employeeId: targetDoc.employeeId });
+      const isInternLeave = targetDoc.isIntern === true || isInternRecord(leaveEmployee);
+      if (auth.role === 'MANAGER' && isInternLeave && isExamLeave(targetDoc.leaveType)) {
+        return NextResponse.json(
+          { success: false, message: 'Intern exam leave is approved by HR / Admin. Please ask HR to review it.' },
+          { status: 403 }
+        );
+      }
+
+      const updateRes = await db.collection('leaves').updateOne(        { _id: targetDoc._id, organizationId: orgId, status: currentStatus },
         {
           $set: {
             status: newStatus,
@@ -601,10 +642,10 @@ export async function POST(req: NextRequest) {
         );
       }
 
-      // Update Leave Balances
+      // Update Leave Balances (interns have no yearly balance)
       const durationDays = Number(targetDoc.durationDays) || 1;
       const currentYear = new Date().getFullYear();
-      const balanceDoc: any = await db.collection('leave_balances').findOne({
+      const balanceDoc: any = targetDoc.isIntern === true ? null : await db.collection('leave_balances').findOne({
         organizationId: orgId,
         employeeId: targetDoc.employeeId,
         year: currentYear,
@@ -627,24 +668,7 @@ export async function POST(req: NextRequest) {
               },
               $set: { updatedAt: now.toISOString() },
             }
-          );
-
-          // Synchronize attendance records on approved leave
-          try {
-            const orgSettings = await db.collection('organization_settings').findOne({ organizationId: orgId });
-            await reconcileAttendanceForLeaveRange({
-              db,
-              organizationId: orgId,
-              employeeId: targetDoc.employeeId,
-              startDate: targetDoc.startDate,
-              endDate: targetDoc.endDate || targetDoc.startDate,
-              employeeName: targetDoc.employeeName,
-              now,
-              shiftConfig: orgSettings?.attendance,
-            });
-          } catch (attErr) {
-            console.error('Error synchronizing attendance from approvals endpoint:', attErr);
-          }
+                   );
         } else {
           await db.collection('leave_balances').updateOne(
             { _id: balanceDoc._id },
@@ -653,6 +677,35 @@ export async function POST(req: NextRequest) {
               $set: { updatedAt: now.toISOString() },
             }
           );
+        }
+      }
+
+      // Approved: attendance and the intern monthly limit are updated even when there is no balance record
+      let extendedTo: string | undefined;
+      if (normalizedAction === 'APPROVE') {
+        try {
+          const orgSettings = await db.collection('organization_settings').findOne({ organizationId: orgId });
+          await reconcileAttendanceForLeaveRange({
+            db,
+            organizationId: orgId,
+            employeeId: targetDoc.employeeId,
+            startDate: targetDoc.startDate,
+            endDate: targetDoc.endDate || targetDoc.startDate,
+            employeeName: targetDoc.employeeName,
+            now,
+            shiftConfig: orgSettings?.attendance,
+          });
+        } catch (attErr) {
+          console.error('Error synchronizing attendance from approvals endpoint:', attErr);
+        }
+        // Intern: more than 2 leave days in a month -> internship +3 days per extra day
+        if (isInternLeave) {
+          try {
+            const ext = await applyInternLeaveLimitForRange(db, orgId, targetDoc.employeeId, targetDoc.startDate, targetDoc.endDate, now);
+            if (ext.changed) extendedTo = ext.newEndDate;
+          } catch (extErr) {
+            console.error('Intern monthly leave limit check failed:', extErr);
+          }
         }
       }
 
@@ -679,9 +732,10 @@ export async function POST(req: NextRequest) {
 
       return NextResponse.json({
         success: true,
-        message: `Leave request ${newStatus.toLowerCase()} successfully.`,
-      });
-    }
+        message: `Leave request ${newStatus.toLowerCase()} successfully.${
+          extendedTo ? ` It is over the monthly leave limit, so the internship now ends on ${extendedTo}.` : ''
+        }`,
+      });    }
 
     // 2. ATTENDANCE CORRECTION PROCESSING
     if (requestType === 'ATTENDANCE_CORRECTION' || targetCollection === 'attendance_corrections' || targetCollection === 'attendance') {

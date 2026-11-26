@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { connectToDatabase } from '@/lib/mongodb';
 import { getAuthContext, checkPermissions } from '@/lib/auth';
+import { isInternRecord } from '@/lib/employmentType';
 
 export const dynamic = 'force-dynamic';
 
@@ -25,8 +26,16 @@ export async function GET(req: NextRequest) {
     const orgId = auth.organizationId;
     const currentYear = new Date().getFullYear();
 
-    let balanceDoc: any = await db.collection('leave_balances').findOne({
-      organizationId: orgId,
+    // Interns have a monthly limit (see /api/v1/leave/intern-policy), not a yearly balance
+    const employee = await db.collection('employees').findOne({ organizationId: orgId, employeeId: targetEmpId });
+    if (isInternRecord(employee as any)) {
+      return NextResponse.json({
+        success: true,
+        data: { employeeId: targetEmpId, year: currentYear, balances: {}, isIntern: true },
+      });
+    }
+
+    let balanceDoc: any = await db.collection('leave_balances').findOne({      organizationId: orgId,
       employeeId: targetEmpId,
       year: currentYear,
     });

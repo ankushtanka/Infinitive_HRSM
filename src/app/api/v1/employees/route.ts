@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { connectToDatabase } from '@/lib/mongodb';
-import { getAuthContext, checkPermissions } from '@/lib/auth';
+import { getISTDateString } from '@/lib/dateUtils';
+import { connectToDatabase } from '@/lib/mongodb';import { getAuthContext, checkPermissions } from '@/lib/auth';
 import { logAuditEvent } from '@/lib/audit';
 import { generateNumericOTP, hashToken, hashPassword, generateSecureToken } from '@/lib/cryptoAuth';
 import { sendOtpEmail } from '@/lib/email';
@@ -177,10 +177,12 @@ export async function POST(req: NextRequest) {
     if (isIntern) employmentType = 'Intern';
 
     let internship: InternshipDetails | null = null;
-    if (isIntern && body.internship !== undefined && body.internship !== null) {
-      const checked = sanitizeInternship(body.internship, typeof joiningDate === 'string' ? joiningDate : undefined);
-      if (!checked.ok) {
-        return NextResponse.json({ success: false, message: checked.message }, { status: 400 });
+    // Interns always get internship dates (start = joining date, end = 3 months later when not given),
+    // so the leave / WFH extension rules can work for interns added from the Employees page too
+    if (isIntern) {
+      const fallbackStart = typeof joiningDate === 'string' && joiningDate.trim() ? joiningDate.trim().slice(0, 10) : getISTDateString(new Date());
+      const checked = sanitizeInternship(body.internship && typeof body.internship === 'object' ? body.internship : {}, fallbackStart);
+      if (!checked.ok) {        return NextResponse.json({ success: false, message: checked.message }, { status: 400 });
       }
       internship = checked.value;
     }

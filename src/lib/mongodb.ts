@@ -228,11 +228,13 @@ export async function uploadFileToGridFS(
   filename: string,
   mimeType: string,
   buffer: Buffer,
-  bucketName: string = 'documents'
+  bucketName: string = 'documents',
+  extraMetadata: Record<string, unknown> = {}
 ): Promise<string> {
   const bucket = await getGridFSBucket(bucketName);
   const uploadStream = bucket.openUploadStream(filename, {
     metadata: {
+      ...extraMetadata,
       contentType: mimeType,
       uploadedAt: new Date(),
     },

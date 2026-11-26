@@ -1,6 +1,5 @@
 'use client';
 import { Portal } from '@/components/modals/Portal';
-
 import React, { useState, useEffect, useCallback } from 'react';
 import Link from 'next/link';
 import { AdminLayout } from '@/components/layout/AdminLayout';
@@ -31,6 +30,8 @@ import {
   UserMinus,
   Flame,
   Home,
+  Paperclip,
+  Download,
 } from 'lucide-react';
 import { ApprovalItem, ApprovalType, ApprovalStatus, ApprovalsSummaryStats } from '@/types/approval';
 
@@ -503,6 +504,11 @@ export default function UnifiedApprovalsPage() {
                             &quot;{item.details.reason}&quot;
                           </p>
                         )}
+                         {item.details?.attachmentFileId && (
+                          <span className="inline-flex items-center gap-1 text-[10px] font-bold text-amber-700 bg-amber-50 border border-amber-200 px-1.5 py-0.5 rounded mt-1">
+                            <Paperclip className="h-2.5 w-2.5" /> Attached: {item.details.attachmentName || 'Document'}
+                          </span>
+                        )}
                       </td>
                       <td className="px-4 py-3.5 text-slate-600 font-medium">
                         {formatDate(item.submittedAt)}
@@ -787,13 +793,39 @@ export default function UnifiedApprovalsPage() {
                     <p className="text-slate-800 leading-relaxed whitespace-pre-line">{selectedItem.details.workSummary}</p>
                   </div>
                 )}
-                {selectedItem.details?.adminComments && (
+                               {selectedItem.details?.adminComments && (
                   <div className="rounded-xl bg-[#FFF7ED] p-3 border border-[#FED7AA]/60">
                     <span className="font-bold text-orange-950 block mb-0.5">HR Admin Comments:</span>
                     <p className="text-slate-900 font-medium">{selectedItem.details.adminComments}</p>
                   </div>
                 )}
+
+                {/* ✨ Supporting Document Review / Download Box */}
+                {selectedItem.details?.attachmentFileId && (
+                  <div className="rounded-xl border border-orange-200 bg-[#FFF7ED] p-3.5 mt-2">
+                    <span className="font-bold text-orange-950 mb-1.5 flex items-center gap-1.5 text-xs">
+                      <Paperclip className="h-3.5 w-3.5 text-orange-600" />
+                      Uploaded Supporting Document ({selectedItem.details.proofType || 'Proof'}):
+                    </span>
+                    <a
+                      href={`/api/v1/leave/${selectedItem.id}/attachment/${selectedItem.details.attachmentFileId}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center justify-between w-full rounded-lg bg-white px-3 py-2 border border-orange-300 text-orange-900 font-bold hover:bg-orange-50 transition-colors shadow-2xs"
+                    >
+                      <span className="truncate max-w-xs text-xs font-semibold text-slate-800">
+                        {selectedItem.details.attachmentName || 'View / Download Attachment'}
+                      </span>
+                      <span className="inline-flex items-center gap-1 text-[11px] text-orange-700 bg-orange-100 font-bold px-2.5 py-1 rounded-md">
+                        <Download className="h-3.5 w-3.5" /> Download / Open
+                      </span>
+                    </a>
+                  </div>
+                )}
               </div>
+
+              {/* Approval History Timeline */}
+
 
               {/* Approval History Timeline */}
               {selectedItem.history && selectedItem.history.length > 0 && (

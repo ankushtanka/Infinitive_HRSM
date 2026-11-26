@@ -436,9 +436,8 @@ export function EditInternModal({ intern, mentors, departments, onClose, onSaved
                   </div>
                   {intern.internship?.extendedEndDate && intern.internship.extendedEndDate !== intern.internship.endDate && (
                     <p className="text-[11px] font-semibold text-orange-700">
-                      Extended till {intern.internship.extendedEndDate} because of leave taken (managed automatically).
-                    </p>
-                  )}
+                      Extended till {intern.internship.extendedEndDate} because of leave / WFH rules (managed automatically).
+                    </p>                  )}
                 </section>
               </div>
             )}

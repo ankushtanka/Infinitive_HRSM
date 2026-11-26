@@ -5,8 +5,8 @@ import { AuthGuard } from '@/components/auth/AuthGuard';
 import { AdminLayout } from '@/components/layout/AdminLayout';
 import { openCheckInDialog, openCheckOutDialog } from '@/components/attendance/checkInDialog';
 import { WfhStatusBadge } from '@/components/attendance/WfhWidgets';
-import { useAuthStore } from '@/store/authStore';
-import Link from 'next/link';
+import { InternPolicyCard, fetchInternPolicy, type InternPolicyData } from '@/components/interns/InternPolicyCard';
+import { useAuthStore } from '@/store/authStore';import Link from 'next/link';
 import { getISTDateString, formatISTTime } from '@/lib/dateUtils';
 import {
   Clock,
@@ -193,7 +193,14 @@ export default function EmployeeDashboardPage() {
     fetchDashboardData();
   }, [fetchDashboardData]);
 
-  // Derived metrics from real context
+  // Interns: monthly leave / WFH usage and internship end date (null for regular employees)
+  const [internPolicy, setInternPolicy] = useState<InternPolicyData | null>(null);
+  useEffect(() => {
+    fetchInternPolicy().then(setInternPolicy);
+  }, [leaveRequests]);
+  const isInternUser = internPolicy?.isIntern === true;
+
+  // Derived metrics from real context  
   const activeUser = profileData || user;
   const fullName = activeUser?.name || 'Employee';
   const todayStr = getISTDateString(new Date());
@@ -486,9 +493,12 @@ export default function EmployeeDashboardPage() {
                   <CalendarDays className="h-4 w-4 text-emerald-600 group-hover:scale-110 transition-transform" />
                 </div>
                 <p className="mt-2 text-xl font-black text-emerald-600">
-                  {totalRemainingLeave} <span className="text-xs font-semibold text-slate-400">Days</span>
+                  {isInternUser && internPolicy?.usage
+                    ? Math.max(0, internPolicy.usage.leaveLimit - internPolicy.usage.leaveApproved)
+                    : totalRemainingLeave}{' '}
+                  <span className="text-xs font-semibold text-slate-400">Days</span>
                 </p>
-                <p className="mt-0.5 text-[11px] text-slate-500 truncate">Available quota</p>
+                <p className="mt-0.5 text-[11px] text-slate-500 truncate">{isInternUser ? 'Free leave left this month' : 'Available quota'}</p>
               </Link>
 
               {/* 3. Pending Leave KPI */}
@@ -616,8 +626,11 @@ export default function EmployeeDashboardPage() {
             <div className="grid grid-cols-1 items-stretch gap-6 lg:grid-cols-12">
               {/* Left Column (8 cols): Leave Balance, Leave Requests, Payroll */}
               <div className="flex flex-col lg:col-span-8 min-h-0 min-w-0 space-y-6">
+                {/* Interns: monthly limit and internship end date instead of a yearly balance */}
+                {isInternUser && <InternPolicyCard policy={internPolicy} />}
+
                 {/* My Leave Balance */}
-                <div className="rounded-xl border border-[#F0E4D6] bg-white p-5 shadow-xs space-y-4">
+                <div className={`rounded-xl border border-[#F0E4D6] bg-white p-5 shadow-xs space-y-4 ${isInternUser ? 'hidden' : ''}`}>
                   <div className="flex items-center justify-between border-b border-[#F0E4D6] pb-3 shrink-0">
                     <h3 className="text-sm font-extrabold text-slate-900 flex items-center gap-2">
                       <CalendarDays className="h-4 w-4 text-[#C2410C]" />

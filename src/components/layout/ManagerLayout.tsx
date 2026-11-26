@@ -33,6 +33,7 @@ export const ManagerLayout: React.FC<ManagerLayoutProps> = ({
     '/manager/dashboard': 'Dashboard',
     '/manager/team': 'My Team',
     '/manager/employees': 'Team Employees',
+    '/manager/approvals': 'Team Approvals',
     '/manager/attendance': 'Attendance',
     '/manager/leave': 'Leave Management',
     '/manager/performance': 'Performance',

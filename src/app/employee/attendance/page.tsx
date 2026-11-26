@@ -31,6 +31,7 @@ import {
 } from '@/lib/dateUtils';
 import { openCheckInDialog, openCheckOutDialog } from '@/components/attendance/checkInDialog';
 import { WfhRequestsCard } from '@/components/attendance/WfhWidgets';
+import { InternPolicyCard } from '@/components/interns/InternPolicyCard';
 import { EmployeeTrackingPanel } from '@/components/tracking/EmployeeTrackingPanel';
 
 interface AttendanceRecord {
@@ -115,12 +116,39 @@ export default function EmployeeAttendancePage() {
     fetchAttendance();
   }, [fetchAttendance]);
 
-  // Determine Today's Attendance State using India Standard Time (Asia/Kolkata)
+  // Determine Today's Attendance State using India Standard Time (Asia/Kolkata).
+  // Today's record and the month summary are loaded on their own, so the history filters / pages
+  // never hide today's check-in and the summary covers the whole month (not one page).
   const todayStr = getISTDateString(new Date());
-  const todayRecord = logs.find((rec) => {
-    const recDate = rec.date ? formatISTDate(rec.date) : '';
-    return recDate === todayStr;
-  });
+  const summaryMonth = filterMonth || todayStr.slice(0, 7);
+  const [todayRecordState, setTodayRecordState] = useState<AttendanceRecord | null>(null);
+  const [monthLogs, setMonthLogs] = useState<AttendanceRecord[]>([]);
+
+  const fetchTodayAndMonth = useCallback(async () => {
+    try {
+      const [todayRes, monthRes] = await Promise.all([
+        fetch(`/api/v1/attendance?date=${todayStr}&limit=5`, { cache: 'no-store' }),
+        fetch(`/api/v1/attendance?month=${summaryMonth}&limit=100`, { cache: 'no-store' }),
+      ]);
+      const todayJson = await todayRes.json().catch(() => null);
+      const monthJson = await monthRes.json().catch(() => null);
+      if (todayJson?.success && Array.isArray(todayJson.data)) setTodayRecordState(todayJson.data[0] || null);
+      if (monthJson?.success && Array.isArray(monthJson.data)) setMonthLogs(monthJson.data);
+    } catch {
+      /* the history list shows its own error */
+    }
+  }, [todayStr, summaryMonth]);
+
+  useEffect(() => {
+    fetchTodayAndMonth();
+  }, [fetchTodayAndMonth, logs]);
+
+  const todayRecord =
+    todayRecordState ||
+    logs.find((rec) => {
+      const recDate = rec.date ? formatISTDate(rec.date) : '';
+      return recDate === todayStr;
+    });
 
   const rawIn = todayRecord?.checkIn || todayRecord?.checkInTime || todayRecord?.clockIn;
   const rawOut = todayRecord?.checkOut || todayRecord?.checkOutTime || todayRecord?.clockOut;
@@ -154,11 +182,12 @@ export default function EmployeeAttendancePage() {
     let present = 0;
     let late = 0;
     let absent = 0;
-    let totalHours = 0;
+     let totalHours = 0;
 
-    logs.forEach((rec) => {
+    monthLogs.forEach((rec) => {
       const st = (rec.status || '').toUpperCase();
-      if (st === 'PRESENT' || st === 'CHECKED OUT') present += 1;
+      // Worked days: office, late, work from home and half days all count as present
+      if (['PRESENT', 'CHECKED OUT', 'LATE', 'WORK FROM HOME', 'HALF DAY', 'EARLY LEAVE'].includes(st)) present += 1;
       if (st === 'LATE') late += 1;
       if (st === 'ABSENT') absent += 1;
 
@@ -174,7 +203,7 @@ export default function EmployeeAttendancePage() {
       absentDays: absent,
       totalHours: Math.round(totalHours * 10) / 10,
     };
-  }, [logs]);
+  }, [monthLogs]);
 
   // Handle Clock-In / Clock-Out toggle
     const handleClockToggle = async () => {
@@ -357,6 +386,7 @@ export default function EmployeeAttendancePage() {
               <EmployeeTrackingPanel checkedIn={isCheckedIn} />
               
                                     <WfhRequestsCard />
+              <InternPolicyCard />
 
               {/* Monthly Summary Cards */}
               <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
@@ -366,9 +396,8 @@ export default function EmployeeAttendancePage() {
                     <UserCheck className="h-4 w-4 text-emerald-600" />
                   </div>
                   <p className="mt-2 text-xl font-black text-emerald-600">{summaryMetrics.presentDays}</p>
-                  <p className="mt-0.5 text-[10px] text-slate-400">Current log period</p>
+                  <p className="mt-0.5 text-[10px] text-slate-400">Incl. late, WFH and half days · {summaryMonth}</p>
                 </div>
-
                 <div className="rounded-xl border border-[#F0E4D6] bg-white p-4 shadow-2xs">
                   <div className="flex items-center justify-between text-slate-400">
                     <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Late Days</span>

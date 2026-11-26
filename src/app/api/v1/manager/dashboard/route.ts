@@ -2,9 +2,10 @@ import { NextRequest, NextResponse } from 'next/server';
 import { connectToDatabase } from '@/lib/mongodb';
 import { getAuthContext, checkPermissions } from '@/lib/auth';
 import { getISTDateString, formatISTTime, formatISTDate } from '@/lib/dateUtils';
+import { getOfficeLocations } from '@/lib/officeAttendance';
+import { isSunday } from '@/lib/internMonthlyPolicy';
 
 export const dynamic = 'force-dynamic';
-
 // Module-level in-memory cache for organization attendance settings (60s TTL)
 let globalCachedOrgSettings: { orgId: string; data: any; expiry: number } | null = null;
 
@@ -79,8 +80,8 @@ export async function GET(req: NextRequest) {
         { projection: { firstName: 1, lastName: 1, name: 1, email: 1, department: 1, designation: 1 } }
       ),
       db.collection('attendance').findOne(
-        { organizationId: orgId, employeeId: managerEmpId, date: todayIST },
-        { projection: { checkIn: 1, checkInTime: 1, clockIn: 1, checkOut: 1, checkOutTime: 1, clockOut: 1, workingHours: 1, status: 1 } }
+         { organizationId: orgId, employeeId: managerEmpId, date: todayIST },
+        { projection: { checkIn: 1, checkInTime: 1, clockIn: 1, checkOut: 1, checkOutTime: 1, clockOut: 1, workingHours: 1, status: 1, workMode: 1, wfhStatus: 1, location: 1 } }
       ),
       db.collection('tracking_sessions').findOne(
         { organizationId: orgId, $or: [{ userId: auth.userId }, { employeeId: managerEmpId }], status: 'ACTIVE' },
@@ -98,18 +99,22 @@ export async function GET(req: NextRequest) {
     ]);
 
     const attRules = orgSettings?.attendance || {};
+    // First saved office (Settings -> Attendance Rules -> Office Locations) when there is one
+    const primaryOffice = getOfficeLocations(attRules)[0];
     const officeLocation = {
-      latitude: attRules.officeLat || attRules.officeLatitude || attRules.latitude || 24.58465,
-      longitude: attRules.officeLng || attRules.officeLongitude || attRules.longitude || 73.73154,
-      radius: attRules.geofenceRadiusMeters || attRules.geofenceRadius || attRules.radiusMeters || 100,
-      name: attRules.officeName || 'Office HQ',
+      latitude: primaryOffice?.lat || attRules.officeLat || attRules.officeLatitude || attRules.latitude || 24.58465,
+      longitude: primaryOffice?.lng || attRules.officeLng || attRules.officeLongitude || attRules.longitude || 73.73154,
+      radius: primaryOffice?.radiusMeters || attRules.geofenceRadiusMeters || attRules.geofenceRadius || attRules.radiusMeters || 100,
+      name: primaryOffice?.name || attRules.officeName || 'Office HQ',
       geofenceEnabled: attRules.geofenceEnabled !== false,
       geofenceEnforce: Boolean(attRules.geofenceEnforce),
     };
 
     // Format manager self-attendance
-    const rawSelfIn = managerAttDoc?.checkIn || managerAttDoc?.checkInTime || managerAttDoc?.clockIn;
-    const rawSelfOut = managerAttDoc?.checkOut || managerAttDoc?.checkOutTime || managerAttDoc?.clockOut;
+    // '--:--' is the placeholder written on leave days, not a punch
+    const punch = (...values: any[]) => values.find((v) => v && v !== '--:--') || null;
+    const rawSelfIn = punch(managerAttDoc?.checkIn, managerAttDoc?.checkInTime, managerAttDoc?.clockIn);
+    const rawSelfOut = punch(managerAttDoc?.checkOut, managerAttDoc?.checkOutTime, managerAttDoc?.clockOut);
     const isSelfCheckedIn = Boolean(rawSelfIn);
     const isSelfCheckedOut = Boolean(rawSelfOut);
     const selfClockIn = rawSelfIn ? formatISTTime(managerAttDoc?.checkInTime || rawSelfIn) : null;
@@ -123,9 +128,11 @@ export async function GET(req: NextRequest) {
 
     let selfStatus = 'Not Marked';
     if (isSelfCheckedIn && !isSelfCheckedOut) {
-      selfStatus = 'Checked In';
+      selfStatus = managerAttDoc?.workMode === 'WFH' ? 'Checked In (WFH)' : 'Checked In';
     } else if (isSelfCheckedIn && isSelfCheckedOut) {
       selfStatus = 'Shift Finished';
+    } else if (managerAttDoc?.status === 'On Leave') {
+      selfStatus = 'On Leave';
     }
 
     const managerSelf = {
@@ -167,7 +174,7 @@ export async function GET(req: NextRequest) {
       teamEmpIds.length > 0
         ? db.collection('attendance').find(
             { organizationId: orgId, employeeId: { $in: teamEmpIds }, date: todayIST },
-            { projection: { employeeId: 1, checkIn: 1, checkInTime: 1, clockIn: 1, checkOut: 1, checkOutTime: 1, clockOut: 1, workingHours: 1, status: 1 } }
+            { projection: { employeeId: 1, checkIn: 1, checkInTime: 1, clockIn: 1, checkOut: 1, checkOutTime: 1, clockOut: 1, workingHours: 1, status: 1, workMode: 1, wfhStatus: 1, isLate: 1, location: 1 } }
           ).toArray()
         : Promise.resolve([]),
       teamEmpIds.length > 0
@@ -177,9 +184,9 @@ export async function GET(req: NextRequest) {
               employeeId: { $in: teamEmpIds },
               status: { $in: ['Pending', 'Approved', 'pending', 'approved'] },
             },
-            { projection: { employeeId: 1, employeeName: 1, department: 1, designation: 1, leaveType: 1, startDate: 1, endDate: 1, durationDays: 1, reason: 1, status: 1, createdAt: 1, requestedDate: 1 } }
+            { projection: { employeeId: 1, employeeName: 1, department: 1, designation: 1, leaveType: 1, startDate: 1, endDate: 1, durationDays: 1, durationType: 1, session: 1, reason: 1, status: 1, createdAt: 1, requestedDate: 1 } }
           ).sort({ createdAt: -1 }).toArray()
-        : Promise.resolve([]),
+                  : Promise.resolve([]),
       teamEmpIds.length > 0
         ? db.collection('performance_reviews').find(
             { organizationId: orgId, employeeId: { $in: teamEmpIds } },
@@ -211,9 +218,11 @@ export async function GET(req: NextRequest) {
       const startDate = formatISTDate(lvl.startDate);
       const endDate = formatISTDate(lvl.endDate);
 
-      if (st === 'approved' && startDate <= todayIST && todayIST <= endDate) {
-        approvedLeaveTodayMap.set(lvl.employeeId, lvl);
-        onLeaveTodayCount += 1;
+       if (st === 'approved' && startDate <= todayIST && todayIST <= endDate) {
+        // A full-day leave wins over a half-day one for the same person
+        const prev = approvedLeaveTodayMap.get(lvl.employeeId);
+        const isFull = (l: any) => !l?.durationType || l.durationType === 'FULL_DAY' || Number(l.durationDays) >= 1;
+        if (!prev || (!isFull(prev) && isFull(lvl))) approvedLeaveTodayMap.set(lvl.employeeId, lvl);
       }
 
       if (st === 'pending') {
@@ -244,39 +253,53 @@ export async function GET(req: NextRequest) {
       const att = todayAttendanceMap.get(emp.employeeId);
       const onLeave = approvedLeaveTodayMap.get(emp.employeeId);
       const rawIn = att?.checkIn || att?.checkInTime || att?.clockIn;
-      const rawOut = att?.checkOut || att?.checkOutTime || att?.clockOut;
+            const rawOut = att?.checkOut || att?.checkOutTime || att?.clockOut;
 
-      const checkInFormatted = rawIn ? formatISTTime(att?.checkInTime || rawIn) : '--:--';
-      const checkOutFormatted = rawOut ? formatISTTime(att?.checkOutTime || rawOut) : '--:--';
+      const checkInFormatted = rawIn && rawIn !== '--:--' ? formatISTTime(att?.checkInTime || rawIn) : '--:--';
+      const checkOutFormatted = rawOut && rawOut !== '--:--' ? formatISTTime(att?.checkOutTime || rawOut) : '--:--';
+      // A real check-in (not the '--:--' / empty placeholder written for leave days)
+      const punchedIn = Boolean(att && att.checkInTime) || (checkInFormatted !== '--:--' && att?.location !== 'Leave');
+      const fullDayLeave = Boolean(onLeave && (!onLeave.durationType || onLeave.durationType === 'FULL_DAY' || Number(onLeave.durationDays) >= 1));
+      const istHour = Number(
+        new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Kolkata', hour: '2-digit', hour12: false }).format(now)
+      );
 
       let status = 'Not Marked';
-      if (onLeave) {
+      if (fullDayLeave) {
         status = 'On Leave';
-      } else if (att) {
+        onLeaveTodayCount += 1;
+      } else if (att && punchedIn) {
         const rawStatus = (att.status || '').toUpperCase();
-        if (rawStatus === 'LATE') {
+        if (att.workMode === 'WFH') {
+          if (String(att.wfhStatus || '').toUpperCase() === 'REJECTED') {
+            status = 'Absent';
+            absentTodayCount += 1;
+          } else {
+            status = String(att.wfhStatus || '').toUpperCase() === 'APPROVED' ? 'Work From Home' : 'WFH (Pending)';
+            presentTodayCount += 1;
+          }
+        } else if (onLeave || rawStatus === 'HALF DAY') {
+          status = 'Half Day';
+          presentTodayCount += 1;
+        } else if (rawStatus === 'LATE' || att.isLate === true) {
           status = 'Late';
           lateArrivalsCount += 1;
           presentTodayCount += 1;
-        } else if (rawStatus === 'PRESENT' || rawStatus === 'CHECKED OUT' || checkInFormatted !== '--:--') {
+        } else {
           status = 'Present';
           presentTodayCount += 1;
-        } else if (rawStatus === 'ABSENT') {
-          status = 'Absent';
-          absentTodayCount += 1;
-        } else {
-          status = att.status || 'Present';
-          presentTodayCount += 1;
         }
-      } else {
-        // If no attendance and no leave
-        const currentHours = now.getHours();
-        if (currentHours >= 18) {
-          status = 'Absent';
-          absentTodayCount += 1;
-        } else {
-          status = 'Not Marked';
-        }
+      } else if (onLeave) {
+        // Half-day leave, not checked in yet for the working half
+        status = 'Half Day';
+      } else if (att && String(att.status || '').toUpperCase() === 'ABSENT') {
+        status = 'Absent';
+        absentTodayCount += 1;
+      } else if (isSunday(todayIST)) {
+        status = 'Weekly Off';
+      } else if (istHour >= 18) {
+        status = 'Absent';
+        absentTodayCount += 1;
       }
 
       return {
@@ -295,9 +318,8 @@ export async function GET(req: NextRequest) {
     });
 
     // If absent hasn't been set by evening check, compute remaining unpunched members
-    if (absentTodayCount === 0 && totalTeamMembers > (presentTodayCount + onLeaveTodayCount)) {
-      absentTodayCount = Math.max(0, totalTeamMembers - presentTodayCount - onLeaveTodayCount);
-    }
+    if (!isSunday(todayIST) && absentTodayCount === 0 && totalTeamMembers > (presentTodayCount + onLeaveTodayCount)) {
+      absentTodayCount = Math.max(0, totalTeamMembers - presentTodayCount - onLeaveTodayCount);    }
 
     const attendanceRate = totalTeamMembers > 0 ? Math.round((presentTodayCount / totalTeamMembers) * 100) : 0;
 

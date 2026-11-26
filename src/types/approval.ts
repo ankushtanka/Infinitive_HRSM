@@ -74,6 +74,9 @@ export interface ApprovalItem {
   history?: ApprovalHistoryStep[];
   sourceCollection: string;
   canApprove?: boolean;
+  /** Why the signed-in user cannot approve (self request, or intern exam leave for a manager) */
+  blockedReason?: string;
+  isIntern?: boolean;
 }
 
 export interface ApprovalsSummaryStats {

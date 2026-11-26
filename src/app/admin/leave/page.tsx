@@ -67,6 +67,7 @@ interface LeaveRequestItem {
   rejectionReason?: string;
   attachmentFileId?: string;
   attachmentName?: string;
+  proofType?: string | null;
   approvedBy?: string;
   rejectedBy?: string;
   canApprove?: boolean;
@@ -748,20 +749,40 @@ export default function AdminLeavePage() {
                       </td>
 
                       <td className="px-4 py-3.5">
-                        {req.attachmentFileId ? (
-                          <a
-                            href={`/api/v1/leave/${req._id || req.id}/attachment/${req.attachmentFileId}`}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1 rounded-lg bg-[#FFF7ED] px-2 py-1 text-[11px] font-bold text-orange-700 hover:bg-[#FFEDD5] border border-[#FED7AA]/60"
-                          >
-                            <Paperclip className="h-3 w-3" />
-                            <span className="truncate max-w-[90px]">{req.attachmentName || 'Doc'}</span>
-                            <Download className="h-3 w-3 shrink-0" />
-                          </a>
-                        ) : (
-                          <span className="text-[10px] text-slate-400 italic">None</span>
-                        )}
+                        <div className="flex flex-col gap-1 items-start">
+                          {req.attachmentFileId ? (
+                            <a
+                              href={`/api/v1/leave/${req._id || req.id}/attachment/${req.attachmentFileId}`}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex items-center gap-1 rounded-lg bg-[#FFF7ED] px-2 py-1 text-[11px] font-bold text-orange-700 hover:bg-[#FFEDD5] border border-[#FED7AA]/60"
+                            >
+                              <Paperclip className="h-3 w-3" />
+                              <span className="truncate max-w-[90px]">{req.attachmentName || 'Doc'}</span>
+                              <Download className="h-3 w-3 shrink-0" />
+                            </a>
+                          ) : (
+                            <span className="text-[10px] text-slate-400 italic">None</span>
+                          )}
+                          {req.proofType === 'MEDICAL' && (
+                            <span className={`inline-flex items-center gap-0.5 rounded-full px-2 py-0.5 text-[9px] font-bold border ${
+                              req.attachmentFileId
+                                ? 'bg-rose-50 text-rose-700 border-rose-200'
+                                : 'bg-rose-100 text-rose-800 border-rose-300 animate-pulse'
+                            }`}>
+                              {req.attachmentFileId ? 'Medical Slip' : '⚠ Medical Slip Missing'}
+                            </span>
+                          )}
+                          {req.proofType === 'EXAM' && (
+                            <span className={`inline-flex items-center gap-0.5 rounded-full px-2 py-0.5 text-[9px] font-bold border ${
+                              req.attachmentFileId
+                                ? 'bg-indigo-50 text-indigo-700 border-indigo-200'
+                                : 'bg-indigo-100 text-indigo-800 border-indigo-300 animate-pulse'
+                            }`}>
+                              {req.attachmentFileId ? 'Exam Timetable' : '⚠ Timetable Missing'}
+                            </span>
+                          )}
+                        </div>
                       </td>
 
                       <td className="px-4 py-3.5">
@@ -1008,6 +1029,35 @@ export default function AdminLeavePage() {
               <p><span className="font-bold text-slate-900">Reason:</span> {selectedRequest.reason || 'None'}</p>
             </div>
 
+            {/* Mandatory Proof Check Warning */}
+            {(selectedRequest.proofType === 'MEDICAL' || selectedRequest.proofType === 'EXAM') && (
+              selectedRequest.attachmentFileId ? (
+                <a
+                  href={`/api/v1/leave/${selectedRequest._id || selectedRequest.id}/attachment/${selectedRequest.attachmentFileId}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center justify-between rounded-xl bg-[#FFF7ED] p-2.5 border border-[#FED7AA] text-orange-800 hover:bg-[#FFEDD5]"
+                >
+                  <div className="flex items-center gap-2">
+                    <Paperclip className="h-4 w-4 shrink-0" />
+                    <span className="font-bold truncate max-w-[220px]">
+                      {selectedRequest.proofType === 'MEDICAL' ? 'Medical Slip' : 'Exam Timetable'}: {selectedRequest.attachmentName || 'View Document'}
+                    </span>
+                  </div>
+                  <Download className="h-4 w-4 shrink-0" />
+                </a>
+              ) : (
+                <div className="flex items-center gap-2 rounded-xl bg-amber-50 border border-amber-300 p-2.5 text-amber-800 font-bold text-[11px]">
+                  <AlertCircle className="h-4 w-4 text-amber-600 shrink-0" />
+                  <span>
+                    {selectedRequest.proofType === 'MEDICAL'
+                      ? 'Medical slip / prescription is mandatory for this leave but no document was attached.'
+                      : 'Exam timetable is mandatory for this leave but no document was attached.'}
+                  </span>
+                </div>
+              )
+            )}
+
             <p className="text-slate-600 text-[11px]">
               Approving will automatically deduct {selectedRequest.durationDays} day(s) from {selectedRequest.employeeName}&apos;s leave balance and update attendance accordingly.
             </p>
@@ -1198,6 +1248,21 @@ export default function AdminLeavePage() {
                   <p className="rounded-xl bg-rose-50 p-3 text-rose-800 border border-rose-200">
                     {selectedRequest.rejectionReason}
                   </p>
+                </div>
+              )}
+
+              {/* Proof Type Badge (Medical / Exam) */}
+              {(selectedRequest.proofType === 'MEDICAL' || selectedRequest.proofType === 'EXAM') && (
+                <div className={`flex items-center gap-2 rounded-xl p-2.5 border text-[11px] font-bold ${
+                  selectedRequest.proofType === 'MEDICAL'
+                    ? 'bg-rose-50 border-rose-200 text-rose-800'
+                    : 'bg-indigo-50 border-indigo-200 text-indigo-800'
+                }`}>
+                  <ShieldAlert className="h-4 w-4 shrink-0" />
+                  <span>
+                    Mandatory Proof: {selectedRequest.proofType === 'MEDICAL' ? 'Medical Slip / Doctor Prescription' : 'Exam Timetable'}
+                    {!selectedRequest.attachmentFileId && ' — NOT ATTACHED'}
+                  </span>
                 </div>
               )}
 

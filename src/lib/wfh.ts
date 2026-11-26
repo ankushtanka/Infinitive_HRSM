@@ -7,10 +7,12 @@
  * - Rejected for an intern who worked from home anyway (checked in as WFH), or who did not come to the office that
  *   day: the internship is extended by WFH_REJECT_EXTENSION_DAYS. The day is marked Absent.
  */
+ 
 import type { Db } from 'mongodb';
 import { createNotification } from '@/lib/notifications/notificationService';
 import { extendInternship } from '@/lib/internshipExtension';
 import { isInternRecord, isValidIsoDate } from '@/lib/employmentType';
+import { INTERN_MONTHLY_WFH_LIMIT, applyInternWfhLimit } from '@/lib/internMonthlyPolicy';
 
 export const WFH_REJECT_EXTENSION_DAYS = 2;
 export const WFH_MAX_DAYS_AHEAD = 60;
@@ -98,7 +100,7 @@ export async function createWfhRequest(
         ? `${employeeName} checked in as Work From Home on ${date} and needs approval.`
         : `${employeeName} asked to work from home on ${date}.${reason ? ` Reason: "${reason.slice(0, 100)}"` : ''}`,
     priority: source === 'CHECK_IN' ? 'HIGH' : 'NORMAL',
-    actionUrl: '/admin/approvals',
+    actionUrl: doc.managerId ? '/manager/approvals' : '/admin/approvals',
     metadata: { wfhRequestId: String(inserted.insertedId), employeeId: employee.employeeId, date },
   });
 
@@ -133,6 +135,14 @@ export async function decideWfhRequest(
   }
 
   const newStatus: WfhStatus = action === 'APPROVE' ? 'Approved' : 'Rejected';
+  const historyEntry = {
+    action: action === 'APPROVE' ? 'APPROVED' : 'REJECTED',
+    performedBy: decidedBy.name,
+    performedById: decidedBy.userId,
+    role: decidedBy.role,
+    timestamp: now.toISOString(),
+    comments: comments || undefined,
+  };
   const update: Record<string, any> = {
     status: newStatus,
     decidedBy: decidedBy.name,
@@ -140,18 +150,27 @@ export async function decideWfhRequest(
     decidedAt: now,
     decisionComments: comments,
     updatedAt: now,
-    history: [
-      ...(Array.isArray(request.history) ? request.history : []),
-      {
-        action: action === 'APPROVE' ? 'APPROVED' : 'REJECTED',
-        performedBy: decidedBy.name,
-        performedById: decidedBy.userId,
-        role: decidedBy.role,
-        timestamp: now.toISOString(),
-        comments: comments || undefined,
-      },
-    ],
+    history: [...(Array.isArray(request.history) ? request.history : []), historyEntry],
   };
+
+  // Decide only while it is still Pending, so two people clicking at the same time cannot both decide it
+  const claimed = await db.collection('wfh_requests').updateOne(
+    { _id: request._id, status: 'Pending' },
+    {
+      $set: {
+        status: newStatus,
+        decidedBy: decidedBy.name,
+        decidedById: decidedBy.userId,
+        decidedAt: now,
+        decisionComments: comments,
+        updatedAt: now,
+      },
+      $push: { history: historyEntry } as any,
+    }
+  );
+  if (claimed.modifiedCount === 0) {
+    return { ok: false, status: 409, message: 'This Work From Home request was already decided by someone else. Please refresh.' };
+  }
 
   // That day's attendance, if the person already checked in as WFH
   const attendance: any = await db.collection('attendance').findOne({
@@ -166,8 +185,14 @@ export async function decideWfhRequest(
       { _id: attendance._id },
       {
         $set:
-          action === 'APPROVE'
-            ? { wfhStatus: 'APPROVED', status: 'Work From Home', wfhRequestId: String(request._id), updatedAt: now }
+                   action === 'APPROVE'
+            ? {
+                wfhStatus: 'APPROVED',
+                // A half-day leave day stays Half Day; the worked half was from home
+                status: attendance.status === 'Half Day' && attendance.leaveId ? 'Half Day' : 'Work From Home',
+                wfhRequestId: String(request._id),
+                updatedAt: now,
+              }
             : {
                 wfhStatus: 'REJECTED',
                 status: 'Absent',
@@ -195,10 +220,34 @@ export async function decideWfhRequest(
     update.extensionApplied = ext.applied;
     update.absenceChecked = true;
     if (ext.applied) update.extensionDays = WFH_REJECT_EXTENSION_DAYS;
+    }
+
+  if (action === 'REJECT' && workedFromHome) {
+    await db.collection('wfh_requests').updateOne(
+      { _id: request._id },
+      {
+        $set: {
+          extensionApplied: update.extensionApplied,
+          absenceChecked: true,
+          ...(update.extensionDays ? { extensionDays: update.extensionDays } : {}),
+        },
+      }
+    );
   }
 
-  await db.collection('wfh_requests').updateOne({ _id: request._id }, { $set: update });
-
+  // Intern: more than 3 approved WFH days this month -> internship +2 days per extra day
+  let overLimitExtended = false;
+  if (action === 'APPROVE') {
+    try {
+      const ext = await applyInternWfhLimit(db, organizationId, request.employeeId, String(request.date).slice(0, 7), now);
+      if (ext.changed && ext.newEndDate) {
+        extendedTo = ext.newEndDate;
+        overLimitExtended = true;
+      }
+    } catch (err) {
+      console.warn('[WFH] Monthly WFH limit check failed:', err);
+    }
+  }
   await notifySafely({
     organizationId,
     recipientType: 'EMPLOYEE',
@@ -209,7 +258,9 @@ export async function decideWfhRequest(
     title: `Work From Home ${newStatus}`,
     message:
       action === 'APPROVE'
-        ? `Your Work From Home for ${request.date} was approved.${comments ? ` Comments: ${comments}` : ''}`
+        ? `Your Work From Home for ${request.date} was approved.${
+            overLimitExtended ? ` It is over the ${INTERN_MONTHLY_WFH_LIMIT} WFH days allowed this month, so your internship now ends on ${extendedTo}.` : ''
+          }${comments ? ` Comments: ${comments}` : ''}`
         : `Your Work From Home for ${request.date} was rejected.${workedFromHome ? ' That day is marked Absent.' : ' Please work from the office that day.'}${
             extendedTo ? ` Your internship now ends on ${extendedTo}.` : ''
           }${comments ? ` Comments: ${comments}` : ''}`,
@@ -219,7 +270,11 @@ export async function decideWfhRequest(
 
   let message = `Work From Home for ${request.employeeName || request.employeeId} on ${request.date} ${newStatus.toLowerCase()}.`;
   if (action === 'REJECT' && workedFromHome) message += ' The day is marked Absent.';
-  if (extendedTo) message += ` Internship extended by ${WFH_REJECT_EXTENSION_DAYS} days (now ends ${extendedTo}).`;
+  if (extendedTo && overLimitExtended) {
+    message += ` This is over the ${INTERN_MONTHLY_WFH_LIMIT} WFH days allowed in the month, so the internship now ends on ${extendedTo}.`;
+  } else if (extendedTo) {
+    message += ` Internship extended by ${WFH_REJECT_EXTENSION_DAYS} days (now ends ${extendedTo}).`;
+  }
 
   return { ok: true, message, request: { ...request, ...update }, extendedTo };
 }
