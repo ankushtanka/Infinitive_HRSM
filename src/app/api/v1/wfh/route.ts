@@ -5,6 +5,7 @@ import { logAuditEvent } from '@/lib/audit';
 import { getISTDateString } from '@/lib/dateUtils';
 import { isValidIsoDate } from '@/lib/employmentType';
 import { addDaysToIsoDate } from '@/lib/internshipExtension';
+import { isSunday } from '@/lib/internMonthlyPolicy';
 import {
   WFH_MAX_DAYS_AHEAD,
   createWfhRequest,
@@ -76,6 +77,9 @@ export async function POST(req: NextRequest) {
         { success: false, message: 'Request Work From Home at least one day before. For today, choose Work From Home when you check in.' },
         { status: 400 }
       );
+    }
+    if (isSunday(date)) {
+      return NextResponse.json({ success: false, message: 'Sunday is a weekly off. Choose a working day.' }, { status: 400 });
     }
     if (date > lastAllowed) {
       return NextResponse.json({ success: false, message: `You can request up to ${WFH_MAX_DAYS_AHEAD} days ahead.` }, { status: 400 });

@@ -1,7 +1,7 @@
 'use client';
 
-import React, { useCallback, useEffect, useState } from 'react';
-import { AlertCircle, Building2, CheckCircle2, Home, Loader2, Plus, X, XCircle } from 'lucide-react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { AlertCircle, AlertTriangle, Building2, CheckCircle2, Home, Loader2, Plus, X, XCircle } from 'lucide-react';
 import { getISTDateString } from '@/lib/dateUtils';
 
 interface WfhRequestView {
@@ -19,6 +19,21 @@ function addDays(iso: string, days: number): string {
   const d = new Date(`${iso}T00:00:00.000Z`);
   d.setUTCDate(d.getUTCDate() + days);
   return d.toISOString().slice(0, 10);
+}
+
+function isSundayIso(iso: string): boolean {
+  return /^\d{4}-\d{2}-\d{2}$/.test(iso) && new Date(`${iso}T00:00:00.000Z`).getUTCDay() === 0;
+}
+
+/** Working days from start through end, with Sundays skipped. */
+function datesInRange(start: string, end: string): string[] {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(start)) return [];
+  const last = /^\d{4}-\d{2}-\d{2}$/.test(end) && end >= start ? end : start;
+  const dates: string[] = [];
+  for (let date = start; date <= last && dates.length < 31; date = addDays(date, 1)) {
+    if (!isSundayIso(date)) dates.push(date);
+  }
+  return dates;
 }
 
 function prettyDate(iso: string): string {
@@ -72,15 +87,35 @@ export function WfhStatusBadge({ record }: { record: any }) {
 }
 
 /** Attendance page card: ask for Work From Home a day (or more) in advance and see your requests. */
-export function WfhRequestsCard() {
+/** Most days one advance request can cover (one request is created per day). */
+const MAX_RANGE_DAYS = 7;
+
+interface InternMonthUsage {
+  month: string;
+  wfhApproved: number;
+  wfhPending: number;
+  wfhLimit: number;
+  wfhExtensionDays: number;
+}
+
+/**
+ * Ask for Work From Home a day (or more) in advance and see your requests.
+ * Used on the Attendance and Leave pages. Change `openKey` to open the form from a button elsewhere on the page.
+ */
+export function WfhRequestsCard({ openKey = 0 }: { openKey?: number }) {
   const [requests, setRequests] = useState<WfhRequestView[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
   const [date, setDate] = useState('');
+  const [tillDate, setTillDate] = useState('');
   const [reason, setReason] = useState('');
   const [isSaving, setIsSaving] = useState(false);
   const [cancellingId, setCancellingId] = useState<string | null>(null);
   const [notice, setNotice] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
+  const [internUsage, setInternUsage] = useState<Record<string, InternMonthUsage>>({});
+  const [isIntern, setIsIntern] = useState(false);
+  const [notIntern, setNotIntern] = useState(false);
+  const sectionRef = useRef<HTMLElement | null>(null);
 
   const today = getISTDateString(new Date());
   const tomorrow = addDays(today, 1);
@@ -102,34 +137,127 @@ export function WfhRequestsCard() {
     load();
   }, [load]);
 
-  const openForm = () => {
+  const openForm = useCallback(() => {
     setShowForm(true);
     setDate(tomorrow);
+    setTillDate('');
     setReason('');
     setNotice(null);
-  };
+  }, [tomorrow]);
+
+  // Opened from another button on the page (e.g. "Request WFH" next to "Apply for Leave")
+  useEffect(() => {
+    if (!openKey) return;
+    openForm();
+    sectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, [openKey, openForm]);
+
+  const selectedDates = useMemo(() => datesInRange(date, tillDate), [date, tillDate]);
+  const selectedMonths = useMemo(() => Array.from(new Set(selectedDates.map((d) => d.slice(0, 7)))), [selectedDates]);
+
+  // Interns: this month's free WFH days, so the warning shows before sending
+  useEffect(() => {
+    if (!showForm || notIntern) return;
+    const missing = selectedMonths.filter((m) => !internUsage[m]);
+    if (missing.length === 0) return;
+    let cancelled = false;
+    Promise.all(
+      missing.map((m) =>
+        fetch(`/api/v1/leave/intern-policy?month=${m}`, { cache: 'no-store' })
+          .then((r) => r.json().then((j) => (r.ok && j?.success ? j.data : null)))
+          .catch(() => null)
+      )
+    ).then((rows) => {
+      if (cancelled) return;
+      const next: Record<string, InternMonthUsage> = {};
+      rows.forEach((data, i) => {
+        if (!data) return;
+        if (data.isIntern) setIsIntern(true);
+        else setNotIntern(true);
+        if (data.isIntern && data.usage) {
+          next[missing[i]] = {
+            month: missing[i],
+            wfhApproved: Number(data.usage.wfhApproved) || 0,
+            wfhPending: Number(data.usage.wfhPending) || 0,
+            wfhLimit: Number(data.usage.wfhLimit) || 3,
+            wfhExtensionDays: Number(data.usage.wfhExtensionDays ?? data.rules?.wfhExtensionDays) || 2,
+          };
+        }
+      });
+      if (Object.keys(next).length) setInternUsage((prev) => ({ ...prev, ...next }));
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [showForm, notIntern, selectedMonths, internUsage]);
+
+  const internPreview = useMemo(() => {
+    if (!isIntern || selectedDates.length === 0) return null;
+    let overDays = 0;
+    let extensionDays = 0;
+    const lines: string[] = [];
+    for (const m of selectedMonths) {
+      const u = internUsage[m];
+      if (!u) return null;
+      const used = u.wfhApproved + u.wfhPending;
+      const asking = selectedDates.filter((d) => d.startsWith(m)).length;
+      const over = Math.max(0, used + asking - u.wfhLimit) - Math.max(0, used - u.wfhLimit);
+      overDays += over;
+      extensionDays += over * u.wfhExtensionDays;
+      const monthName = new Date(`${m}-01T00:00:00Z`).toLocaleDateString('en-IN', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+      lines.push(`${used} of ${u.wfhLimit} free WFH days used or requested in ${monthName}`);
+    }
+    return { overDays, extensionDays, lines };
+  }, [isIntern, selectedDates, selectedMonths, internUsage]);
 
   const submit = async () => {
     if (!date) return setNotice({ type: 'error', text: 'Choose a date.' });
+    if (date < tomorrow) return setNotice({ type: 'error', text: 'Choose tomorrow or a later date. For today, choose Work From Home when you check in.' });
+    if (tillDate && tillDate < date) return setNotice({ type: 'error', text: '"Till" date cannot be before the first date.' });
+    if (selectedDates.length === 0) return setNotice({ type: 'error', text: 'Sunday is a weekly off. Choose a working day.' });
+    if (selectedDates.length > MAX_RANGE_DAYS) {
+      return setNotice({ type: 'error', text: `You can ask for up to ${MAX_RANGE_DAYS} working days at a time.` });
+    }
     if (reason.trim().length < 5) return setNotice({ type: 'error', text: 'Write a short reason (at least 5 characters).' });
+
     setIsSaving(true);
     setNotice(null);
+    const sent: string[] = [];
+    const failed: string[] = [];
     try {
-      const res = await fetch('/api/v1/wfh', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ date, reason: reason.trim() }),
-      });
-      const json = await res.json().catch(() => null);
-      if (!res.ok || !json?.success) {
-        setNotice({ type: 'error', text: json?.message || `Could not send the request (HTTP ${res.status}).` });
-        return;
+      for (const d of selectedDates) {
+        try {
+          const res = await fetch('/api/v1/wfh', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ date: d, reason: reason.trim() }),
+          });
+          const json = await res.json().catch(() => null);
+          if (res.ok && json?.success) sent.push(d);
+          else failed.push(json?.message || `${prettyDate(d)}: could not send (HTTP ${res.status}).`);
+        } catch {
+          failed.push(`${prettyDate(d)}: server connection error.`);
+        }
       }
-      setNotice({ type: 'success', text: json.message || 'Request sent.' });
-      setShowForm(false);
-      load();
-    } catch {
-      setNotice({ type: 'error', text: 'Server connection error. Please try again.' });
+      if (sent.length && !failed.length) {
+        setNotice({
+          type: 'success',
+          text:
+            sent.length === 1
+              ? `Work From Home request for ${prettyDate(sent[0])} sent to your mentor / HR.`
+              : `${sent.length} Work From Home requests sent to your mentor / HR (${sent.map(prettyDate).join(', ')}).`,
+        });
+        setShowForm(false);
+      } else if (sent.length) {
+        setNotice({ type: 'error', text: `${sent.length} sent. Not sent: ${failed.join(' ')}` });
+        setShowForm(false);
+      } else {
+        setNotice({ type: 'error', text: failed.join(' ') || 'Could not send the request.' });
+      }
+      if (sent.length) {
+        setInternUsage({});
+        load();
+      }
     } finally {
       setIsSaving(false);
     }
@@ -146,6 +274,7 @@ export function WfhRequestsCard() {
       });
       const json = await res.json().catch(() => null);
       setNotice({ type: res.ok && json?.success ? 'success' : 'error', text: json?.message || 'Could not cancel the request.' });
+      setInternUsage({});
       load();
     } catch {
       setNotice({ type: 'error', text: 'Server connection error. Please try again.' });
@@ -154,8 +283,16 @@ export function WfhRequestsCard() {
     }
   };
 
+  const upcoming = requests.filter((r) => r.date >= today);
+  const past = requests.filter((r) => r.date < today);
+  const shown = [...upcoming.sort((a, b) => a.date.localeCompare(b.date)), ...past].slice(0, 8);
+
   return (
-    <section className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-5 shadow-xs text-xs">
+    <section
+      id="wfh-requests"
+      ref={sectionRef}
+      className="scroll-mt-24 rounded-2xl border border-slate-200 bg-white p-4 sm:p-5 shadow-xs text-xs"
+    >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h3 className="flex items-center gap-1.5 text-sm font-bold text-slate-900">
@@ -176,7 +313,7 @@ export function WfhRequestsCard() {
 
       {showForm && (
         <div className="mt-3 space-y-3 rounded-xl border border-blue-200 bg-blue-50/40 p-3">
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-4">
             <div>
               <label htmlFor="wfh-date" className="font-bold text-slate-900">Date</label>
               <input
@@ -187,6 +324,25 @@ export function WfhRequestsCard() {
                 value={date}
                 onChange={(e) => {
                   setDate(e.target.value);
+                  if (tillDate && tillDate < e.target.value) setTillDate('');
+                  setNotice(null);
+                }}
+                disabled={isSaving}
+                className="mt-1 w-full rounded-xl border border-slate-200 bg-white p-2.5 font-medium focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+              />
+            </div>
+            <div>
+              <label htmlFor="wfh-till" className="font-bold text-slate-900">
+                Till <span className="font-normal text-slate-400">(optional)</span>
+              </label>
+              <input
+                id="wfh-till"
+                type="date"
+                min={date || tomorrow}
+                max={lastDay}
+                value={tillDate}
+                onChange={(e) => {
+                  setTillDate(e.target.value);
                   setNotice(null);
                 }}
                 disabled={isSaving}
@@ -210,7 +366,38 @@ export function WfhRequestsCard() {
               />
             </div>
           </div>
-          <p className="text-[11px] text-slate-500">For today, choose Work From Home in the Check In popup instead.</p>
+
+          <p className="text-[11px] text-slate-600">
+            {selectedDates.length === 0
+              ? date && isSundayIso(date)
+                ? 'Sunday is a weekly off. Choose a working day.'
+                : 'Choose a date.'
+              : selectedDates.length === 1
+              ? `1 day: ${prettyDate(selectedDates[0])}.`
+              : `${selectedDates.length} working days: ${selectedDates.map(prettyDate).join(', ')}. Sundays are skipped.`}{' '}
+            For today, choose Work From Home in the Check In popup instead.
+          </p>
+
+          {internPreview && (
+            <div
+              className={`flex items-start gap-2 rounded-lg p-2.5 text-[11px] font-semibold ${
+                internPreview.overDays > 0 ? 'bg-amber-100/80 text-amber-900' : 'bg-white text-slate-600 border border-slate-200'
+              }`}
+            >
+              {internPreview.overDays > 0 ? (
+                <AlertTriangle className="mt-px h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              ) : (
+                <CheckCircle2 className="mt-px h-3.5 w-3.5 shrink-0 text-emerald-600" aria-hidden="true" />
+              )}
+              <span>
+                {internPreview.lines.join('; ')}.{' '}
+                {internPreview.overDays > 0
+                  ? `${internPreview.overDays} day(s) go over the free limit. If approved, your internship gets about +${internPreview.extensionDays} days.`
+                  : 'This stays within your free WFH days.'}
+              </span>
+            </div>
+          )}
+
           <div className="flex justify-end gap-2">
             <button
               type="button"
@@ -227,7 +414,7 @@ export function WfhRequestsCard() {
               className="flex items-center gap-1.5 rounded-xl bg-blue-600 px-4 py-2 font-bold text-white hover:bg-blue-700 disabled:opacity-60 cursor-pointer"
             >
               {isSaving && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
-              Send Request
+              {selectedDates.length > 1 ? `Send ${selectedDates.length} Requests` : 'Send Request'}
             </button>
           </div>
         </div>
@@ -254,14 +441,17 @@ export function WfhRequestsCard() {
           <p className="flex items-center gap-2 py-3 text-slate-500">
             <Loader2 className="h-4 w-4 animate-spin text-blue-500" aria-hidden="true" /> Loading requests…
           </p>
-        ) : requests.length === 0 ? (
+        ) : shown.length === 0 ? (
           <p className="py-2 text-slate-400">No Work From Home requests yet.</p>
         ) : (
           <ul className="divide-y divide-slate-100">
-            {requests.slice(0, 6).map((r) => (
+            {shown.map((r) => (
               <li key={r.id} className="flex flex-wrap items-start justify-between gap-2 py-2.5">
                 <div className="min-w-0">
-                  <p className="font-bold text-slate-900">{prettyDate(r.date)}</p>
+                  <p className="font-bold text-slate-900">
+                    {prettyDate(r.date)}
+                    {r.date >= today && <span className="ml-1.5 text-[10px] font-semibold text-blue-600">Upcoming</span>}
+                  </p>
                   <p className="text-[11px] text-slate-500 truncate max-w-[260px] sm:max-w-md">
                     {r.source === 'CHECK_IN' ? 'Chose Work From Home at check-in' : r.reason}
                   </p>

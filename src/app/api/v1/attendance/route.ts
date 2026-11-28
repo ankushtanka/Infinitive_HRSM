@@ -166,9 +166,11 @@ export async function POST(req: NextRequest) {
     const today = getISTDateString(now);
     const isClockAction = action === 'CLOCK_IN' || action === 'CLOCK_OUT';
     const elevatedRoles = ['SUPER_ADMIN', 'ADMIN', 'HR'];
-    const targetEmpId = ['EMPLOYEE', 'MANAGER'].includes(auth.role)
-      ? (auth.employeeId || '')
-      : (typeof employeeId === 'string' ? employeeId.trim() : '') || auth.employeeId || '';
+    const requestedEmployeeId = typeof employeeId === 'string' ? employeeId.trim() : '';
+    const targetEmpId =
+      auth.role === 'EMPLOYEE' || (auth.role === 'MANAGER' && isClockAction)
+        ? auth.employeeId || ''
+        : requestedEmployeeId || auth.employeeId || '';
 
     if (!targetEmpId) {
       return NextResponse.json({ success: false, message: 'A valid employee profile is required.' }, { status: 400 });
@@ -531,14 +533,39 @@ export async function POST(req: NextRequest) {
     }
 
     const allowedStatuses = ['Present', 'Absent', 'Late', 'Half Day', 'Early Leave', 'Work From Home', 'On Leave'];
-    const manualStatus = typeof status === 'string' ? status : 'Present';
+    const requestedStatus = typeof status === 'string' ? status.trim() : 'Present';
+    const statusKey = requestedStatus.toLowerCase().replace(/[_-]+/g, ' ').replace(/\s+/g, ' ');
+    const manualStatus = allowedStatuses.find(
+      (allowedStatus) => allowedStatus.toLowerCase() === statusKey
+    ) || '';
     // Absent / On Leave have no punch times and no hours
     const noPunch = manualStatus === 'Absent' || manualStatus === 'On Leave';
-    const validTime = (value: unknown) => typeof value === 'string' && /^(0?[1-9]|1[0-2]):[0-5]\d\s?(AM|PM)$/i.test(value.trim());
-    const checkInValue = noPunch ? '--:--' : typeof checkIn === 'string' ? checkIn.trim() : '10:00 AM';
-    const checkOutValue = noPunch ? '--:--' : typeof checkOut === 'string' ? checkOut.trim() : '06:00 PM';
-    if (!allowedStatuses.includes(manualStatus) || (!noPunch && (!validTime(checkInValue) || !validTime(checkOutValue)))) {
-      return NextResponse.json({ success: false, message: 'Attendance status or check-in / check-out time is invalid (use e.g. 10:00 AM).' }, { status: 400 });
+    const normalizeManualTime = (value: unknown): string | null => {
+      if (typeof value !== 'string') return null;
+      const normalized = value.trim().toUpperCase().replace(/\u00A0/g, ' ').replace(/\s+/g, ' ');
+      const twelveHour = normalized.match(/^(\d{1,2}):(\d{2})\s*(A\.?M\.?|P\.?M\.?)$/);
+      if (twelveHour) {
+        const hours = Number(twelveHour[1]);
+        const minutes = Number(twelveHour[2]);
+        if (hours < 1 || hours > 12 || minutes > 59) return null;
+        const period = twelveHour[3].startsWith('A') ? 'AM' : 'PM';
+        return `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')} ${period}`;
+      }
+
+      const twentyFourHour = normalized.match(/^([01]?\d|2[0-3]):([0-5]\d)$/);
+      if (!twentyFourHour) return null;
+      const hours = Number(twentyFourHour[1]);
+      const period = hours >= 12 ? 'PM' : 'AM';
+      const twelveHourValue = hours % 12 || 12;
+      return `${String(twelveHourValue).padStart(2, '0')}:${twentyFourHour[2]} ${period}`;
+    };
+    const checkInValue = noPunch ? '--:--' : normalizeManualTime(checkIn ?? '10:00 AM') || '';
+    const checkOutValue = noPunch ? '--:--' : normalizeManualTime(checkOut ?? '06:00 PM') || '';
+    if (!allowedStatuses.includes(manualStatus)) {
+      return NextResponse.json({ success: false, message: 'Choose a valid attendance status.' }, { status: 400 });
+    }
+    if (!noPunch && (!checkInValue || !checkOutValue)) {
+      return NextResponse.json({ success: false, message: 'Enter check-in and check-out times like 10:00 AM or 18:00.' }, { status: 400 });
     }
     // Hours from the times minus the break, unless the caller sent them
     const breakText = typeof body.breakDuration === 'string' ? body.breakDuration.toLowerCase() : '1 hr';

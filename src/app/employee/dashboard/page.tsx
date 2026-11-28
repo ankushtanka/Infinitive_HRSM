@@ -6,6 +6,7 @@ import { AdminLayout } from '@/components/layout/AdminLayout';
 import { openCheckInDialog, openCheckOutDialog } from '@/components/attendance/checkInDialog';
 import { WfhStatusBadge } from '@/components/attendance/WfhWidgets';
 import { InternPolicyCard, fetchInternPolicy, type InternPolicyData } from '@/components/interns/InternPolicyCard';
+import { InternAttendanceCalendar } from '@/components/interns/InternAttendanceCalendar';
 import { useAuthStore } from '@/store/authStore';import Link from 'next/link';
 import { getISTDateString, formatISTTime } from '@/lib/dateUtils';
 import {
@@ -26,7 +27,6 @@ import {
   UserCheck,
   Calendar,
   Folder,
-  User,
   ExternalLink,
   Sparkles,
 } from 'lucide-react';
@@ -575,7 +575,7 @@ export default function EmployeeDashboardPage() {
                 <Sparkles className="h-4 w-4 text-[#C2410C]" />
                 <h3 className="text-xs font-extrabold uppercase tracking-wider text-slate-600">Quick Actions</h3>
               </div>
-              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-3">
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                 <Link
                   href="/employee/leave"
                   className="flex items-center gap-2.5 p-3 rounded-xl border border-[#F0E4D6] bg-white text-xs font-semibold text-[#0F172A] hover:bg-[#FFF7ED] hover:border-[#FED7AA] hover:text-[#C2410C] transition-all"
@@ -583,40 +583,22 @@ export default function EmployeeDashboardPage() {
                   <CalendarDays className="h-4 w-4 text-[#C2410C] shrink-0" />
                   <span>Apply Leave</span>
                 </Link>
-                <Link
-                  href="/employee/attendance"
-                  className="flex items-center gap-2.5 p-3 rounded-xl border border-[#F0E4D6] bg-white text-xs font-semibold text-[#0F172A] hover:bg-[#FFF7ED] hover:border-[#FED7AA] hover:text-[#C2410C] transition-all"
-                >
-                  <Clock className="h-4 w-4 text-[#C2410C] shrink-0" />
-                  <span>View Attendance</span>
-                </Link>
-                <Link
-                  href="/employee/payroll"
-                  className="flex items-center gap-2.5 p-3 rounded-xl border border-[#F0E4D6] bg-white text-xs font-semibold text-[#0F172A] hover:bg-[#FFF7ED] hover:border-[#FED7AA] hover:text-[#C2410C] transition-all"
-                >
-                  <CreditCard className="h-4 w-4 text-[#C2410C] shrink-0" />
-                  <span>View Payslips</span>
-                </Link>
+                {isInternUser && (
+                  <InternAttendanceCalendar buttonClassName="flex items-center gap-2.5 rounded-xl border border-[#F0E4D6] bg-white p-3 text-left text-xs font-semibold text-[#0F172A] transition-all hover:border-[#FED7AA] hover:bg-[#FFF7ED] hover:text-[#C2410C]" />
+                )}
                 <Link
                   href="/employee/documents"
                   className="flex items-center gap-2.5 p-3 rounded-xl border border-[#F0E4D6] bg-white text-xs font-semibold text-[#0F172A] hover:bg-[#FFF7ED] hover:border-[#FED7AA] hover:text-[#C2410C] transition-all"
                 >
                   <Folder className="h-4 w-4 text-[#C2410C] shrink-0" />
-                  <span>My Documents</span>
+                  <span>My Docs</span>
                 </Link>
                 <Link
                   href="/employee/helpdesk"
                   className="flex items-center gap-2.5 p-3 rounded-xl border border-[#F0E4D6] bg-white text-xs font-semibold text-[#0F172A] hover:bg-[#FFF7ED] hover:border-[#FED7AA] hover:text-[#C2410C] transition-all"
                 >
                   <HelpCircle className="h-4 w-4 text-[#C2410C] shrink-0" />
-                  <span>Helpdesk Support</span>
-                </Link>
-                <Link
-                  href="/employee/profile"
-                  className="flex items-center gap-2.5 p-3 rounded-xl border border-[#F0E4D6] bg-white text-xs font-semibold text-[#0F172A] hover:bg-[#FFF7ED] hover:border-[#FED7AA] hover:text-[#C2410C] transition-all"
-                >
-                  <User className="h-4 w-4 text-[#C2410C] shrink-0" />
-                  <span>My Profile</span>
+                  <span>Support</span>
                 </Link>
               </div>
             </div>

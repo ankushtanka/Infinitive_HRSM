@@ -359,7 +359,7 @@ export async function dispatchReminder(
         title: `Team Member: ${title}`,
         message: `${employeeName}: ${message}`,
         priority: 'NORMAL',
-        actionUrl: '/admin/reminders',
+        actionUrl: '/manager/reminders',
         metadata: { reminderId, employeeId, category, targetDate },
       });
     } catch {}

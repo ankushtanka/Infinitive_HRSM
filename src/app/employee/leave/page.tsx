@@ -2,6 +2,7 @@
 import { Portal } from '@/components/modals/Portal';
 import { requiredProofFor, proofMessage, countsTowardInternLimit, extensionDaysFor } from '@/lib/internMonthlyPolicy';
 import { InternPolicyCard, fetchInternPolicy, type InternPolicyData } from '@/components/interns/InternPolicyCard';
+import { WfhRequestsCard } from '@/components/attendance/WfhWidgets';
 
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { AuthGuard } from '@/components/auth/AuthGuard';
@@ -29,6 +30,7 @@ import {
   Zap,
   Sun,
   Moon,
+  Home,
 } from 'lucide-react';
 import { getISTDateString } from '@/lib/dateUtils';
 import {
@@ -125,6 +127,7 @@ export default function EmployeeLeavePage() {
 
   // Apply Modal state
   const [isApplyModalOpen, setIsApplyModalOpen] = useState(false);
+  const [wfhOpenKey, setWfhOpenKey] = useState(0);
   const [selectedLeaveType, setSelectedLeaveType] = useState('Casual Leave');
   const [selectedReasonTemplate, setSelectedReasonTemplate] = useState('');
   const [startDate, setStartDate] = useState('');
@@ -204,6 +207,7 @@ export default function EmployeeLeavePage() {
       if (filterDurationType && filterDurationType !== 'All') params.append('durationType', filterDurationType);
       params.append('page', String(currentPage));
       params.append('limit', String(pageSize));
+      params.append('mine', 'true');
 
       const [balRes, typesRes, requestsRes, policy] = await Promise.all([
         fetch('/api/v1/leave/balances').catch(() => null),
@@ -473,6 +477,13 @@ export default function EmployeeLeavePage() {
                 <span>Refresh Data</span>
               </button>
               <button
+                onClick={() => setWfhOpenKey(Date.now())}
+                className="inline-flex items-center gap-2 rounded-xl border border-blue-200 bg-blue-50 px-3.5 py-2 text-xs font-bold text-blue-700 shadow-2xs hover:bg-blue-100 transition-all cursor-pointer"
+              >
+                <Home className="h-4 w-4" />
+                <span>Request WFH</span>
+              </button>
+              <button
                 onClick={() => {
                   setStartDate('');
                   setEndDate('');
@@ -518,6 +529,8 @@ export default function EmployeeLeavePage() {
             <div className="space-y-6">
               {/* Interns: monthly limit card instead of the yearly balance */}
               {isIntern && <InternPolicyCard policy={internPolicy} />}
+
+              <WfhRequestsCard openKey={wfhOpenKey} />
 
               {/* Leave Balance Cards */}
               <div className={`space-y-3 ${isIntern ? 'hidden' : ''}`}>
@@ -651,127 +664,44 @@ export default function EmployeeLeavePage() {
                     </p>
                   </div>
                 ) : (
-                  <div className="overflow-x-auto min-h-0 max-h-[580px] overflow-y-auto overscroll-contain pr-1" style={{ scrollbarWidth: 'thin' }}>
-                    <table className="w-full text-left text-xs text-slate-600">
-                      <thead className="sticky top-0 z-10 bg-[#FFFBF7] backdrop-blur-xs border-b border-[#F0E4D6] text-slate-700 font-bold uppercase tracking-wider text-[10px]">
-                        <tr>
-                          <th className="py-3.5 px-4">Request ID</th>
-                          <th className="py-3.5 px-4">Category</th>
-                          <th className="py-3.5 px-4">Priority / Type</th>
-                          <th className="py-3.5 px-4">Dates & Time</th>
-                          <th className="py-3.5 px-4">Duration</th>
-                          <th className="py-3.5 px-4">Attachment</th>
-                          <th className="py-3.5 px-4">Submitted</th>
-                          <th className="py-3.5 px-4">Status</th>
-                          <th className="py-3.5 px-4 text-right">Actions</th>
-                        </tr>
+                  <>
+                  <div className="hidden max-h-[580px] overflow-auto overscroll-contain md:block" style={{ scrollbarWidth: 'thin' }}>
+                    <table className="w-full min-w-[1050px] table-fixed text-left text-xs text-slate-600">
+                      <colgroup><col className="w-[19%]" /><col className="w-[22%]" /><col className="w-[10%]" /><col className="w-[17%]" /><col className="w-[12%]" /><col className="w-[10%]" /><col className="w-[10%]" /></colgroup>
+                      <thead className="sticky top-0 z-10 border-b border-[#F0E4D6] bg-[#FFF7ED] text-[10px] font-bold uppercase tracking-wider text-slate-600">
+                        <tr><th className="px-4 py-3.5">Request</th><th className="px-4 py-3.5">Dates &amp; time</th><th className="px-4 py-3.5">Duration</th><th className="px-4 py-3.5">Request info</th><th className="px-4 py-3.5">Submitted</th><th className="px-4 py-3.5">Status</th><th className="px-4 py-3.5 text-right">Actions</th></tr>
                       </thead>
-                      <tbody className="divide-y divide-[#F0E4D6] font-medium">
-                        {myRequests.map((req) => (
-                          <tr key={req._id || req.id} className="hover:bg-[#FFF7ED]/30 transition-colors">
-                            <td className="py-3.5 px-4 font-mono font-bold text-[#C2410C] text-[11px]">
-                              {(req._id || req.id).substring(0, 8)}
-                            </td>
-                            <td className="py-3.5 px-4 font-bold text-slate-900">{req.leaveType}</td>
-                            <td className="py-3.5 px-4">
-                              <div className="flex flex-wrap items-center gap-1.5">
-                                {req.isUrgent ? (
-                                  <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2 py-0.5 text-[10px] font-extrabold text-amber-700 border border-amber-300">
-                                    <Flame className="h-3 w-3 text-amber-600 fill-amber-500" />
-                                    <span>URGENT</span>
-                                  </span>
-                                ) : (
-                                  <span className="text-[10px] text-slate-400 font-medium">Normal</span>
-                                )}
-                                {req.startDate === todayIST && (
-                                  <span className="rounded-full bg-blue-50 px-2 py-0.5 text-[9px] font-bold text-blue-700 border border-blue-200">
-                                    Same Day
-                                  </span>
-                                )}
-                              </div>
-                            </td>
-                            <td className="py-3.5 px-4 font-medium text-slate-700">
-                              <div>
-                                {req.startDate === req.endDate ? (
-                                  <span className="font-bold text-slate-900">{req.startDate}</span>
-                                ) : (
-                                  <span>{req.startDate} <span className="text-slate-400">to</span> {req.endDate}</span>
-                                )}
-                              </div>
-                              {req.durationType === 'HALF_DAY' && (
-                                <p className="text-[10px] text-[#C2410C] font-semibold mt-0.5">
-                                  {req.session === 'SECOND_HALF' ? 'Second Half (Afternoon)' : 'First Half (Morning)'}
-                                  {req.requestedStartTime && req.requestedEndTime ? ` • ${req.requestedStartTime} - ${req.requestedEndTime}` : ''}
-                                </p>
-                              )}
-                              {req.durationType === 'CUSTOM_HOURS' && req.requestedStartTime && (
-                                <p className="text-[10px] text-[#C2410C] font-semibold mt-0.5">
-                                  {req.requestedStartTime} → {req.requestedEndTime}
-                                </p>
-                              )}
-                            </td>
-                            <td className="py-3.5 px-4 font-bold text-[#C2410C]">
-                              {formatLeaveDurationText(req)}
-                            </td>
-                            <td className="py-3.5 px-4">
-                              {req.attachmentFileId ? (
-                                <a
-                                  href={`/api/v1/leave/${req._id || req.id}/attachment/${req.attachmentFileId}`}
-                                  target="_blank"
-                                  rel="noopener noreferrer"
-                                  className="inline-flex items-center gap-1 rounded-lg bg-[#FFF7ED] px-2 py-1 text-[11px] font-bold text-[#C2410C] border border-[#FED7AA] hover:bg-[#FFEDD5]"
-                                >
-                                  <Paperclip className="h-3 w-3" />
-                                  <span className="truncate max-w-[80px]">{req.attachmentName || 'Doc'}</span>
-                                  <Download className="h-3 w-3 shrink-0" />
-                                </a>
-                              ) : (
-                                <span className="text-[10px] text-slate-400 italic">None</span>
-                              )}
-                            </td>
-                            <td className="py-3.5 px-4 text-slate-500">{req.requestedDate}</td>
-                            <td className="py-3.5 px-4">
-                              <span
-                                className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold border ${
-                                  req.status === 'Approved'
-                                    ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
-                                    : req.status === 'Rejected'
-                                    ? 'bg-rose-50 text-rose-700 border-rose-200'
-                                    : req.status === 'Cancelled'
-                                    ? 'bg-slate-100 text-slate-600 border-[#F0E4D6]'
-                                    : 'bg-amber-50 text-amber-700 border-amber-200'
-                                }`}
-                              >
-                                {req.status}
-                              </span>
-                            </td>
-                            <td className="py-3.5 px-4 text-right space-x-2">
-                              <button
-                                onClick={() => {
-                                  setSelectedDetailRequest(req);
-                                  setDetailModalOpen(true);
-                                }}
-                                className="inline-flex items-center gap-1 text-xs font-bold text-[#EA580C] hover:text-[#C2410C] cursor-pointer"
-                              >
-                                <Eye className="h-3.5 w-3.5" />
-                                <span>Details</span>
-                              </button>
-                              {(req.status === 'Pending' || (req.status === 'Approved' && req.startDate > todayIST)) && (
-                                <button                                  onClick={() => {
-                                    setRequestToCancel(req);
-                                    setCancelModalOpen(true);
-                                  }}
-                                  className="rounded-lg bg-rose-50 px-2 py-1 text-xs font-semibold text-rose-700 hover:bg-rose-100 cursor-pointer"
-                                >
-                                  Cancel
-                                </button>
-                              )}
-                            </td>
-                          </tr>
-                        ))}
+                      <tbody className="divide-y divide-[#F0E4D6]">
+                        {myRequests.map((req) => {
+                          const requestId = req._id || req.id;
+                          const statusStyle = req.status === 'Approved' ? 'border-emerald-200 bg-emerald-50 text-emerald-700' : req.status === 'Rejected' ? 'border-rose-200 bg-rose-50 text-rose-700' : req.status === 'Cancelled' ? 'border-slate-200 bg-slate-50 text-slate-600' : 'border-amber-200 bg-amber-50 text-amber-700';
+                          return <tr key={requestId} className="group transition-colors hover:bg-[#FFFBF7]">
+                            <td className="px-4 py-4"><div className="font-bold text-slate-900">{req.leaveType}</div><div className="mt-1 font-mono text-[10px] text-slate-400">ID {(requestId || '').substring(0, 8)}</div></td>
+                            <td className="px-4 py-4"><div className="font-semibold text-slate-800">{req.startDate === req.endDate ? req.startDate : <>{req.startDate}<span className="px-1.5 text-slate-400">to</span>{req.endDate}</>}</div>{req.durationType === 'HALF_DAY' && <div className="mt-1 text-[10px font-semibold text-[#C2410C]">{req.session === 'SECOND_HALF' ? 'Second half' : 'First half'}{req.requestedStartTime && req.requestedEndTime ? ` · ${req.requestedStartTime}–${req.requestedEndTime}` : ''}</div>}{req.durationType === 'CUSTOM_HOURS' && req.requestedStartTime && <div className="mt-1 text-[10px font-semibold text-[#C2410C]">{req.requestedStartTime}–{req.requestedEndTime}</div>}</td>
+                            <td className="px-4 py-4 font-bold text-[#C2410C]">{formatLeaveDurationText(req)}</td>
+                            <td className="px-4 py-4"><div className="flex flex-wrap items-center gap-1.5">{req.isUrgent ? <span className="inline-flex items-center gap-1 rounded-full border border-amber-200 bg-amber-50 px-2 py-1 text-[9px] font-extrabold text-amber-700"><Flame className="h-3 w-3 fill-amber-500" />Urgent</span> : <span className="rounded-full bg-slate-100 px-2 py-1 text-[9px] font-semibold text-slate-500">Normal</span>}{req.startDate === todayIST && <span className="rounded-full border border-blue-200 bg-blue-50 px-2 py-1 text-[9px] font-bold text-blue-700">Today</span>}</div>{req.attachmentFileId ? <a href={`/api/v1/leave/${requestId}/attachment/${req.attachmentFileId}`} target="_blank" rel="noopener noreferrer" className="mt-1.5 inline-flex max-w-full items-center gap-1 text-[10px font-semibold text-[#C2410C] hover:underline"><Paperclip className="h-3 w-3 shrink-0" /><span className="truncate">{req.attachmentName || 'View attachment'}</span><Download className="h-3 w-3 shrink-0" /></a> : <span className="mt-1.5 block text-[10px] text-slate-400">No attachment</span>}</td>
+                            <td className="px-4 py-4 text-slate-500">{req.requestedDate || '—'}</td>
+                            <td className="px-4 py-4"><span className={`inline-flex rounded-full border px-2.5 py-1 text-[10px] font-bold ${statusStyle}`}>{req.status}</span></td>
+                            <td className="px-4 py-4 text-right"><div className="flex items-center justify-end gap-2"><button onClick={() => { setSelectedDetailRequest(req); setDetailModalOpen(true); }} className="inline-flex items-center gap-1 rounded-lg px-2 py-1.5 text-[11px] font-bold text-[#C2410C] hover:bg-[#FFF1E0]"><Eye className="h-3.5 w-3.5" />Details</button>{(req.status === 'Pending' || (req.status === 'Approved' && req.startDate > todayIST)) && <button onClick={() => { setRequestToCancel(req); setCancelModalOpen(true); }} className="rounded-lg border border-rose-200 bg-rose-50 px-2 py-1.5 text-[11px] font-semibold text-rose-700 hover:bg-rose-100">Cancel</button>}</div></td>
+                          </tr>;
+                        })}
                       </tbody>
                     </table>
                   </div>
+
+                  <div className="space-y-3 p-3 md:hidden">
+                    {myRequests.map((req) => {
+                      const requestId = req._id || req.id;
+                      const statusStyle = req.status === 'Approved' ? 'border-emerald-200 bg-emerald-50 text-emerald-700' : req.status === 'Rejected' ? 'border-rose-200 bg-rose-50 text-rose-700' : req.status === 'Cancelled' ? 'border-slate-200 bg-slate-50 text-slate-600' : 'border-amber-200 bg-amber-50 text-amber-700';
+                      return <article key={requestId} className="rounded-xl border border-[#F0E4D6] bg-white p-4 shadow-2xs">
+                        <div className="flex items-start justify-between gap-3"><div><h4 className="font-bold text-slate-900">{req.leaveType}</h4><p className="mt-1 font-mono text-[10px] text-slate-400">ID {(requestId || '').substring(0, 8)}</p></div><span className={`inline-flex shrink-0 rounded-full border px-2.5 py-1 text-[10px] font-bold ${statusStyle}`}>{req.status}</span></div>
+                        <div className="mt-3 grid grid-cols-2 gap-x-3 gap-y-3 border-t border-[#F7EFE5] pt-3 text-xs"><div><span className="block text-[10px] font-semibold uppercase tracking-wide text-slate-400">Dates</span><span className="mt-1 block font-semibold text-slate-800">{req.startDate === req.endDate ? req.startDate : `${req.startDate} to ${req.endDate}`}</span></div><div><span className="block text-[10px] font-semibold uppercase tracking-wide text-slate-400">Duration</span><span className="mt-1 block font-bold text-[#C2410C]">{formatLeaveDurationText(req)}</span></div><div><span className="block text-[10px] font-semibold uppercase tracking-wide text-slate-400">Priority</span><span className={`mt-1 inline-flex items-center gap-1 font-semibold ${req.isUrgent ? 'text-amber-700' : 'text-slate-600'}`}>{req.isUrgent && <Flame className="h-3 w-3" />}{req.isUrgent ? 'Urgent' : 'Normal'}{req.startDate === todayIST ? ' · Today' : ''}</span></div><div><span className="block text-[10px] font-semibold uppercase tracking-wide text-slate-400">Submitted</span><span className="mt-1 block text-slate-600">{req.requestedDate || '—'}</span></div></div>
+                        {req.durationType === 'HALF_DAY' && <p className="mt-2 text-[11px] font-semibold text-[#C2410C]">{req.session === 'SECOND_HALF' ? 'Second half' : 'First half'}{req.requestedStartTime && req.requestedEndTime ? ` · ${req.requestedStartTime}–${req.requestedEndTime}` : ''}</p>}
+                        <div className="mt-3 flex items-center justify-between border-t border-[#F7EFE5] pt-3">{req.attachmentFileId ? <a href={`/api/v1/leave/${requestId}/attachment/${req.attachmentFileId}`} target="_blank" rel="noopener noreferrer" className="inline-flex max-w-[55%] items-center gap-1 text-[11px font-semibold text-[#C2410C]"><Paperclip className="h-3.5 w-3.5 shrink-0" /><span className="truncate">{req.attachmentName || 'Attachment'}</span><Download className="h-3 w-3 shrink-0" /></a> : <span className="text-[10px] text-slate-400">No attachment</span>}<div className="flex items-center gap-1"><button onClick={() => { setSelectedDetailRequest(req); setDetailModalOpen(true); }} className="inline-flex items-center gap-1 rounded-lg px-2 py-1.5 text-[11px] font-bold text-[#C2410C] hover:bg-[#FFF1E0]"><Eye className="h-3.5 w-3.5" />Details</button>{(req.status === 'Pending' || (req.status === 'Approved' && req.startDate > todayIST)) && <button onClick={() => { setRequestToCancel(req); setCancelModalOpen(true); }} className="rounded-lg border border-rose-200 bg-rose-50 px-2 py-1.5 text-[11px] font-semibold text-rose-700">Cancel</button>}</div></div>
+                      </article>;
+                    })}
+                  </div>
+                  </>
                 )}
 
                 {/* Pagination Footer */}

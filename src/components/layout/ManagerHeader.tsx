@@ -110,18 +110,18 @@ export const ManagerHeader: React.FC<ManagerHeaderProps> = ({
 
   return (
     <>
-      <header className="sticky top-0 z-30 flex h-16 w-full items-center justify-between border-b border-slate-200 bg-white/95 px-4 sm:px-6 backdrop-blur-md shadow-2xs font-sans">
+      <header className="sticky top-0 z-30 flex h-16 w-full items-center justify-between border-b border-[#F0E4D6] bg-white/95 px-4 sm:px-6 backdrop-blur-md shadow-2xs font-sans">
         {/* Left: Mobile Menu Toggle & Workspace Badge */}
         <div className="flex items-center gap-3">
           <button
             onClick={onMenuClick}
-            className="rounded-xl p-2 text-slate-600 hover:bg-slate-100 hover:text-slate-900 lg:hidden cursor-pointer transition-colors"
+            className="rounded-xl p-2 text-slate-600 hover:bg-[#FFF1E0] hover:text-[#9A3412] lg:hidden cursor-pointer transition-colors"
             aria-label="Open Sidebar"
           >
             <Menu className="h-5 w-5" />
           </button>
           <div className="flex items-center gap-2">
-            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-indigo-50 font-bold text-indigo-600 text-xs border border-indigo-200">
+              <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#FFF7ED] font-bold text-[#C2410C] text-xs border border-[#FED7AA]">
               MW
             </span>
             <h1 className="text-sm font-bold tracking-tight text-slate-900 hidden sm:block">
@@ -143,7 +143,7 @@ export const ManagerHeader: React.FC<ManagerHeaderProps> = ({
               }}
               onFocus={() => setIsSearchOpen(true)}
               placeholder="Search team, attendance, leaves, reviews..."
-              className="w-full rounded-xl border border-slate-200 bg-slate-50 py-1.5 pl-9 pr-8 text-xs text-slate-800 placeholder-slate-400 transition-colors focus:border-indigo-500 focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-indigo-500/20 font-medium"
+              className="w-full rounded-xl border border-[#F0E4D6] bg-[#FFFBF7] py-1.5 pl-9 pr-8 text-xs text-slate-800 placeholder-slate-400 transition-colors focus:border-orange-500 focus:bg-white focus:outline-hidden focus:ring-2 focus:ring-orange-500/20 font-medium"
             />
             {searchQuery ? (
               <button
@@ -175,13 +175,13 @@ export const ManagerHeader: React.FC<ManagerHeaderProps> = ({
                         setSearchQuery('');
                         router.push(item.url);
                       }}
-                      className="flex items-center justify-between p-2.5 transition cursor-pointer hover:bg-indigo-50/60 rounded-xl"
+                      className="flex items-center justify-between p-2.5 transition cursor-pointer hover:bg-[#FFF7ED] rounded-xl"
                     >
                       <div>
                         <p className="font-bold text-slate-800">{item.title}</p>
                         <p className="text-[11px] text-slate-500">{item.subtitle}</p>
                       </div>
-                      <span className="rounded bg-indigo-100 px-1.5 py-0.5 text-[10px] font-bold text-indigo-700">
+                      <span className="rounded bg-[#FFEDD5] px-1.5 py-0.5 text-[10px] font-bold text-[#9A3412]">
                         Go
                       </span>
                     </div>
@@ -197,7 +197,7 @@ export const ManagerHeader: React.FC<ManagerHeaderProps> = ({
           {/* Notifications Icon */}
           <Link
             href="/manager/notifications"
-            className="relative rounded-xl border border-slate-200/80 bg-slate-50/50 p-2 text-slate-600 hover:bg-slate-100 hover:text-indigo-600 transition-colors"
+            className="relative rounded-xl border border-[#F0E4D6] bg-[#FFFBF7] p-2 text-slate-600 hover:bg-[#FFF1E0] hover:text-[#C2410C] transition-colors"
             title="Notifications"
           >
             <Bell className="h-4 w-4" />
@@ -221,7 +221,7 @@ export const ManagerHeader: React.FC<ManagerHeaderProps> = ({
                   className="h-8 w-8 rounded-lg object-cover border border-slate-200"
                 />
               ) : (
-                <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-100 text-indigo-700 font-extrabold text-xs uppercase border border-indigo-200">
+              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#FFEDD5] text-[#9A3412] font-extrabold text-xs uppercase border border-[#FED7AA]">
                   {managerName.slice(0, 2)}
                 </div>
               )}
@@ -229,7 +229,7 @@ export const ManagerHeader: React.FC<ManagerHeaderProps> = ({
                 <span className="text-xs font-bold text-slate-900 leading-tight truncate max-w-[120px]">
                   {managerName}
                 </span>
-                <span className="text-[10px] font-semibold text-indigo-600 leading-tight">
+                <span className="text-[10px] font-semibold text-[#C2410C] leading-tight">
                   Manager ({managerEmpId})
                 </span>
               </div>
@@ -247,8 +247,8 @@ export const ManagerHeader: React.FC<ManagerHeaderProps> = ({
                   <div className="border-b border-slate-100 p-3">
                     <p className="font-bold text-slate-900 truncate">{managerName}</p>
                     <p className="text-[11px] text-slate-500 font-mono mt-0.5 truncate">{managerEmail}</p>
-                    <div className="mt-2 inline-flex items-center gap-1 rounded-md bg-indigo-50 px-2 py-0.5 text-[10px] font-bold text-indigo-700 border border-indigo-100">
-                      <ShieldCheck className="h-3 w-3 text-indigo-600" />
+                    <div className="mt-2 inline-flex items-center gap-1 rounded-md bg-[#FFF7ED] px-2 py-0.5 text-[10px] font-bold text-[#9A3412] border border-[#FED7AA]">
+                      <ShieldCheck className="h-3 w-3 text-[#C2410C]" />
                       <span>Manager Access</span>
                     </div>
                   </div>

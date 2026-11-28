@@ -1,13 +1,35 @@
 'use client';
 
-import React, { useState } from 'react';
-import { usePathname } from 'next/navigation';
+import React, { useEffect, useState } from 'react';
+import { usePathname, useRouter } from 'next/navigation';
 import { Sidebar } from './Sidebar';
 import { Header } from './Header';
 import { ChevronRight, Home } from 'lucide-react';
 import Link from 'next/link';
 import { AuthGuard } from '@/components/auth/AuthGuard';
 import { useAuthStore } from '@/store/authStore';
+
+/**
+ * Admin / employee pages that have a manager-panel version.
+ * A manager who opens the old link (bookmark, older notification) is sent to the manager panel instead.
+ */
+const MANAGER_EQUIVALENTS: Record<string, string> = {
+  '/admin/dashboard': '/manager/dashboard',
+  '/admin/approvals': '/manager/approvals',
+  '/admin/leave': '/manager/leave',
+  '/admin/attendance': '/manager/attendance',
+  '/admin/attendance/alerts': '/manager/attendance-alerts',
+  '/admin/reminders': '/manager/reminders',
+  '/admin/notifications': '/manager/notifications',
+  '/admin/helpdesk': '/manager/helpdesk',
+  '/admin/communication': '/manager/communication',
+  '/admin/performance': '/manager/performance',
+  '/employee/dashboard': '/manager/dashboard',
+  '/employee/assets': '/manager/assets',
+  '/employee/leave': '/manager/my-leave',
+  '/employee/helpdesk': '/manager/helpdesk',
+  '/employee/notifications': '/manager/notifications',
+};
 
 interface AdminLayoutProps {
   children: React.ReactNode;
@@ -25,14 +47,36 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
   const rolesToGuard = allowedRoles || ['HR/Admin', 'Super Admin', 'ADMIN', 'HR', 'SUPER_ADMIN'];
 
   const pathname = usePathname() || '';
+  const router = useRouter();
   const { user } = useAuthStore();
   const roleStr = (user?.role || '').toUpperCase();
+  // src/app/manager/layout.tsx already wraps these pages in ManagerLayout, so no second layout here
+  const insideManagerPanel = pathname === '/manager' || pathname.startsWith('/manager/');
+  const managerTarget = roleStr === 'MANAGER' && !insideManagerPanel ? MANAGER_EQUIVALENTS[pathname] : undefined;
+
+  useEffect(() => {
+    if (!managerTarget) return;
+    const query = typeof window !== 'undefined' ? window.location.search : '';
+    router.replace(`${managerTarget}${query}`);
+  }, [managerTarget, router]);
   const isEmployeeRole = roleStr === 'EMPLOYEE' || pathname.startsWith('/employee');
   const isManagerRole = roleStr === 'MANAGER' || pathname.startsWith('/manager');
   const isAdminTheme = !isManagerRole;
 
   const homeHref = isEmployeeRole ? '/employee/dashboard' : isManagerRole ? '/manager/dashboard' : '/admin/dashboard';
   const homeLabel = isEmployeeRole ? 'Employee' : isManagerRole ? 'Manager' : 'Admin';
+
+  if (insideManagerPanel) {
+    return <>{children}</>;
+  }
+
+  if (managerTarget) {
+    return (
+      <div className="flex h-screen w-full items-center justify-center bg-slate-50 text-sm font-medium text-slate-500">
+        Opening the manager panel…
+      </div>
+    );
+  }
 
   return (
     <AuthGuard allowedRoles={rolesToGuard}>
@@ -85,7 +129,7 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
 
           {/* Scrollable Content View */}
           <main className={`flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8 ${isAdminTheme ? 'hrms-scrollbar' : ''}`}>
-            <div className="mx-auto max-w-7xl space-y-5">
+            <div className={`mx-auto max-w-7xl space-y-5 ${pathname.endsWith('/dashboard') ? 'dashboard-theme' : ''}`}>
               {children}
             </div>
           </main>

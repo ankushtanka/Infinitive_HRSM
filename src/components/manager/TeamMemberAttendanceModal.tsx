@@ -1,6 +1,7 @@
 'use client';
 import { Portal } from '@/components/modals/Portal';
 import { useBodyScrollLock } from '@/hooks/useBodyScrollLock';
+import { getISTDateString } from '@/lib/dateUtils';
 
 
 import React, { useState, useEffect } from 'react';
@@ -58,7 +59,9 @@ export default function TeamMemberAttendanceModal({
 
   useEffect(() => {
     if (!member) return;
-    setStatus(member.todayAttendance?.status || 'Present');
+    const availableStatuses = ['Present', 'Late', 'Half Day', 'Absent', 'On Leave', 'Work From Home'];
+    const currentStatus = (member.todayAttendance?.status || '').trim().toLowerCase().replace(/[_-]+/g, ' ').replace(/\s+/g, ' ');
+    setStatus(availableStatuses.find((value) => value.toLowerCase() === currentStatus) || 'Present');
     setCheckIn(member.todayAttendance?.clockIn || '09:00 AM');
     setCheckOut(member.todayAttendance?.clockOut || '06:00 PM');
     setFeedback(null);
@@ -101,6 +104,7 @@ export default function TeamMemberAttendanceModal({
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           employeeId: member.employeeId,
+          date: getISTDateString(new Date()),
           status,
           checkIn,
           checkOut,

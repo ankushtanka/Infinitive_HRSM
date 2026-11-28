@@ -135,7 +135,7 @@ const managerNavSections: NavSection[] = [
     category: 'MAIN',
     items: [
       { name: 'Dashboard', href: '/manager/dashboard', icon: LayoutDashboard },
-      { name: 'Team Approvals', href: '/admin/approvals', icon: CheckSquare },
+      { name: 'Team Approvals', href: '/manager/approvals', icon: CheckSquare },
     ],
   },
   {
@@ -151,7 +151,7 @@ const managerNavSections: NavSection[] = [
       { name: 'Team Attendance', href: '/manager/attendance', icon: Clock },
       { name: 'Team Leave', href: '/manager/leave', icon: CalendarDays },
       { name: 'Team Performance', href: '/manager/performance', icon: TrendingUp },
-      { name: 'My Assets', href: '/employee/assets', icon: Laptop },
+      { name: 'My Assets', href: '/manager/assets', icon: Laptop },
     ],
   },
   {

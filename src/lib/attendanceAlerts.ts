@@ -263,7 +263,7 @@ export async function createAttendanceAlert(
         title: `Team Member: ${notificationTitle}`,
         message: `${employeeName} (${employeeCode || employeeId}): ${message}`,
         priority: 'NORMAL',
-        actionUrl: '/admin/attendance/alerts',
+        actionUrl: '/manager/attendance-alerts',
         metadata: {
           alertId,
           employeeId,

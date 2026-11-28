@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import { usePathname } from 'next/navigation';
 import Link from 'next/link';
 import { AuthGuard } from '@/components/auth/AuthGuard';
 import { SuperAdminSidebar } from './SuperAdminSidebar';
@@ -21,6 +22,7 @@ export const SuperAdminLayout: React.FC<SuperAdminLayoutProps> = ({
   allowedRoles = ['Super Admin', 'SUPER_ADMIN'],
 }) => {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+  const pathname = usePathname();
 
   return (
     <AuthGuard allowedRoles={allowedRoles}>
@@ -64,7 +66,7 @@ export const SuperAdminLayout: React.FC<SuperAdminLayoutProps> = ({
 
           {/* Scrollable Content View */}
           <main className="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8 hrms-scrollbar">
-            <div className="mx-auto max-w-7xl space-y-6">
+            <div className={`mx-auto max-w-7xl space-y-5 ${pathname === '/super-admin/dashboard' ? 'dashboard-theme' : ''}`}>
               {children}
             </div>
           </main>

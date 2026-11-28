@@ -23,6 +23,9 @@ export async function GET(req: NextRequest) {
     if (!perm.isAllowed) {
       return NextResponse.json({ success: false, message: perm.message }, { status: perm.statusCode });
     }
+    if ((auth.role === 'EMPLOYEE' || auth.role === 'MANAGER') && !auth.employeeId) {
+      return NextResponse.json({ success: false, message: 'Your account is not linked to an employee profile.' }, { status: 403 });
+    }
 
     const { db } = await connectToDatabase();
     const orgId = auth.organizationId;
@@ -58,13 +61,20 @@ export async function GET(req: NextRequest) {
       query.employeeId = { $in: teamEmpIds };
     }
 
+    if (searchParams.get('mine') === 'true') {
+      if (!auth.employeeId) {
+        return NextResponse.json({ success: true, data: { leaves: [], pagination: { total: 0, page, limit, totalPages: 1 } } });
+      }
+      query.employeeId = auth.employeeId;
+    }
+
     if (deptFilter && deptFilter !== 'All') {
       const deptEmployees = await db
         .collection('employees')
         .find({ organizationId: orgId, department: deptFilter })
         .toArray();
       const deptEmpIds = deptEmployees.map((e) => e.employeeId || e._id.toString());
-      query.employeeId = { $in: deptEmpIds };
+      query.$and = [...(query.$and || []), { employeeId: { $in: deptEmpIds } }];
     }
 
     if (statusFilter && statusFilter !== 'All') {
@@ -187,15 +197,16 @@ export async function POST(req: NextRequest) {
     } = body;
     let leaveType: string = typeof body.leaveType === 'string' ? body.leaveType.trim() : '';
 
-    // Security: Employee can only create their own requests
-    if (auth.role === 'EMPLOYEE' && employeeId && employeeId !== auth.employeeId) {
+    // Employees and managers may only create requests for themselves.
+    if ((auth.role === 'EMPLOYEE' || auth.role === 'MANAGER') && employeeId && employeeId !== auth.employeeId) {
       return NextResponse.json(
         { success: false, message: 'Forbidden: Employees may only submit leave requests for themselves.' },
         { status: 403 }
       );
     }
 
-    const targetEmpId = auth.role === 'EMPLOYEE' ? (auth.employeeId || employeeId) : (employeeId || auth.employeeId);
+    const targetEmpId =
+      auth.role === 'EMPLOYEE' || auth.role === 'MANAGER' ? (auth.employeeId || employeeId) : (employeeId || auth.employeeId);
     if (!targetEmpId || !leaveType || !startDate) {
       return NextResponse.json(
         { success: false, message: 'Employee ID, leave type, and start date are required.' },

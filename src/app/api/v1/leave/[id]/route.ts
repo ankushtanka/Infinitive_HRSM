@@ -18,6 +18,9 @@ export async function GET(req: NextRequest, { params }: { params: { id: string }
     if (!perm.isAllowed) {
       return NextResponse.json({ success: false, message: perm.message }, { status: perm.statusCode });
     }
+    if ((auth.role === 'EMPLOYEE' || auth.role === 'MANAGER') && !auth.employeeId) {
+      return NextResponse.json({ success: false, message: 'Your account is not linked to an employee profile.' }, { status: 403 });
+    }
 
     const { db } = await connectToDatabase();
     const orgId = auth.organizationId;
@@ -89,6 +92,9 @@ export async function PATCH(req: NextRequest, { params }: { params: { id: string
     if (!perm.isAllowed) {
       return NextResponse.json({ success: false, message: perm.message }, { status: perm.statusCode });
     }
+    if ((auth.role === 'EMPLOYEE' || auth.role === 'MANAGER') && !auth.employeeId) {
+      return NextResponse.json({ success: false, message: 'Your account is not linked to an employee profile.' }, { status: 403 });
+    }
 
     const leaveId = params.id;
     const body = await req.json();
@@ -135,9 +141,10 @@ export async function PATCH(req: NextRequest, { params }: { params: { id: string
     const durationText = formatLeaveDurationText(leaveDoc);
 
     // -------------------------------------------------------------
-    // SECURITY CHECK 1: EMPLOYEE ROLE RESTRICTIONS
+    // SECURITY CHECK 1: EMPLOYEE ROLE RESTRICTIONS (also the manager's own leave)
     // -------------------------------------------------------------
-    if (auth.role === 'EMPLOYEE') {
+    const isOwnManagerLeave = auth.role === 'MANAGER' && Boolean(auth.employeeId) && empId === auth.employeeId;
+    if (auth.role === 'EMPLOYEE' || isOwnManagerLeave) {
       if (empId !== auth.employeeId) {
         return NextResponse.json({ success: false, message: 'Forbidden: You can only manage your own leave requests.' }, { status: 403 });
       }
@@ -192,7 +199,7 @@ export async function PATCH(req: NextRequest, { params }: { params: { id: string
     // -------------------------------------------------------------
     // SECURITY CHECK 3: MANAGER TEAM SCOPE RESTRICTIONS
     // -------------------------------------------------------------
-    if (auth.role === 'MANAGER' && auth.employeeId) {
+    if (auth.role === 'MANAGER' && auth.employeeId && !isOwnManagerLeave) {
       const isTeamMember = await db.collection('employees').findOne({
         organizationId: orgId,
         employeeId: empId,

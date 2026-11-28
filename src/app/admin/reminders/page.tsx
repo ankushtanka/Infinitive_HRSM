@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
+import { usePathname } from 'next/navigation';
 import { AdminLayout } from '@/components/layout/AdminLayout';
 import {
   Bell,
@@ -94,6 +95,8 @@ interface ReminderStats {
 }
 
 export default function RemindersDashboardPage() {
+  // Managers only see their team's reminders; running the org-wide check is for HR / Admin
+  const isManagerPanel = (usePathname() || '').startsWith('/manager');
   const [activeTab, setActiveTab] = useState<'PROBATION' | 'CELEBRATIONS' | 'DOCUMENT_EXPIRY' | 'JOINING'>('PROBATION');
   const [celebrationFilter, setCelebrationFilter] = useState<'ALL' | 'BIRTHDAY' | 'ANNIVERSARY'>('ALL');
 
@@ -366,7 +369,8 @@ export default function RemindersDashboardPage() {
             </p>
           </div>
 
-          <div className="flex items-center gap-3">
+        {!isManagerPanel && (
+        <div className="flex items-center gap-3">
             <button
               onClick={handleRunChecks}
               disabled={isDetecting}
@@ -376,6 +380,7 @@ export default function RemindersDashboardPage() {
               <span>{isDetecting ? 'Running Checks...' : 'Run Checks Now'}</span>
             </button>
           </div>
+        )}
         </div>
 
         {/* 4 Category Tabs */}

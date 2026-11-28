@@ -234,8 +234,7 @@ export async function GET(req: NextRequest) {
     }
 
     // 2. Fetch Attendance Corrections
-    if (filterType === 'ALL' || filterType === 'ATTENDANCE_CORRECTION') {
-      let attQuery: any = { organizationId: orgId };
+     if (wantsType('ATTENDANCE_CORRECTION')) {      let attQuery: any = { organizationId: orgId };
       if (auth.role === 'MANAGER') {
         attQuery.employeeId = { $in: managerTeamEmpIds };
       }
@@ -273,7 +272,7 @@ export async function GET(req: NextRequest) {
     }
 
     // 3. Fetch HR Requests (Profile Change, Asset Request, Resignation)
-    if (filterType === 'ALL' || ['PROFILE_CHANGE', 'ASSET_REQUEST', 'RESIGNATION'].includes(filterType)) {
+    if (['PROFILE_CHANGE', 'ASSET_REQUEST', 'RESIGNATION'].some(wantsType)) {
       let hrQuery: any = { organizationId: orgId };
       if (auth.role === 'MANAGER') {
         hrQuery.employeeId = { $in: managerTeamEmpIds };
@@ -284,8 +283,7 @@ export async function GET(req: NextRequest) {
     }
 
         // 4. Work From Home requests (with that day's check-in and work summary when available)
-    if (filterType === 'ALL' || filterType === 'WFH') {
-      await ensureWfhRequestsForCheckIns(db, orgId).catch((err) => console.warn('[Approvals] WFH request backfill skipped:', err));
+    if (wantsType('WFH')) {      await ensureWfhRequestsForCheckIns(db, orgId).catch((err) => console.warn('[Approvals] WFH request backfill skipped:', err));
       await processRejectedWfhAbsences(db, { today: getISTDateString(new Date()), organizationId: orgId }).catch((err) =>
         console.warn('[Approvals] Rejected WFH check skipped:', err)
       );

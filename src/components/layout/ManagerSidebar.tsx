@@ -2,11 +2,11 @@
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import { usePathname } from 'next/navigation';
 import {
   LayoutDashboard,
   Users,
-  Building2,
   Clock,
   CalendarDays,
   TrendingUp,
@@ -20,6 +20,7 @@ import {
   ShieldCheck,
   ShieldAlert,
   Laptop,
+  CalendarPlus,
 } from 'lucide-react';
 import { useEmsStore } from '@/store/emsStore';
 import { useAuthStore } from '@/store/authStore';
@@ -53,7 +54,7 @@ const managerNavSections: NavSection[] = [
     category: 'PEOPLE',
     items: [
       { name: 'My Team', href: '/manager/team', icon: Users },
-      { name: 'Team Reminders', href: '/admin/reminders', icon: Bell },
+      { name: 'Team Reminders', href: '/manager/reminders', icon: Bell },
     ],
   },
   {
@@ -61,15 +62,21 @@ const managerNavSections: NavSection[] = [
     items: [
       { name: 'Approvals', href: '/manager/approvals', icon: ShieldCheck },
       { name: 'Attendance', href: '/manager/attendance', icon: Clock },
-      { name: 'Attendance Alerts', href: '/admin/attendance/alerts', icon: ShieldAlert },
-      { name: 'Leave', href: '/manager/leave', icon: CalendarDays, badgeKey: 'leave' },
+      { name: 'Attendance Alerts', href: '/manager/attendance-alerts', icon: ShieldAlert },
+      { name: 'Team Leave', href: '/manager/leave', icon: CalendarDays, badgeKey: 'leave' },
+    ],
+  },
+  {
+    category: 'MY WORK',
+    items: [
+      { name: 'My Leave & WFH', href: '/manager/my-leave', icon: CalendarPlus },
     ],
   },
   {
     category: 'DEVELOPMENT',
     items: [
       { name: 'Performance', href: '/manager/performance', icon: TrendingUp },
-      { name: 'My Assets', href: '/employee/assets', icon: Laptop },
+      { name: 'My Assets', href: '/manager/assets', icon: Laptop },
     ],
   },
   {
@@ -190,22 +197,21 @@ export const ManagerSidebar: React.FC<ManagerSidebarProps> = ({ isOpen, onClose 
   };
 
   const sidebarContent = (
-    <div className="flex h-full flex-col justify-between bg-slate-950 text-slate-300 font-sans">
+    <div className="flex h-full flex-col justify-between bg-[#FFF7ED] text-[#7C2D12] font-sans">
       {/* Top Section */}
       <div className="flex flex-col flex-1 overflow-hidden">
         {/* Branding Header */}
-        <div className="flex h-16 shrink-0 items-center justify-between border-b border-slate-800/80 px-4">
+        <div className="flex h-16 shrink-0 items-center justify-between border-b border-[#FED7AA] px-3.5">
           <Link href="/manager/dashboard" onClick={onClose} className="flex items-center gap-3 overflow-hidden">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-indigo-600 font-bold text-white shadow-md shadow-indigo-600/30">
-              <Building2 className="h-5 w-5" />
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white p-1 shadow-xs border border-[#FED7AA]">
+              <Image src="/infinitive-cloud-icon.png" alt="Infinitive Cloud logo" width={36} height={36} className="h-full w-full object-contain" priority />
             </div>
             {!isCollapsed && (
               <div className="truncate">
                 <div className="flex items-center gap-1">
-                  <span className="text-base font-extrabold tracking-tight text-white">EMS</span>
-                  <span className="text-xs font-bold uppercase tracking-wider text-indigo-400">/ HRMS</span>
+                  <span className="text-sm font-extrabold tracking-tight text-[#0F172A]">Infinitive Cloud</span>
                 </div>
-                <p className="text-[10px] text-indigo-300 font-semibold truncate">
+                <p className="text-[11px] text-[#C2410C] font-semibold truncate">
                   Manager Workspace
                 </p>
               </div>
@@ -215,7 +221,7 @@ export const ManagerSidebar: React.FC<ManagerSidebarProps> = ({ isOpen, onClose 
           {/* Desktop Collapse Toggle */}
           <button
             onClick={() => setIsCollapsed(!isCollapsed)}
-            className="hidden rounded-lg p-1.5 text-slate-400 hover:bg-slate-800 hover:text-white lg:flex cursor-pointer transition-colors"
+            className="hidden rounded-lg p-1.5 text-[#7C2D12] hover:bg-[#FFF1E0] hover:text-[#9A3412] lg:flex cursor-pointer transition-colors"
             title={isCollapsed ? 'Expand Sidebar' : 'Collapse Sidebar'}
           >
             {isCollapsed ? <ChevronRight className="h-4 w-4" /> : <ChevronLeft className="h-4 w-4" />}
@@ -224,7 +230,7 @@ export const ManagerSidebar: React.FC<ManagerSidebarProps> = ({ isOpen, onClose 
           {/* Mobile Close Button */}
           <button
             onClick={onClose}
-            className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-800 hover:text-white lg:hidden cursor-pointer transition-colors"
+            className="rounded-lg p-1.5 text-[#7C2D12] hover:bg-[#FFF1E0] hover:text-[#9A3412] lg:hidden cursor-pointer transition-colors"
             aria-label="Close Sidebar"
           >
             <X className="h-5 w-5" />
@@ -232,15 +238,15 @@ export const ManagerSidebar: React.FC<ManagerSidebarProps> = ({ isOpen, onClose 
         </div>
 
         {/* Navigation Sections */}
-        <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-5 scrollbar-thin scrollbar-thumb-slate-800">
+        <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-5 hrms-scrollbar">
           {managerNavSections.map((sec) => (
             <div key={sec.category} className="space-y-1">
               {!isCollapsed ? (
-                <div className="px-3 text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                <div className="px-3 text-[10px] font-bold uppercase tracking-wider text-[#9A3412]">
                   {sec.category}
                 </div>
               ) : (
-                <div className="h-1 border-t border-slate-800/60 my-2" />
+                <div className="h-1 border-t border-[#FED7AA] my-2" />
               )}
 
               {sec.items.map((item) => {
@@ -255,14 +261,14 @@ export const ManagerSidebar: React.FC<ManagerSidebarProps> = ({ isOpen, onClose 
                     onClick={onClose}
                     aria-current={active ? 'page' : undefined}
                     title={isCollapsed ? item.name : undefined}
-                    className={`group relative flex items-center justify-between rounded-xl px-3 py-2 text-xs font-medium transition-all ${
+                    className={`group relative flex items-center justify-between rounded-xl px-3 py-2 text-[13px] font-medium transition-all ${
                       active
-                        ? 'bg-indigo-600 text-white shadow-md shadow-indigo-600/30 font-bold'
-                        : 'text-slate-400 hover:bg-slate-900 hover:text-slate-100'
+                        ? 'bg-[#FFEDD5] text-[#9A3412] font-semibold border-l-[3px] border-[#EA580C] shadow-2xs'
+                        : 'text-[#7C2D12] hover:bg-[#FFF1E0] hover:text-[#9A3412]'
                     }`}
                   >
                     <div className="flex items-center gap-3">
-                      <Icon className={`h-4 w-4 shrink-0 ${active ? 'text-white' : 'text-slate-400 group-hover:text-slate-200'}`} />
+                      <Icon className={`h-4 w-4 shrink-0 ${active ? 'text-[#9A3412]' : 'text-[#7C2D12] group-hover:text-[#9A3412]'}`} />
                       {!isCollapsed && <span>{item.name}</span>}
                     </div>
 
@@ -270,8 +276,8 @@ export const ManagerSidebar: React.FC<ManagerSidebarProps> = ({ isOpen, onClose 
                       <span
                         className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
                           active
-                            ? 'bg-white text-indigo-700'
-                            : 'bg-indigo-950 text-indigo-300 border border-indigo-800/50'
+                            ? 'bg-[#EA580C] text-white'
+                            : 'bg-[#FFEDD5] text-[#9A3412]'
                         }`}
                       >
                         {badgeText}
@@ -280,7 +286,7 @@ export const ManagerSidebar: React.FC<ManagerSidebarProps> = ({ isOpen, onClose 
 
                     {/* Collapsed Badge Dot Indicator */}
                     {isCollapsed && badgeText && (
-                      <span className="absolute right-2 top-2 h-2 w-2 rounded-full bg-indigo-500 ring-2 ring-slate-950" />
+                      <span className="absolute right-2 top-2 h-2 w-2 rounded-full bg-orange-500 ring-2 ring-[#FFF7ED]" />
                     )}
                   </Link>
                 );
@@ -291,17 +297,17 @@ export const ManagerSidebar: React.FC<ManagerSidebarProps> = ({ isOpen, onClose 
       </div>
 
       {/* Footer Info */}
-      <div className="border-t border-slate-800/80 px-4 py-3 text-[11px] text-slate-500 flex items-center justify-between">
+      <div className="border-t border-[#FED7AA] px-4 py-3 text-[11px] text-[#9A3412] flex items-center justify-between">
         {!isCollapsed ? (
           <>
             <span className="truncate">Manager Workspace</span>
-            <span className="font-mono text-[10px] bg-slate-900 px-1.5 py-0.5 rounded border border-slate-800 text-slate-400">
+            <span className="font-mono text-[10px] bg-white px-1.5 py-0.5 rounded border border-[#FED7AA] text-[#7C2D12]">
               v2.4
             </span>
           </>
         ) : (
           <div className="mx-auto flex justify-center w-full">
-            <span className="font-mono text-[9px] text-slate-500">v2.4</span>
+            <span className="font-mono text-[9px] text-[#9A3412]">v2.4</span>
           </div>
         )}
       </div>
@@ -313,14 +319,14 @@ export const ManagerSidebar: React.FC<ManagerSidebarProps> = ({ isOpen, onClose 
       {/* Mobile Backdrop */}
       {isOpen && (
         <div
-          className="fixed inset-0 z-40 bg-slate-950/70 backdrop-blur-xs lg:hidden"
+          className="fixed inset-0 z-40 bg-slate-950/50 backdrop-blur-xs lg:hidden"
           onClick={onClose}
         />
       )}
 
       {/* Sidebar Container */}
       <aside
-        className={`fixed top-0 bottom-0 left-0 z-50 flex flex-col bg-slate-950 text-slate-300 border-r border-slate-800/80 transition-all duration-300 ease-in-out lg:static lg:translate-x-0 ${
+        className={`fixed top-0 bottom-0 left-0 z-50 flex flex-col bg-[#FFF7ED] text-[#7C2D12] border-r border-[#FED7AA] transition-all duration-300 ease-in-out lg:static lg:translate-x-0 ${
           isOpen ? 'translate-x-0' : '-translate-x-full'
         } ${isCollapsed ? 'w-20' : 'w-64'}`}
       >

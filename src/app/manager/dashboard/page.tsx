@@ -590,7 +590,7 @@ export default function ManagerDashboardPage() {
   const activeManagerRole = formatRoleLabel(data?.manager.role || user?.role || 'MANAGER');
 
   return (
-    <div className="space-y-6 font-sans">
+    <div className="space-y-5 font-sans">
       {/* Toast Feedback */}
       {toastMessage && (
         <div

@@ -12,7 +12,6 @@ import {
   CalendarCheck,
   CheckCircle2,
   AlertCircle,
-  Filter,
   ChevronLeft,
   ChevronRight,
   Eye,
@@ -21,7 +20,6 @@ import {
   Calendar,
   UserCheck,
   AlertTriangle,
-  RotateCcw,
 } from 'lucide-react';
 import {
   getISTDateString,
@@ -31,6 +29,7 @@ import {
 } from '@/lib/dateUtils';
 import { openCheckInDialog, openCheckOutDialog } from '@/components/attendance/checkInDialog';
 import { WfhRequestsCard } from '@/components/attendance/WfhWidgets';
+import { AttendanceHistory } from '@/components/attendance/AttendanceHistory';
 import { InternPolicyCard } from '@/components/interns/InternPolicyCard';
 import { EmployeeTrackingPanel } from '@/components/tracking/EmployeeTrackingPanel';
 
@@ -49,10 +48,24 @@ interface AttendanceRecord {
   workingHours?: number | string;
   method?: string;
   location?: string;
+  workMode?: string;
+  note?: string;
+  notes?: string;
+}
+
+interface ApprovedLeaveRecord {
+  _id?: string;
+  id?: string;
+  startDate?: string;
+  endDate?: string;
+  leaveType?: string;
+  status?: string;
+  reason?: string;
 }
 
 export default function EmployeeAttendancePage() {
   const [logs, setLogs] = useState<AttendanceRecord[]>([]);
+  const [approvedLeaves, setApprovedLeaves] = useState<ApprovedLeaveRecord[]>([]);
   const [totalRecords, setTotalRecords] = useState(0);
   const [totalPages, setTotalPages] = useState(1);
   const [currentPage, setCurrentPage] = useState(1);
@@ -143,6 +156,17 @@ export default function EmployeeAttendancePage() {
     fetchTodayAndMonth();
   }, [fetchTodayAndMonth, logs]);
 
+  useEffect(() => {
+    let active = true;
+    fetch('/api/v1/leave?mine=true&limit=100', { cache: 'no-store' })
+      .then((res) => res.ok ? res.json() : null)
+      .then((data) => {
+        if (active && data?.success && Array.isArray(data.data?.leaves)) setApprovedLeaves(data.data.leaves);
+      })
+      .catch(() => { /* Attendance history remains usable if leave data is unavailable. */ });
+    return () => { active = false; };
+  }, []);
+
   const todayRecord =
     todayRecordState ||
     logs.find((rec) => {
@@ -225,12 +249,6 @@ export default function EmployeeAttendancePage() {
     } finally {
       setIsClocking(false);
     }
-  };
-
-  const handleResetFilters = () => {
-    setFilterMonth('');
-    setFilterStatus('All');
-    setCurrentPage(1);
   };
 
   const getStatusBadge = (status?: string) => {
@@ -426,148 +444,15 @@ export default function EmployeeAttendancePage() {
                 </div>
               </div>
 
-              {/* Attendance History Section */}
-              <div className="rounded-xl border border-[#F0E4D6] bg-white shadow-xs overflow-hidden space-y-0">
-                {/* Filter Bar */}
-                <div className="border-b border-[#F0E4D6] p-4 flex flex-col sm:flex-row items-center justify-between gap-3 bg-[#FFFBF7]">
-                  <h3 className="text-xs font-extrabold text-slate-900 uppercase tracking-wider flex items-center gap-2">
-                    <Calendar className="h-4 w-4 text-orange-600" />
-                    <span>Attendance History</span>
-                  </h3>
-
-                  <div className="flex items-center gap-2 w-full sm:w-auto">
-                    <div className="flex items-center gap-1.5 bg-white border border-[#F0E4D6] rounded-xl px-2.5 py-1 text-xs">
-                      <Filter className="h-3.5 w-3.5 text-slate-400" />
-                      <input
-                        type="month"
-                        value={filterMonth}
-                        onChange={(e) => {
-                          setFilterMonth(e.target.value);
-                          setCurrentPage(1);
-                        }}
-                        className="bg-transparent font-semibold text-slate-700 outline-none"
-                      />
-                    </div>
-
-                    <select
-                      value={filterStatus}
-                      onChange={(e) => {
-                        setFilterStatus(e.target.value);
-                        setCurrentPage(1);
-                      }}
-                      className="rounded-xl border border-[#F0E4D6] bg-white px-3 py-1 text-xs font-semibold text-slate-700 outline-none"
-                    >
-                      <option value="All">All Statuses</option>
-                      <option value="Present">Present</option>
-                      <option value="Late">Late</option>
-                      <option value="Absent">Absent</option>
-                      <option value="Leave">Leave</option>
-                    </select>
-
-                    {(filterMonth || filterStatus !== 'All') && (
-                      <button
-                        onClick={handleResetFilters}
-                        className="inline-flex items-center gap-1 rounded-xl border border-[#F0E4D6] bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-600 hover:bg-slate-200"
-                      >
-                        <RotateCcw className="h-3.5 w-3.5" />
-                        <span>Reset</span>
-                      </button>
-                    )}
-                  </div>
-                </div>
-
-                {/* History Table */}
-                {logs.length === 0 ? (
-                  <div className="p-12 text-center text-xs text-slate-400 space-y-2">
-                    <CalendarCheck className="h-10 w-10 text-slate-300 mx-auto" />
-                    <p className="font-bold text-slate-700 text-sm">No attendance records yet</p>
-                    <p className="text-xs text-slate-400 max-w-sm mx-auto">
-                      Your attendance history will appear here after your first attendance entry.
-                    </p>
-                  </div>
-                ) : (
-                  <div className="overflow-x-auto min-h-0 max-h-[580px] overflow-y-auto overscroll-contain pr-1" style={{ scrollbarWidth: 'thin' }}>
-                    <table className="w-full text-left text-xs text-slate-600">
-                      <thead className="sticky top-0 z-10 bg-[#FFFBF7] backdrop-blur-xs border-b border-[#F0E4D6] text-slate-700 font-bold uppercase tracking-wider text-[10px]">
-                        <tr>
-                          <th className="py-3.5 px-4">Date</th>
-                          <th className="py-3.5 px-4">Day</th>
-                          <th className="py-3.5 px-4">Clock In (IST)</th>
-                          <th className="py-3.5 px-4">Clock Out (IST)</th>
-                          <th className="py-3.5 px-4">Working Hours</th>
-                          <th className="py-3.5 px-4">Status</th>
-                          <th className="py-3.5 px-4 text-right">Details</th>
-                        </tr>
-                      </thead>
-                      <tbody className="divide-y divide-[#F0E4D6] font-medium">
-                        {logs.map((rec) => {
-                          const formattedDate = formatISTDate(rec.date);
-                          const dateObj = new Date(formattedDate + 'T00:00:00');
-                          const dayName = !isNaN(dateObj.getTime())
-                            ? dateObj.toLocaleDateString('en-US', { weekday: 'short' })
-                            : '--';
-
-                          const inFormatted = formatISTTime(rec.checkIn || rec.checkInTime || rec.clockIn);
-                          const outFormatted = formatISTTime(rec.checkOut || rec.checkOutTime || rec.clockOut);
-
-                          return (
-                            <tr key={rec._id || rec.id} className="hover:bg-[#FFF7ED]/30 transition-colors">
-                              <td className="py-3.5 px-4 font-bold text-slate-900">{formattedDate}</td>
-                              <td className="py-3.5 px-4 text-slate-500 font-semibold">{dayName}</td>
-                              <td className="py-3.5 px-4 font-mono text-slate-800">{inFormatted}</td>
-                              <td className="py-3.5 px-4 font-mono text-slate-800">{outFormatted}</td>
-                              <td className="py-3.5 px-4 font-mono font-bold text-orange-600">
-                                {formatWorkingHours(rec.workingHours)}
-                              </td>
-                              <td className="py-3.5 px-4">{getStatusBadge(rec.status)}</td>
-                              <td className="py-3.5 px-4 text-right">
-                                <button
-                                  onClick={() => setSelectedRecord(rec)}
-                                  className="inline-flex items-center gap-1 text-xs font-bold text-orange-600 hover:text-orange-700 cursor-pointer"
-                                >
-                                  <Eye className="h-3.5 w-3.5" />
-                                  <span>View</span>
-                                </button>
-                              </td>
-                            </tr>
-                          );
-                        })}
-                      </tbody>
-                    </table>
-                  </div>
-                )}
-
-                {/* Pagination Footer */}
-                {totalRecords > 0 && (
-                  <div className="flex flex-col sm:flex-row items-center justify-between gap-3 border-t border-[#F0E4D6] bg-[#FFFBF7] px-4 py-3 text-xs text-slate-500">
-                    <div>
-                      Showing <span className="font-bold text-slate-800">{logs.length}</span> of{' '}
-                      <span className="font-bold text-slate-800">{totalRecords}</span> attendance entries
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <button
-                        disabled={currentPage <= 1}
-                        onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
-                        className="inline-flex items-center gap-1 rounded-lg border border-[#F0E4D6] bg-white px-2.5 py-1 font-semibold text-slate-700 disabled:opacity-40 cursor-pointer"
-                      >
-                        <ChevronLeft className="h-4 w-4" />
-                        <span>Previous</span>
-                      </button>
-                      <span className="px-2 font-medium text-slate-700">
-                        Page {currentPage} of {totalPages}
-                      </span>
-                      <button
-                        disabled={currentPage >= totalPages}
-                        onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
-                        className="inline-flex items-center gap-1 rounded-lg border border-[#F0E4D6] bg-white px-2.5 py-1 font-semibold text-slate-700 disabled:opacity-40 cursor-pointer"
-                      >
-                        <span>Next</span>
-                        <ChevronRight className="h-4 w-4" />
-                      </button>
-                    </div>
-                  </div>
-                )}
-              </div>
+              <AttendanceHistory
+                month={summaryMonth}
+                records={monthLogs}
+                leaves={approvedLeaves}
+                onMonthChange={(month) => {
+                  setFilterMonth(month);
+                  setCurrentPage(1);
+                }}
+              />
             </div>
           )}
 
