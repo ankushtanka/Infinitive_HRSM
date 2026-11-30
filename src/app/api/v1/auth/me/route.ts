@@ -44,6 +44,23 @@ export async function GET(request: NextRequest) {
       $or: empOrConditions,
     });
 
+    // Employee creation stores the reporting manager's employeeId. Resolve it
+    // here so the profile can display the selected manager's name.
+    const managerId = typeof empDoc?.managerId === 'string'
+      ? empDoc.managerId
+      : typeof empDoc?.reportingTo === 'string'
+        ? empDoc.reportingTo
+        : '';
+    const managerDoc = managerId
+      ? await db.collection('employees').findOne({
+          organizationId: empDoc?.organizationId || authCtx.organizationId,
+          employeeId: managerId,
+        }, { projection: { firstName: 1, lastName: 1, name: 1 } })
+      : null;
+    const resolvedManagerName = managerDoc
+      ? `${managerDoc.firstName || ''} ${managerDoc.lastName || ''}`.trim() || managerDoc.name || ''
+      : '';
+
     const userEmail = userDoc?.email || empDoc?.email || authCtx.email;
     const userId = userDoc?.id || userDoc?._id?.toString() || authCtx.userId;
     const userRole = userDoc?.role || empDoc?.role || authCtx.role;
@@ -78,7 +95,7 @@ export async function GET(request: NextRequest) {
         postalCode: userDoc?.postalCode || empDoc?.postalCode || '',
         emergencyContact: userDoc?.emergencyContact || empDoc?.emergencyContact || '',
         status: userDoc?.status || empDoc?.status || 'Active',
-        managerName: empDoc?.managerName || empDoc?.reportingToName || '',
+        managerName: empDoc?.managerName || empDoc?.reportingToName || resolvedManagerName,
         joiningDate: empDoc?.joiningDate || empDoc?.dateOfJoining || '',
         employmentType: empDoc?.employmentType || 'Full-Time',
         workLocation: empDoc?.workLocation || 'Headquarters',

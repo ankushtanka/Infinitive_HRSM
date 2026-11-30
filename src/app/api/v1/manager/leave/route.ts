@@ -115,7 +115,7 @@ export async function GET(req: NextRequest) {
     const allTeamLeaves = await db
       .collection('leaves')
       .find({ organizationId: orgId, employeeId: { $in: teamEmpIds } })
-      .sort({ isUrgent: -1, requestedDate: -1, createdAt: -1 })
+      .sort({ requestedDate: -1, createdAt: -1, _id: -1 })
       .toArray();
 
     // 3. Calculate Real Team KPIs (including Urgent & Same Day)
@@ -235,7 +235,7 @@ export async function GET(req: NextRequest) {
     const rawLeaves = await db
       .collection('leaves')
       .find(leaveQuery)
-      .sort({ isUrgent: -1, requestedDate: -1, createdAt: -1 })
+      .sort({ requestedDate: -1, createdAt: -1, _id: -1 })
       .skip(skip)
       .limit(limit)
       .toArray();

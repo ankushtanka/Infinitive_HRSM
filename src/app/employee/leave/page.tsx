@@ -818,7 +818,7 @@ export default function EmployeeLeavePage() {
                               <span className="text-sm">🏥</span>
                               <div>
                                 <span className="font-bold">Medical Document Mandatory:</span>
-                                <span className="text-rose-700 ml-1">Doctor&apos;s prescription ya medical slip attach karna compulsory hai.</span>
+                                <span className="text-rose-700 ml-1">A doctor&apos;s prescription or medical certificate is required.</span>
                               </div>
                             </div>
                           );
@@ -829,7 +829,7 @@ export default function EmployeeLeavePage() {
                               <span className="text-sm">📚</span>
                               <div>
                                 <span className="font-bold">Exam Schedule Mandatory:</span>
-                                <span className="text-indigo-700 ml-1">Exam time table / hall ticket attach karna compulsory hai. HR approve karega, monthly limit mein count nahi hoga.</span>
+                                <span className="text-indigo-700 ml-1">Attach an exam timetable or hall ticket. HR approval is required; approved exam leave will not count toward the monthly limit.</span>
                               </div>
                             </div>
                           );

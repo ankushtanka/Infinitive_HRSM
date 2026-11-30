@@ -135,7 +135,7 @@ export async function GET(req: NextRequest) {
       db
         .collection('leaves')
         .find(query)
-        .sort({ isUrgent: -1, requestedDate: -1, createdAt: -1 })
+        .sort({ requestedDate: -1, createdAt: -1, _id: -1 })
         .skip(skip)
         .limit(limit)
         .toArray(),

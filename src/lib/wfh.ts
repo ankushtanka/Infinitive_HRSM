@@ -258,12 +258,12 @@ export async function decideWfhRequest(
     title: `Work From Home ${newStatus}`,
     message:
       action === 'APPROVE'
-        ? `Your Work From Home for ${request.date} was approved.${
+        ? `Your request for ${request.date} was approved.${
             overLimitExtended ? ` It is over the ${INTERN_MONTHLY_WFH_LIMIT} WFH days allowed this month, so your internship now ends on ${extendedTo}.` : ''
-          }${comments ? ` Comments: ${comments}` : ''}`
-        : `Your Work From Home for ${request.date} was rejected.${workedFromHome ? ' That day is marked Absent.' : ' Please work from the office that day.'}${
+          }${comments ? `\n\nManager comment: ${comments}` : ''}`
+        : `Your request for ${request.date} was rejected.${workedFromHome ? ' That day is marked Absent.' : ' Please work from the office that day.'}${
             extendedTo ? ` Your internship now ends on ${extendedTo}.` : ''
-          }${comments ? ` Comments: ${comments}` : ''}`,
+          }${comments ? `\n\nManager comment: ${comments}` : ''}`,
     priority: action === 'APPROVE' ? 'NORMAL' : 'HIGH',
     actionUrl: '/employee/attendance',
   });

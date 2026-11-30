@@ -727,7 +727,7 @@ export default function EmployeeNotificationsPage() {
           {selectedNotif && (
             <Portal>
         <div className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/70 p-4 backdrop-blur-xs animate-fade-in">
-              <div className="relative max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-xl border border-[#F0E4D6] bg-white p-6 shadow-2xl space-y-5">
+              <div className="relative max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-2xl border border-[#F0E4D6] bg-white p-6 shadow-2xl space-y-5">
                 {/* Modal Header */}
                 <div className="flex items-start justify-between border-b border-[#F0E4D6] pb-4">
                   <div className="flex items-center gap-3">
@@ -750,9 +750,36 @@ export default function EmployeeNotificationsPage() {
                 </div>
 
                 {/* Full Message Body */}
-                <div className="rounded-xl bg-[#FFFBF7] p-4 border border-[#F0E4D6] text-xs text-slate-700 leading-relaxed font-medium">
-                  {selectedNotif.message}
-                </div>
+                {(() => {
+                  const [message, managerComment] = selectedNotif.message.split(/(?:\n\nManager comment:|\s+Comments:)\s*/i);
+                  const isRejected = /reject/i.test(selectedNotif.title) || /\brejected\b/i.test(message);
+                  return (
+                    <>
+                      <div className={`rounded-2xl border p-4 ${isRejected ? 'border-rose-200 bg-gradient-to-br from-rose-50 to-white' : 'border-[#F0E4D6] bg-[#FFFBF7]'}`}>
+                        <div className="mb-2 flex items-center gap-2">
+                          <span className={`rounded-full px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide ${isRejected ? 'bg-rose-100 text-rose-700' : 'bg-emerald-100 text-emerald-700'}`}>
+                            {isRejected ? 'Request rejected' : 'Request update'}
+                          </span>
+                        </div>
+                        <p className="whitespace-pre-wrap text-sm font-medium leading-relaxed text-slate-700">{message}</p>
+                      </div>
+                      {managerComment && (
+                        <div className="relative overflow-hidden rounded-2xl border border-orange-200 bg-gradient-to-br from-orange-50 via-white to-amber-50 p-4 shadow-sm">
+                          <span className="absolute -right-3 -top-5 text-7xl font-serif leading-none text-orange-100" aria-hidden="true">“</span>
+                          <div className="relative flex items-start gap-3">
+                            <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white text-orange-700 shadow-sm ring-1 ring-orange-100">
+                              <MessageSquare className="h-4 w-4" />
+                            </span>
+                            <div className="min-w-0">
+                              <p className="text-[10px] font-bold uppercase tracking-wide text-orange-800">Manager comment</p>
+                              <p className="mt-1 whitespace-pre-wrap text-sm leading-relaxed text-slate-800">{managerComment}</p>
+                            </div>
+                          </div>
+                        </div>
+                      )}
+                    </>
+                  );
+                })()}
 
                 {/* Metadata Details */}
                 <div className="grid grid-cols-2 gap-3 text-xs">
