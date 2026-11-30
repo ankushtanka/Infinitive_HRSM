@@ -6,7 +6,6 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { useAuthStore } from '@/store/authStore';
 import {
-  Building2,
   Lock,
   Mail,
   Eye,
@@ -102,31 +101,50 @@ function LoginFormContent() {
   };
 
   return (
-    <div className="flex min-h-screen w-full items-center justify-center bg-slate-950 p-4 font-sans text-slate-100">
-      {/* Dynamic background glow */}
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,_var(--tw-gradient-stops))] from-indigo-900/30 via-slate-950 to-slate-950 pointer-events-none" />
-
-      <div className="relative w-full max-w-md rounded-3xl border border-slate-800 bg-slate-900/90 p-6 sm:p-8 shadow-2xl backdrop-blur-xl space-y-6">
-        {/* Header / Logo */}
-        <div className="flex flex-col items-center text-center space-y-2">
-          <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-white p-2 shadow-xl shadow-cyan-500/10 border border-slate-200/20">
-            <Image
-              src="/infinitive-cloud-icon.png"
-              alt="Infinitive Cloud logo"
-              width={52}
-              height={52}
-              className="h-full w-full object-contain"
-              priority
-            />
+    <div className="min-h-screen w-full bg-[#FFFCF8] font-sans text-slate-900 lg:h-[100svh] lg:min-h-[680px]">
+      <div className="grid min-h-screen grid-cols-1 lg:h-full lg:min-h-0 lg:grid-cols-[52%_48%]">
+        <aside className="relative hidden min-h-screen overflow-hidden lg:flex lg:min-h-0 lg:flex-col lg:justify-between">
+          <Image src="/login-team.jpg" alt="Colleagues working together in a bright office" fill priority sizes="52vw" className="object-cover object-center" />
+          <div className="absolute inset-0 bg-gradient-to-b from-white/70 via-transparent to-slate-950/80" />
+          <div className="relative z-10 m-7 inline-flex w-fit items-center gap-3 rounded-2xl bg-white/90 px-4 py-3 shadow-xl shadow-slate-900/10 backdrop-blur-md">
+            <Image src="/infinitive-cloud-icon.png" alt="" width={42} height={42} className="h-10 w-10 object-contain" />
+            <div>
+              <p className="text-base font-extrabold tracking-tight text-slate-950">Infinitive Cloud</p>
+              <p className="text-[10px] font-semibold text-orange-700">Enterprise HR Suite</p>
+            </div>
           </div>
-          <h1 className="text-2xl font-extrabold text-white tracking-tight sm:text-3xl">Infinitive Cloud</h1>
-          <p className="text-xs font-semibold text-cyan-400 tracking-wide uppercase">
-            Enterprise HR Suite
-          </p>
+          <div className="relative z-10 max-w-2xl px-9 pb-10 text-white xl:px-14 xl:pb-12">
+            <p className="mb-2 text-[11px] font-bold uppercase tracking-[0.2em] text-orange-100 drop-shadow-md">One connected workspace</p>
+            <h2 className="text-4xl font-extrabold leading-[1.02] tracking-[-0.04em] text-white drop-shadow-[0_3px_16px_rgba(0,0,0,.75)] xl:text-5xl">
+              Your people.<br />Your potential.
+            </h2>
+            <p className="mt-3 text-sm font-medium text-white drop-shadow-[0_2px_10px_rgba(0,0,0,.8)] xl:text-base">A brighter way to support your workforce.</p>
+          </div>
+        </aside>
+
+        <main className="relative flex min-h-screen items-center justify-center px-5 py-10 sm:px-10 lg:h-full lg:min-h-0 lg:px-12 lg:py-6 xl:px-20">
+          <Link href="/forgot-password" className="absolute right-6 top-6 inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-semibold text-orange-700 transition hover:bg-orange-50 sm:right-10 sm:top-8 lg:right-12">
+            Need help? <ArrowRight className="h-4 w-4" />
+          </Link>
+      <div className="relative w-full max-w-[520px] py-4 lg:py-0">
+        {/* Login heading */}
+        <div className="mb-6 text-left lg:mb-5">
+          <div className="mb-5 flex items-center gap-3 lg:hidden">
+            <Image src="/infinitive-cloud-icon.png" alt="Infinitive Cloud logo" width={42} height={42} className="h-10 w-10 object-contain" priority />
+            <div>
+              <p className="text-sm font-extrabold tracking-tight text-slate-950">Infinitive Cloud</p>
+              <p className="text-[10px] font-semibold text-orange-700">Enterprise HR Suite</p>
+            </div>
+          </div>
+          <div className="mb-4 inline-flex items-center gap-2 rounded-full bg-orange-100/80 px-3.5 py-1.5 text-[10px] font-extrabold uppercase tracking-[0.12em] text-orange-800 ring-1 ring-orange-200/70">
+            <Lock className="h-3.5 w-3.5" /> Secure workspace
+          </div>
+          <h1 className="text-4xl font-extrabold leading-none tracking-[-0.045em] text-slate-950 sm:text-5xl">Welcome back</h1>
+          <p className="mt-2 text-sm leading-6 text-slate-500 sm:text-base">Sign in to your Infinitive Cloud account.</p>
         </div>
 
         {/* Auth Mode Switcher */}
-        <div className="flex rounded-xl bg-slate-950 p-1 border border-slate-800">
+        <div className="mb-5 flex rounded-full border border-orange-100 bg-white p-1 shadow-sm">
           <button
             type="button"
             onClick={() => {
@@ -134,10 +152,10 @@ function LoginFormContent() {
               setErrorMessage(null);
               setSuccessMessage(null);
             }}
-            className={`flex-1 py-2 text-xs font-bold rounded-lg transition-all flex items-center justify-center gap-1.5 ${
+            className={`flex-1 rounded-full py-2.5 text-[11px] font-bold transition-all flex items-center justify-center gap-1.5 ${
               authMode === 'PASSWORD'
-                ? 'bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-md'
-                : 'text-slate-400 hover:text-slate-200'
+                ? 'bg-orange-600 text-white shadow-md shadow-orange-600/20'
+                : 'text-slate-500 hover:text-slate-800'
             }`}
           >
             <KeyRound className="h-3.5 w-3.5" /> Password Sign In
@@ -149,10 +167,10 @@ function LoginFormContent() {
               setErrorMessage(null);
               setSuccessMessage(null);
             }}
-            className={`flex-1 py-2 text-xs font-bold rounded-lg transition-all flex items-center justify-center gap-1.5 ${
+            className={`flex-1 rounded-full py-2.5 text-[11px] font-bold transition-all flex items-center justify-center gap-1.5 ${
               authMode === 'OTP'
-                ? 'bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-md'
-                : 'text-slate-400 hover:text-slate-200'
+                ? 'bg-orange-600 text-white shadow-md shadow-orange-600/20'
+                : 'text-slate-500 hover:text-slate-800'
             }`}
           >
             <Send className="h-3.5 w-3.5" /> Gmail OTP Sign In
@@ -161,16 +179,16 @@ function LoginFormContent() {
 
         {/* Error Alert */}
         {errorMessage && (
-          <div className="flex items-start gap-2 rounded-2xl border border-rose-500/30 bg-rose-500/10 p-3.5 text-xs text-rose-300">
-            <AlertCircle className="h-4 w-4 text-rose-400 shrink-0 mt-0.5" />
+          <div className="mb-5 flex items-start gap-2 rounded-2xl border border-rose-200 bg-rose-50 p-3.5 text-xs text-rose-800">
+            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-600" />
             <p>{errorMessage}</p>
           </div>
         )}
 
         {/* Success Alert */}
         {successMessage && (
-          <div className="flex items-start gap-2 rounded-2xl border border-emerald-500/30 bg-emerald-500/10 p-3.5 text-xs text-emerald-300">
-            <ShieldCheck className="h-4 w-4 text-emerald-400 shrink-0 mt-0.5" />
+          <div className="mb-5 flex items-start gap-2 rounded-2xl border border-emerald-200 bg-emerald-50 p-3.5 text-xs text-emerald-800">
+            <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
             <p>{successMessage}</p>
           </div>
         )}
@@ -178,67 +196,65 @@ function LoginFormContent() {
         {/* Form */}
         {authMode === 'PASSWORD' ? (
           <form onSubmit={handleSubmitPasswordLogin} className="space-y-4">
-            <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-slate-300">Email Address or Employee ID</label>
+            <div className="space-y-2">
+              <label htmlFor="login-identifier" className="text-sm font-semibold text-slate-800">Work email or employee ID</label>
               <div className="relative">
-                <Mail className="absolute left-3.5 top-3 h-4 w-4 text-slate-500" />
+                <Mail className="absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
                 <input
+                  id="login-identifier"
                   type="text"
                   value={identifier}
                   onChange={(e) => setIdentifier(e.target.value)}
                   required
-                  className="w-full rounded-xl border border-slate-700 bg-slate-950 py-2.5 pl-10 pr-4 text-xs text-white placeholder-slate-500 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                  className="w-full rounded-xl border border-orange-200/80 bg-white py-3.5 pl-11 pr-4 text-sm text-slate-900 placeholder-slate-400 transition focus:border-orange-500 focus:outline-none focus:ring-4 focus:ring-orange-100"
                   placeholder="user@organization.com or EMP1001"
                 />
               </div>
             </div>
 
-            <div className="space-y-1.5">
+            <div className="space-y-2">
               <div className="flex items-center justify-between">
-                <label className="text-xs font-semibold text-slate-300">Password</label>
-                <Link
-                  href="/forgot-password"
-                  className="text-[11px] font-semibold text-blue-400 hover:text-blue-300 transition"
-                >
-                  Forgot Password?
-                </Link>
+                <label htmlFor="login-password" className="text-sm font-semibold text-slate-800">Password</label>
               </div>
               <div className="relative">
-                <Lock className="absolute left-3.5 top-3 h-4 w-4 text-slate-500" />
+                <Lock className="absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
                 <input
+                  id="login-password"
                   type={showPassword ? 'text' : 'password'}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   required
-                  className="w-full rounded-xl border border-slate-700 bg-slate-950 py-2.5 pl-10 pr-10 text-xs text-white placeholder-slate-500 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 font-mono"
-                  placeholder="••••••••"
+                  className="w-full rounded-xl border border-orange-200/80 bg-white py-3.5 pl-11 pr-12 text-sm text-slate-900 placeholder-slate-400 transition focus:border-orange-500 focus:outline-none focus:ring-4 focus:ring-orange-100"
+                  placeholder="Enter your password"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-3 top-3 text-slate-500 hover:text-slate-300 cursor-pointer"
+                  aria-label={showPassword ? 'Hide password' : 'Show password'}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full p-2 text-slate-500 transition hover:bg-orange-50 hover:text-orange-700 cursor-pointer"
                 >
                   {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                 </button>
               </div>
             </div>
 
-            <div className="flex items-center justify-between text-xs pt-1">
-              <label className="flex items-center gap-2 cursor-pointer text-slate-400 hover:text-slate-200">
+            <div className="flex items-center justify-between pt-0.5 text-xs">
+              <label className="flex cursor-pointer items-center gap-2 text-slate-600 transition hover:text-slate-900">
                 <input
                   type="checkbox"
                   checked={rememberMe}
                   onChange={(e) => setRememberMe(e.target.checked)}
-                  className="h-4 w-4 rounded-md border-slate-700 bg-slate-950 text-blue-600 focus:ring-blue-500/20"
+                  className="h-4 w-4 rounded border-slate-300 accent-orange-600 focus:ring-orange-500/20"
                 />
                 <span>Remember me on this device</span>
               </label>
+              <Link href="/forgot-password" className="font-semibold text-orange-700 transition hover:text-orange-800">Forgot password?</Link>
             </div>
 
             <button
               type="submit"
               disabled={isLoading}
-              className="flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 py-3 text-xs font-bold text-white shadow-lg shadow-blue-500/20 hover:from-blue-500 hover:to-indigo-500 transition disabled:opacity-50 cursor-pointer"
+              className="group flex w-full items-center justify-center gap-2 rounded-full bg-gradient-to-r from-orange-500 to-orange-600 py-4 text-sm font-extrabold text-slate-950 shadow-lg shadow-orange-600/20 transition hover:-translate-y-0.5 hover:from-orange-600 hover:to-orange-700 hover:shadow-xl disabled:translate-y-0 disabled:opacity-60 cursor-pointer"
             >
               {isLoading ? (
                 <>
@@ -255,20 +271,21 @@ function LoginFormContent() {
           </form>
         ) : (
           <form onSubmit={handleRequestOtpLogin} className="space-y-4">
-            <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-slate-300">Registered Email Address</label>
+            <div className="space-y-2">
+              <label htmlFor="otp-email" className="text-sm font-semibold text-slate-800">Registered email address</label>
               <div className="relative">
-                <Mail className="absolute left-3.5 top-3 h-4 w-4 text-slate-500" />
+                <Mail className="absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
                 <input
+                  id="otp-email"
                   type="email"
                   value={identifier}
                   onChange={(e) => setIdentifier(e.target.value)}
                   required
-                  className="w-full rounded-xl border border-slate-700 bg-slate-950 py-2.5 pl-10 pr-4 text-xs text-white placeholder-slate-500 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                  className="w-full rounded-xl border border-orange-200/80 bg-white py-3.5 pl-11 pr-4 text-sm text-slate-900 placeholder-slate-400 transition focus:border-orange-500 focus:outline-none focus:ring-4 focus:ring-orange-100"
                   placeholder="user@organization.com"
                 />
               </div>
-              <p className="text-[11px] text-slate-500">
+              <p className="rounded-xl bg-slate-50 px-3 py-2.5 text-[11px] leading-relaxed text-slate-500">
                 We will send a cryptographically secure 6-digit OTP code to your registered email address.
               </p>
             </div>
@@ -276,7 +293,7 @@ function LoginFormContent() {
             <button
               type="submit"
               disabled={isLoading}
-              className="flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 py-3 text-xs font-bold text-white shadow-lg shadow-blue-500/20 hover:from-blue-500 hover:to-indigo-500 transition disabled:opacity-50 cursor-pointer"
+              className="flex w-full items-center justify-center gap-2 rounded-full bg-gradient-to-r from-orange-500 to-orange-600 py-4 text-sm font-extrabold text-slate-950 shadow-lg shadow-orange-600/20 transition hover:-translate-y-0.5 hover:from-orange-600 hover:to-orange-700 hover:shadow-xl disabled:translate-y-0 disabled:opacity-60 cursor-pointer"
             >
               {isLoading ? (
                 <>
@@ -294,27 +311,29 @@ function LoginFormContent() {
         )}
 
         {/* Additional Auth Links */}
-        <div className="flex items-center justify-between border-t border-slate-800/80 pt-4 text-xs text-slate-400">
+        <div className="mt-4 grid grid-cols-1 gap-2 border-t border-slate-100 pt-4 text-xs sm:grid-cols-2">
           <Link
             href="/complete-account"
-            className="flex items-center gap-1.5 hover:text-white transition font-medium text-blue-400"
+            className="flex items-center justify-center gap-2 rounded-full border border-orange-200 bg-orange-50/70 px-4 py-3 font-bold text-orange-800 transition hover:border-orange-300 hover:bg-orange-100"
           >
             <UserPlus className="h-3.5 w-3.5" /> Have an Invitation? Complete Setup
           </Link>
           <Link
             href="/careers"
-            className="flex items-center gap-1.5 hover:text-white transition text-slate-400"
+            className="flex items-center justify-center gap-2 rounded-full border border-slate-200 bg-white px-4 py-3 font-semibold text-slate-600 transition hover:bg-slate-50 hover:text-slate-900"
           >
             <HelpCircle className="h-3.5 w-3.5" /> Public Careers
           </Link>
         </div>
 
         {/* Footer Info */}
-        <div className="text-center pt-1">
-          <p className="text-[11px] text-slate-500 flex items-center justify-center gap-1">
-            <ShieldCheck className="h-3.5 w-3.5 text-emerald-400" /> Real Database Authentication & RBAC Active
+        <div className="mt-3 text-center">
+          <p className="flex items-center justify-center gap-1.5 text-[10px] font-medium text-slate-400">
+            <ShieldCheck className="h-3.5 w-3.5 text-emerald-500" /> Protected sign in · Secure access to your workspace
           </p>
         </div>
+      </div>
+        </main>
       </div>
     </div>
   );
@@ -324,10 +343,10 @@ export default function LoginPage() {
   return (
     <Suspense
       fallback={
-        <div className="flex min-h-screen w-full items-center justify-center bg-slate-950 font-sans text-white">
+        <div className="flex min-h-screen w-full items-center justify-center bg-[#FFFCF8] font-sans text-slate-900">
           <div className="flex flex-col items-center gap-3">
-            <div className="h-10 w-10 animate-spin rounded-full border-4 border-blue-500 border-t-transparent" />
-            <p className="text-xs font-semibold text-slate-400">Loading Sign In Portal...</p>
+            <div className="h-10 w-10 animate-spin rounded-full border-4 border-orange-500 border-t-transparent" />
+            <p className="text-xs font-semibold text-slate-500">Loading sign-in portal...</p>
           </div>
         </div>
       }
