@@ -437,25 +437,23 @@ export async function POST(req: NextRequest) {
         );
       }
 
-      // Work From Home days need a short note of the work done (seen by mentor / HR)
+      // All employees and interns provide a daily work summary before checkout.
       const workSummary = typeof body.workSummary === 'string' ? body.workSummary.trim() : '';
-      if (existingToday.workMode === 'WFH') {
-        if (workSummary.length < WORK_SUMMARY_MIN_LENGTH) {
-          return NextResponse.json(
-            {
-              success: false,
-              code: 'WORK_SUMMARY_REQUIRED',
-              message: `Write what you worked on today (at least ${WORK_SUMMARY_MIN_LENGTH} characters) to check out from Work From Home.`,
-            },
-            { status: 400 }
-          );
-        }
-        if (workSummary.length > WORK_SUMMARY_MAX_LENGTH) {
-          return NextResponse.json(
-            { success: false, code: 'WORK_SUMMARY_TOO_LONG', message: `Keep the work summary under ${WORK_SUMMARY_MAX_LENGTH} characters.` },
-            { status: 400 }
-          );
-        }
+      if (workSummary.length < WORK_SUMMARY_MIN_LENGTH) {
+        return NextResponse.json(
+          {
+            success: false,
+            code: 'WORK_SUMMARY_REQUIRED',
+            message: `Write what you worked on today (at least ${WORK_SUMMARY_MIN_LENGTH} characters) before checking out.`,
+          },
+          { status: 400 }
+        );
+      }
+      if (workSummary.length > WORK_SUMMARY_MAX_LENGTH) {
+        return NextResponse.json(
+          { success: false, code: 'WORK_SUMMARY_TOO_LONG', message: `Keep the work summary under ${WORK_SUMMARY_MAX_LENGTH} characters.` },
+          { status: 400 }
+        );
       }
 
       // Calculate working hours using timestamps as source of truth
@@ -472,7 +470,7 @@ export async function POST(req: NextRequest) {
         checkOutTime: now,
         workingHours: hoursWorked,
         checkOutGeo: outGeo ? { ...outGeo, capturedAt: now } : null,
-        ...(existingToday.workMode === 'WFH' ? { workSummary } : {}),
+        workSummary,
         updatedAt: now,
       };
 

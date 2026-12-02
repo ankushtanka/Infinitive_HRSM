@@ -303,7 +303,25 @@ export function openCheckInDialog(): Promise<PunchResult | null> {
 const SUMMARY_MIN = 20;
 const SUMMARY_MAX = 1500;
 
-/** Work From Home check-out: asks what was done today, then checks out. */
+/** Confirms the action before any check-out request is sent. */
+function CheckOutConfirmation({ onFinish }: { onFinish: (value: PunchResult | null) => void }) {
+  useEffect(() => acquireScrollLock(), []);
+
+  return (
+    <div className="fixed inset-0 z-[120] flex items-center justify-center bg-black/60 p-3 backdrop-blur-sm" onClick={(e) => { if (e.target === e.currentTarget) onFinish(null); }}>
+      <div role="alertdialog" aria-modal="true" aria-labelledby="checkout-confirm-title" aria-describedby="checkout-confirm-description" className="w-full max-w-sm rounded-2xl bg-white p-5 text-slate-800 shadow-2xl">
+        <h3 id="checkout-confirm-title" className="text-base font-bold text-slate-900">Confirm Check Out</h3>
+        <p id="checkout-confirm-description" className="mt-2 text-sm text-slate-600">Are you sure you want to check out for today?</p>
+        <div className="mt-5 flex justify-end gap-2">
+          <button type="button" onClick={() => onFinish(null)} className="rounded-xl border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50">Cancel</button>
+          <button type="button" autoFocus onClick={() => onFinish({ success: true, message: 'Check-out confirmed.' })} className="rounded-xl bg-orange-500 px-4 py-2 text-sm font-bold text-white hover:bg-orange-600">Yes, Check Out</button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/** Daily check-out: asks what was done today, then checks out. */
 function WorkSummaryDialog({
   geo,
   firstMessage,
@@ -366,9 +384,9 @@ function WorkSummaryDialog({
         <div className="flex items-start justify-between border-b border-slate-100 p-4">
           <div>
             <h3 id="work-summary-title" className="flex items-center gap-1.5 text-base font-bold text-slate-900">
-              <ClipboardList className="h-4 w-4 text-blue-600" aria-hidden="true" /> Check Out · Work From Home
+              <ClipboardList className="h-4 w-4 text-blue-600" aria-hidden="true" /> Daily Work Update
             </h3>
-            <p className="mt-0.5 text-[11px] text-slate-500">{firstMessage || 'Write what you worked on today. Your mentor / HR will see it.'}</p>
+            <p className="mt-0.5 text-[11px] text-slate-500">{firstMessage || 'Summarize what you worked on today. Your manager will be able to review it.'}</p>
           </div>
           <button
             type="button"
@@ -432,10 +450,13 @@ function WorkSummaryDialog({
 
 /**
  * Checks out, sending the current location for the record (it never blocks check-out).
- * On a Work From Home day it first asks what was done today. Resolves with the server result,
+ * It asks for a daily work summary before checking out. Resolves with the server result,
  * or null when the person closes the dialog.
  */
 export async function openCheckOutDialog(): Promise<PunchResult | null> {
+  const confirmation = await mountDialog((finish) => <CheckOutConfirmation onFinish={finish} />);
+  if (!confirmation?.success) return null;
+
   const position = await requestPosition(6000);
   const geo = position.ok ? position.geo : null;
   const first = await postPunch({ action: 'CLOCK_OUT', ...(geo ? { geo } : {}) });

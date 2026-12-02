@@ -31,6 +31,7 @@ import {
   Radio,
   Laptop,
   GraduationCap,
+  CalendarPlus,
 } from 'lucide-react';
 
 import { useEmsStore } from '@/store/emsStore';
@@ -155,6 +156,17 @@ const managerNavSections: NavSection[] = [
     ],
   },
   {
+    category: 'MY WORKSPACE',
+    items: [
+      { name: 'My Profile', href: '/employee/profile', icon: User },
+      { name: 'My Attendance', href: '/employee/attendance', icon: Clock },
+      { name: 'My Leave & WFH', href: '/manager/my-leave', icon: CalendarPlus },
+      { name: 'My Payroll', href: '/employee/payroll', icon: CreditCard },
+      { name: 'My Documents', href: '/employee/documents', icon: FileText },
+      { name: 'My Performance', href: '/employee/performance', icon: TrendingUp },
+    ],
+  },
+  {
     category: 'COMMUNICATION',
     items: [
       { name: 'Communication', href: '/manager/communication', icon: MessageSquare },
@@ -234,7 +246,8 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose }) => {
   const isManager = roleStr === 'MANAGER' || pathname.startsWith('/manager');
   const isEmployee = roleStr === 'EMPLOYEE' || pathname.startsWith('/employee');
   const isAdmin = !isManager && !isEmployee;
-  const isAdminTheme = !isManager;
+  const isManagerWorkspace = roleStr === 'MANAGER' && pathname.startsWith('/employee/');
+  const isAdminTheme = !isManager || isManagerWorkspace;
 
   const activeNavSections = isManager
     ? managerNavSections

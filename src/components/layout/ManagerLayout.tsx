@@ -45,6 +45,11 @@ export const ManagerLayout: React.FC<ManagerLayoutProps> = ({
     '/manager/notifications': 'Notifications',
     '/manager/helpdesk': 'Helpdesk',
     '/manager/settings': 'Settings',
+    '/employee/profile': 'My Profile',
+    '/employee/attendance': 'My Attendance',
+    '/employee/payroll': 'My Payroll',
+    '/employee/documents': 'My Documents',
+    '/employee/performance': 'My Performance',
   };
 
   const currentLabel =

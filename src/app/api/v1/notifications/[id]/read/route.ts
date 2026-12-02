@@ -38,8 +38,8 @@ export async function PATCH(
         { $or: idQuery },
         {
           $or: [
-            { recipientId: auth.userId },
-            { recipientId: auth.employeeId },
+            { recipientId: auth.userId, $or: [{ recipientType: 'EMPLOYEE' }, { recipientType: { $exists: false } }, { recipientType: null }] },
+            { recipientId: auth.employeeId, $or: [{ recipientType: 'EMPLOYEE' }, { recipientType: { $exists: false } }, { recipientType: null }] },
             { targetScope: 'ORGANIZATION' },
           ],
         },

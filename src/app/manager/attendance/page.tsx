@@ -47,6 +47,7 @@ interface AttendanceRecord {
   method?: string;
   location?: string;
   remarks?: string | null;
+  workSummary?: string | null;
 }
 
 interface AttendanceKPIs {
@@ -889,6 +890,12 @@ export default function ManagerAttendancePage() {
                 <div className="p-3 rounded-xl bg-slate-50 text-slate-600 border border-slate-100">
                   <span className="font-bold text-slate-700 block mb-1">Remarks:</span>
                   <p className="italic">&quot;{selectedRecord.remarks}&quot;</p>
+                </div>
+              )}
+              {selectedRecord.workSummary && (
+                <div className="rounded-xl border border-orange-100 bg-orange-50/60 p-3 text-slate-700">
+                  <span className="mb-1 block font-bold text-[#9A3412]">Daily Work Update</span>
+                  <p className="whitespace-pre-wrap">{selectedRecord.workSummary}</p>
                 </div>
               )}
             </div>

@@ -23,8 +23,8 @@ export async function PATCH(req: NextRequest) {
 
     if (auth.role === 'EMPLOYEE') {
       query.$or = [
-        { recipientId: auth.userId },
-        { recipientId: auth.employeeId },
+        { recipientId: auth.userId, $or: [{ recipientType: 'EMPLOYEE' }, { recipientType: { $exists: false } }, { recipientType: null }] },
+        { recipientId: auth.employeeId, $or: [{ recipientType: 'EMPLOYEE' }, { recipientType: { $exists: false } }, { recipientType: null }] },
         { targetScope: 'ORGANIZATION' },
       ];
     } else if (auth.role === 'MANAGER') {

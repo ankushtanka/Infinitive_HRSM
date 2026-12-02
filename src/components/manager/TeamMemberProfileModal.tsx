@@ -92,37 +92,39 @@ export default function TeamMemberProfileModal({
 
   return (
     <Portal>
-      <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs animate-fade-in">
-      <div className="relative w-full max-w-2xl bg-white rounded-2xl shadow-2xl border border-slate-100 flex flex-col overflow-hidden max-h-[90vh]">
+      <div className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/55 p-3 backdrop-blur-sm animate-fade-in sm:p-5">
+      <div className="relative flex max-h-[92vh] w-full max-w-3xl flex-col overflow-hidden rounded-3xl border border-orange-100 bg-white shadow-[0_24px_80px_-24px_rgba(15,23,42,0.45)]">
         {/* Banner and Header */}
-        <div className="relative bg-gradient-to-r from-blue-600 via-indigo-600 to-indigo-700 p-6 text-white">
+        <div className="relative overflow-hidden bg-gradient-to-br from-[#C2410C] via-[#EA580C] to-[#F97316] px-5 py-6 text-white sm:px-7 sm:py-7">
+          <div className="pointer-events-none absolute -right-12 -top-20 h-56 w-56 rounded-full border-[28px] border-white/10" />
           <button
             onClick={onClose}
-            className="absolute top-4 right-4 rounded-lg p-1.5 text-white/80 hover:text-white hover:bg-white/10 transition-colors"
+            aria-label="Close profile"
+            className="absolute right-4 top-4 z-10 rounded-xl p-2 text-white/80 transition-colors hover:bg-white/15 hover:text-white"
           >
             <X className="h-5 w-5" />
           </button>
 
-          <div className="flex items-center gap-4">
-            <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-white/20 backdrop-blur-md text-xl font-bold text-white shadow-inner border border-white/20">
-              {initials}
+          <div className="relative flex items-center gap-4 pr-9">
+            <div className="flex h-[68px] w-[68px] shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-white/30 bg-white/15 text-xl font-extrabold text-white shadow-lg shadow-orange-950/10 ring-4 ring-white/10">
+              {member.photoUrl ? <img src={member.photoUrl} alt="" className="h-full w-full object-cover" /> : initials}
             </div>
             <div>
               <div className="flex items-center gap-2.5">
-                <h2 className="text-xl font-extrabold">{member.name}</h2>
-                <span className="rounded-full bg-white/20 px-2.5 py-0.5 text-xs font-semibold backdrop-blur-md">
+                <h2 className="text-lg font-extrabold tracking-tight sm:text-2xl">{member.name}</h2>
+                <span className="rounded-full border border-white/20 bg-white/15 px-2.5 py-1 text-[10px] font-bold tracking-wide backdrop-blur-md sm:text-xs">
                   {member.employeeId}
                 </span>
               </div>
-              <p className="text-sm text-blue-100 mt-0.5">
+              <p className="mt-1 text-sm text-orange-50">
                 {member.designation} • {member.department}
               </p>
               <div className="flex items-center gap-2 mt-2">
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/20 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-200 border border-emerald-400/30">
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/15 px-2.5 py-1 text-[11px] font-bold text-white">
                   <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
                   {member.status}
                 </span>
-                <span className="text-xs text-blue-100/80">
+                <span className="text-xs text-orange-50/90">
                   Reports to <span className="font-semibold text-white">{managerName}</span>
                 </span>
               </div>
@@ -131,12 +133,12 @@ export default function TeamMemberProfileModal({
         </div>
 
         {/* Content Body */}
-        <div className="flex-1 overflow-y-auto overscroll-contain p-6 space-y-6">
+        <div className="flex-1 space-y-5 overflow-y-auto overscroll-contain p-4 sm:p-6">
           {/* Today's Attendance Overview */}
-          <div className="rounded-2xl border border-slate-200 bg-slate-50/60 p-4">
+          <div className="rounded-2xl border border-orange-100 bg-gradient-to-br from-[#FFFAF5] to-white p-4 sm:p-5">
             <div className="flex items-center justify-between mb-3">
               <span className="text-xs font-bold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
-                <CalendarCheck className="h-4 w-4 text-blue-600" />
+                <CalendarCheck className="h-4 w-4 text-[#EA580C]" />
                 Today&apos;s Attendance Status (IST)
               </span>
               <span
@@ -149,22 +151,22 @@ export default function TeamMemberProfileModal({
               </span>
             </div>
 
-            <div className="grid grid-cols-3 gap-3 text-center">
-              <div className="rounded-xl bg-white p-3 border border-slate-200/80 shadow-2xs">
-                <span className="text-[10px] font-bold uppercase text-slate-400">Clock In</span>
-                <p className="mt-1 text-sm font-bold text-slate-800">
+            <div className="grid grid-cols-1 gap-2.5 text-center sm:grid-cols-3 sm:gap-3">
+              <div className="rounded-xl border border-orange-100 bg-white p-3.5 shadow-sm shadow-orange-950/[0.02]">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Clock In</span>
+                <p className="mt-1 text-base font-extrabold tabular-nums text-slate-800">
                   {member.todayAttendance?.clockIn || '--:--'}
                 </p>
               </div>
-              <div className="rounded-xl bg-white p-3 border border-slate-200/80 shadow-2xs">
-                <span className="text-[10px] font-bold uppercase text-slate-400">Clock Out</span>
-                <p className="mt-1 text-sm font-bold text-slate-800">
+              <div className="rounded-xl border border-orange-100 bg-white p-3.5 shadow-sm shadow-orange-950/[0.02]">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Clock Out</span>
+                <p className="mt-1 text-base font-extrabold tabular-nums text-slate-800">
                   {member.todayAttendance?.clockOut || '--:--'}
                 </p>
               </div>
-              <div className="rounded-xl bg-white p-3 border border-slate-200/80 shadow-2xs">
-                <span className="text-[10px] font-bold uppercase text-slate-400">Total Hours</span>
-                <p className="mt-1 text-sm font-bold text-slate-800">
+              <div className="rounded-xl border border-orange-100 bg-white p-3.5 shadow-sm shadow-orange-950/[0.02]">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Total Hours</span>
+                <p className="mt-1 text-base font-extrabold tabular-nums text-slate-800">
                   {member.todayAttendance?.workHours || '--'}
                 </p>
               </div>
@@ -172,15 +174,15 @@ export default function TeamMemberProfileModal({
           </div>
 
           {/* Details Grid */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div className="rounded-xl border border-slate-200 p-3.5 space-y-1">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4">
+            <div className="space-y-1 rounded-xl border border-slate-200/80 bg-white p-3.5 transition-colors hover:border-orange-200">
               <span className="text-[11px] font-medium text-slate-400 flex items-center gap-1.5">
                 <Mail className="h-3.5 w-3.5 text-slate-400" /> Email Address
               </span>
               <p className="text-xs font-bold text-slate-800 truncate">{member.email}</p>
             </div>
 
-            <div className="rounded-xl border border-slate-200 p-3.5 space-y-1">
+            <div className="space-y-1 rounded-xl border border-slate-200/80 bg-white p-3.5 transition-colors hover:border-orange-200">
               <span className="text-[11px] font-medium text-slate-400 flex items-center gap-1.5">
                 <Phone className="h-3.5 w-3.5 text-slate-400" /> Phone Number
               </span>
@@ -189,28 +191,28 @@ export default function TeamMemberProfileModal({
               </p>
             </div>
 
-            <div className="rounded-xl border border-slate-200 p-3.5 space-y-1">
+            <div className="space-y-1 rounded-xl border border-slate-200/80 bg-white p-3.5 transition-colors hover:border-orange-200">
               <span className="text-[11px] font-medium text-slate-400 flex items-center gap-1.5">
                 <Building2 className="h-3.5 w-3.5 text-slate-400" /> Department
               </span>
               <p className="text-xs font-bold text-slate-800">{member.department}</p>
             </div>
 
-            <div className="rounded-xl border border-slate-200 p-3.5 space-y-1">
+            <div className="space-y-1 rounded-xl border border-slate-200/80 bg-white p-3.5 transition-colors hover:border-orange-200">
               <span className="text-[11px] font-medium text-slate-400 flex items-center gap-1.5">
                 <Briefcase className="h-3.5 w-3.5 text-slate-400" /> Designation
               </span>
               <p className="text-xs font-bold text-slate-800">{member.designation}</p>
             </div>
 
-            <div className="rounded-xl border border-slate-200 p-3.5 space-y-1">
+            <div className="space-y-1 rounded-xl border border-slate-200/80 bg-white p-3.5 transition-colors hover:border-orange-200">
               <span className="text-[11px] font-medium text-slate-400 flex items-center gap-1.5">
                 <Calendar className="h-3.5 w-3.5 text-slate-400" /> Joining Date
               </span>
               <p className="text-xs font-bold text-slate-800">{member.joiningDate || 'N/A'}</p>
             </div>
 
-            <div className="rounded-xl border border-slate-200 p-3.5 space-y-1">
+            <div className="space-y-1 rounded-xl border border-slate-200/80 bg-white p-3.5 transition-colors hover:border-orange-200">
               <span className="text-[11px] font-medium text-slate-400 flex items-center gap-1.5">
                 <Shield className="h-3.5 w-3.5 text-slate-400" /> Employment Status
               </span>
@@ -220,14 +222,14 @@ export default function TeamMemberProfileModal({
         </div>
 
         {/* Modal Footer with Actions */}
-        <div className="px-6 py-4 border-t border-slate-100 bg-slate-50/50 flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-orange-100 bg-[#FFFCF9] px-4 py-3.5 sm:px-6">
+          <div className="flex flex-wrap items-center gap-2">
             <button
               onClick={() => {
                 onClose();
                 onOpenEdit();
               }}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-xs font-bold text-slate-700 hover:bg-slate-50 shadow-2xs transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-orange-200 bg-white px-3.5 py-2.5 text-xs font-bold text-slate-700 shadow-sm transition-colors hover:bg-orange-50 cursor-pointer"
             >
               <Edit2 className="h-3.5 w-3.5 text-slate-500" />
               <span>Edit Details</span>
@@ -239,7 +241,7 @@ export default function TeamMemberProfileModal({
               }}
               className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-xs font-bold text-slate-700 hover:bg-slate-50 shadow-2xs transition-colors cursor-pointer"
             >
-              <CalendarCheck className="h-3.5 w-3.5 text-blue-600" />
+              <CalendarCheck className="h-3.5 w-3.5 text-[#EA580C]" />
               <span>Manage Attendance</span>
             </button>
             <button
@@ -247,16 +249,16 @@ export default function TeamMemberProfileModal({
                 onClose();
                 onOpenLeave();
               }}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-xs font-bold text-slate-700 hover:bg-slate-50 shadow-2xs transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-orange-200 bg-white px-3.5 py-2.5 text-xs font-bold text-slate-700 shadow-sm transition-colors hover:bg-orange-50 cursor-pointer"
             >
-              <Send className="h-3.5 w-3.5 text-indigo-600" />
+              <Send className="h-3.5 w-3.5 text-[#EA580C]" />
               <span>Request Leave</span>
             </button>
           </div>
 
           <button
             onClick={onClose}
-            className="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100 transition-colors"
+            className="rounded-xl px-4 py-2.5 text-xs font-bold text-slate-500 transition-colors hover:bg-orange-50 hover:text-[#C2410C]"
           >
             Close
           </button>

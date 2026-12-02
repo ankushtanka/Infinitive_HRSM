@@ -290,6 +290,7 @@ export async function GET(req: NextRequest) {
         method,
         location,
         remarks,
+        workSummary: att?.workSummary || null,
       };
     };
 
@@ -324,6 +325,7 @@ export async function GET(req: NextRequest) {
             method: att.method || 'Web Portal',
             location: att.location || 'Office / Remote',
             remarks: att.remarks || null,
+            workSummary: att.workSummary || null,
           };
         });
       } else {

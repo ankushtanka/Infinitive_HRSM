@@ -146,9 +146,12 @@ export async function GET(req: NextRequest) {
         else if (rawStatus === 'leave' || rawStatus === 'on_leave') attStatus = 'On Leave';
         else attStatus = att.status || 'Present';
 
-        if (att.clockIn) clockIn = formatISTTime(att.clockIn);
-        if (att.clockOut) clockOut = formatISTTime(att.clockOut);
-        if (att.workHours != null) workHours = `${Number(att.workHours).toFixed(1)} hrs`;
+        const rawClockIn = att.checkInTime || att.checkIn || att.clockIn;
+        const rawClockOut = att.checkOutTime || att.checkOut || att.clockOut;
+        if (rawClockIn && rawClockIn !== '--:--') clockIn = formatISTTime(rawClockIn);
+        if (rawClockOut && rawClockOut !== '--:--') clockOut = formatISTTime(rawClockOut);
+        if (att.workingHours != null) workHours = `${Number(att.workingHours).toFixed(1)} hrs`;
+        else if (att.workHours != null) workHours = `${Number(att.workHours).toFixed(1)} hrs`;
         else if (att.totalHours != null) workHours = `${Number(att.totalHours).toFixed(1)} hrs`;
       }
 

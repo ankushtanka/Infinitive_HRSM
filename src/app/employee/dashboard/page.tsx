@@ -583,9 +583,7 @@ export default function EmployeeDashboardPage() {
                   <CalendarDays className="h-4 w-4 text-[#C2410C] shrink-0" />
                   <span>Apply Leave</span>
                 </Link>
-                {isInternUser && (
-                  <InternAttendanceCalendar buttonClassName="flex items-center gap-2.5 rounded-xl border border-[#F0E4D6] bg-white p-3 text-left text-xs font-semibold text-[#0F172A] transition-all hover:border-[#FED7AA] hover:bg-[#FFF7ED] hover:text-[#C2410C]" />
-                )}
+                <InternAttendanceCalendar buttonClassName="flex items-center gap-2.5 rounded-xl border border-[#F0E4D6] bg-white p-3 text-left text-xs font-semibold text-[#0F172A] transition-all hover:border-[#FED7AA] hover:bg-[#FFF7ED] hover:text-[#C2410C]" />
                 <Link
                   href="/employee/documents"
                   className="flex items-center gap-2.5 p-3 rounded-xl border border-[#F0E4D6] bg-white text-xs font-semibold text-[#0F172A] hover:bg-[#FFF7ED] hover:border-[#FED7AA] hover:text-[#C2410C] transition-all"

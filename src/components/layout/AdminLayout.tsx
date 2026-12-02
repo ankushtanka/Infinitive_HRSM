@@ -8,6 +8,7 @@ import { ChevronRight, Home } from 'lucide-react';
 import Link from 'next/link';
 import { AuthGuard } from '@/components/auth/AuthGuard';
 import { useAuthStore } from '@/store/authStore';
+import { ManagerLayout } from './ManagerLayout';
 
 /**
  * Admin / employee pages that have a manager-panel version.
@@ -61,13 +62,19 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
   }, [managerTarget, router]);
   const isEmployeeRole = roleStr === 'EMPLOYEE' || pathname.startsWith('/employee');
   const isManagerRole = roleStr === 'MANAGER' || pathname.startsWith('/manager');
-  const isAdminTheme = !isManagerRole;
+  const isManagerWorkspace = roleStr === 'MANAGER' && pathname.startsWith('/employee/');
+  const isAdminTheme = !isManagerRole || isManagerWorkspace;
 
   const homeHref = isEmployeeRole ? '/employee/dashboard' : isManagerRole ? '/manager/dashboard' : '/admin/dashboard';
   const homeLabel = isEmployeeRole ? 'Employee' : isManagerRole ? 'Manager' : 'Admin';
 
   if (insideManagerPanel) {
     return <>{children}</>;
+  }
+
+  // Keep manager personal pages inside the same shell as manager-only pages.
+  if (isManagerWorkspace && !managerTarget) {
+    return <ManagerLayout>{children}</ManagerLayout>;
   }
 
   if (managerTarget) {

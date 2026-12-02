@@ -2,11 +2,10 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getAuthContext, checkPermissions } from '@/lib/auth';
 import { connectToDatabase } from '@/lib/mongodb';
 import { getISTDateString } from '@/lib/dateUtils';
-import { isInternRecord } from '@/lib/employmentType';
 
 export const dynamic = 'force-dynamic';
 
-/** Returns one intern's attendance, leave, and WFH events for a calendar month. */
+/** Returns the signed-in employee's attendance, leave, and WFH events for a calendar month. */
 export async function GET(req: NextRequest) {
   try {
     const auth = await getAuthContext(req);
@@ -34,8 +33,8 @@ export async function GET(req: NextRequest) {
       organizationId: auth.organizationId,
       employeeId: auth.employeeId,
     });
-    if (!employee || !isInternRecord(employee as any)) {
-      return NextResponse.json({ success: false, message: 'This calendar is available to interns.' }, { status: 403 });
+    if (!employee) {
+      return NextResponse.json({ success: false, message: 'Employee profile was not found.' }, { status: 404 });
     }
 
     const [attendance, leaveRequests, wfhRequests, upcomingApprovedLeaves] = await Promise.all([

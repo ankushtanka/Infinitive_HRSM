@@ -21,6 +21,9 @@ import {
   ShieldAlert,
   Laptop,
   CalendarPlus,
+  User,
+  CreditCard,
+  FileText,
 } from 'lucide-react';
 import { useEmsStore } from '@/store/emsStore';
 import { useAuthStore } from '@/store/authStore';
@@ -70,6 +73,11 @@ const managerNavSections: NavSection[] = [
     category: 'MY WORK',
     items: [
       { name: 'My Leave & WFH', href: '/manager/my-leave', icon: CalendarPlus },
+      { name: 'My Profile', href: '/employee/profile', icon: User },
+      { name: 'My Attendance', href: '/employee/attendance', icon: Clock },
+      { name: 'My Payroll', href: '/employee/payroll', icon: CreditCard },
+      { name: 'My Documents', href: '/employee/documents', icon: FileText },
+      { name: 'My Performance', href: '/employee/performance', icon: TrendingUp },
     ],
   },
   {

@@ -484,6 +484,24 @@ export async function detectAttendanceAlerts(options?: {
         : `Employee was marked absent: no attendance was recorded for working day ${targetDate}.`;
 
       if (!options?.dryRun) {
+        // Persist the absence so it appears in the employee's attendance calendar.
+        // Keep any existing document fields and avoid replacing approved leave.
+        const absentAttendance = {
+          organizationId: empOrgId,
+          employeeId: empId,
+          date: targetDate,
+          status: 'Absent',
+          checkIn: '--:--',
+          checkOut: '--:--',
+          workingHours: 0,
+          updatedAt: now,
+        };
+        await db.collection('attendance').updateOne(
+          { organizationId: empOrgId, employeeId: empId, date: targetDate, status: { $nin: ['On Leave', 'on_leave'] } },
+          { $set: absentAttendance, $setOnInsert: { createdAt: now } },
+          { upsert: true }
+        );
+
         const created = await createAttendanceAlert(db, {
           organizationId: empOrgId,
           employeeId: empId,
