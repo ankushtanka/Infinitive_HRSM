@@ -116,6 +116,11 @@ export async function ensureProductionIndexes(db: Db): Promise<void> {
     await index('attendance', { organizationId: 1, date: -1 });
     await index('attendance', { organizationId: 1, employeeId: 1, date: -1 });
 
+    // 4a. Daily tasks & work reports
+    await index('daily_tasks', { organizationId: 1, employeeId: 1, dueDate: 1, status: 1 });
+    await index('daily_work_reports', { organizationId: 1, employeeId: 1, date: 1 }, { unique: true });
+    await index('daily_work_reports', { organizationId: 1, date: -1, reviewStatus: 1 });
+
     // 4b. Live tracking: sessions, location points and permissions
     // At most one ACTIVE session per employee (also guards against double-start races)
     await index('tracking_sessions',

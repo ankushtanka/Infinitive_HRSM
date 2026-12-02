@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { ObjectId } from 'mongodb';
 import { connectToDatabase } from '@/lib/mongodb';
 import { getAuthContext, checkPermissions } from '@/lib/auth';
 import { logAuditEvent } from '@/lib/audit';
@@ -16,6 +17,9 @@ import {
 } from '@/lib/attendanceAlerts';
 import { startAttendanceAlertsCronJob } from '@/jobs/attendanceAlertsJob';
 import { parseGeo } from '@/lib/geo';
+import { sendEmail } from '@/lib/mailer';
+import { validateWorkReportPayload, type TaskUpdateItem } from '@/types/dailyTasks';
+import { isInternRecord } from '@/lib/employmentType';
 import { getShiftTimeSlots } from '@/lib/leaveUtils';
 import {
   checkOfficeLocation,
@@ -311,7 +315,15 @@ export async function POST(req: NextRequest) {
           ? { ...attRules, workStartTime: getShiftTimeSlots(attRules).secondHalf.startTime }
           : attRules;
       const isLate = isLateCheckIn(lateRules, nowTimeStr);
-      const calculatedStatus = halfDayLeave ? 'Half Day' : workMode === 'WFH' ? 'Work From Home' : isLate ? 'Late' : 'Present';
+      // A check-in after 11:30 AM IST counts as a half day, regardless of work mode.
+      const afterHalfDayCutoff = (parseTimeToMinutes(nowTimeStr) ?? 0) > 11 * 60 + 30;
+      const calculatedStatus = halfDayLeave || afterHalfDayCutoff
+        ? 'Half Day'
+        : workMode === 'WFH'
+          ? 'Work From Home'
+          : isLate
+            ? 'Late'
+            : 'Present';
 
       const clockInDoc: Record<string, any> = {
         organizationId: orgId,
@@ -456,6 +468,25 @@ export async function POST(req: NextRequest) {
         );
       }
 
+      const workReport = body.workReport && typeof body.workReport === 'object' ? body.workReport : null;
+      const isIntern = isInternRecord(targetEmployee as { employmentType?: unknown; status?: unknown; role?: unknown }) ||
+        /intern/i.test(targetEmployee.designation || '');
+      const submittedTaskUpdates: TaskUpdateItem[] = Array.isArray(workReport?.taskUpdates)
+        ? workReport.taskUpdates.filter((item: any) =>
+            item && typeof item.taskId === 'string' && typeof item.taskTitle === 'string' &&
+            ['To Do', 'In Progress', 'Done'].includes(item.status) && typeof item.note === 'string'
+          )
+        : [];
+      const submittedExtraWork = Array.isArray(workReport?.extraWork)
+        ? workReport.extraWork.filter((line: unknown): line is string => typeof line === 'string').map((line: string) => line.trim()).filter(Boolean)
+        : [];
+      if (isIntern) {
+        const reportError = validateWorkReportPayload(submittedTaskUpdates, submittedExtraWork);
+        if (reportError) {
+          return NextResponse.json({ success: false, code: 'WORK_REPORT_REQUIRED', message: reportError }, { status: 400 });
+        }
+      }
+
       // Calculate working hours using timestamps as source of truth
       const hoursWorked = calculateWorkingHours(
         existingToday.checkInTime || existingToday.createdAt,
@@ -478,6 +509,83 @@ export async function POST(req: NextRequest) {
         { organizationId: orgId, employeeId: targetEmpId, date: targetDate },
         { $set: updateData }
       );
+
+      if (isIntern && workReport) {
+        const managerId = targetEmployee.managerId || targetEmployee.reportingTo || '';
+        await db.collection('daily_work_reports').updateOne(
+          { organizationId: orgId, employeeId: targetEmpId, date: targetDate },
+          {
+            $set: {
+              organizationId: orgId,
+              employeeId: targetEmpId,
+              managerId,
+              date: targetDate,
+              attendanceId: String(existingToday._id),
+              clockIn: existingToday.checkIn || formatISTTime(existingToday.checkInTime),
+              clockOut: nowTimeStr,
+              hours: hoursWorked,
+              taskUpdates: submittedTaskUpdates,
+              extraWork: submittedExtraWork,
+              blockers: typeof workReport.blockers === 'string' ? workReport.blockers.trim() : '',
+              submittedAt: now,
+              reviewStatus: 'PENDING',
+              managerComment: '',
+              updatedAt: now,
+            },
+            $setOnInsert: { createdAt: now },
+          },
+          { upsert: true }
+        );
+
+        for (const item of submittedTaskUpdates) {
+          if (ObjectId.isValid(item.taskId)) {
+            await db.collection('daily_tasks').updateOne(
+              { _id: new ObjectId(item.taskId), organizationId: orgId, employeeId: targetEmpId },
+              { $set: { status: item.status, updatedAt: now } }
+            );
+          }
+        }
+
+        if (managerId) {
+          await db.collection('notifications').insertOne({
+            organizationId: orgId,
+            recipientEmployeeId: managerId,
+            title: 'Daily Work Report Submitted',
+            message: `${empName} clocked out (${hoursWorked} hrs) and submitted their daily work log.`,
+            type: 'WORK_REPORT_SUBMITTED',
+            read: false,
+            createdAt: now,
+          });
+
+          try {
+            const managerQuery: Record<string, any> = { organizationId: orgId };
+            if (ObjectId.isValid(String(managerId))) {
+              managerQuery.$or = [{ employeeId: String(managerId) }, { _id: new ObjectId(String(managerId)) }];
+            } else {
+              managerQuery.employeeId = String(managerId);
+            }
+            const manager = await db.collection('employees').findOne(managerQuery, { projection: { email: 1, name: 1, firstName: 1, lastName: 1 } });
+            if (manager?.email) {
+              const reportText = [
+                `Daily work report from ${empName} (${targetDate})`,
+                `Clock out: ${nowTimeStr} | Hours: ${hoursWorked}`,
+                ...submittedTaskUpdates.map((item) => `- ${item.taskTitle}: ${item.status}${item.note ? ` — ${item.note}` : ''}`),
+                ...submittedExtraWork.map((line: string) => `- ${line}`),
+                workReport.blockers?.trim() ? `Blockers: ${workReport.blockers.trim()}` : '',
+              ].filter(Boolean).join('\n');
+              const escapedText = reportText.replace(/[&<>"']/g, (char: string) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char] || char));
+              await sendEmail({
+                to: manager.email,
+                subject: `Daily work report: ${empName} — ${targetDate}`,
+                text: reportText,
+                html: `<div style="font-family:Arial,sans-serif;white-space:pre-wrap">${escapedText}</div>`,
+              });
+            }
+          } catch (emailError) {
+            console.error('[Attendance] Work report email dispatch failed:', emailError);
+          }
+        }
+      }
 
       await logAuditEvent(req, 'CLOCK_OUT', { employeeId: targetEmpId, details: { ...updateData, checkOutGeo: summarizePunchGeo(updateData.checkOutGeo) } });
 

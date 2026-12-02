@@ -3,7 +3,8 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { AuthGuard } from '@/components/auth/AuthGuard';
 import { AdminLayout } from '@/components/layout/AdminLayout';
-import { openCheckInDialog, openCheckOutDialog } from '@/components/attendance/checkInDialog';
+import { openCheckInDialog } from '@/components/attendance/checkInDialog';
+import { ClockOutReportDialog } from '@/components/attendance/ClockOutReportDialog';
 import { WfhStatusBadge } from '@/components/attendance/WfhWidgets';
 import { InternPolicyCard, fetchInternPolicy, type InternPolicyData } from '@/components/interns/InternPolicyCard';
 import { InternAttendanceCalendar } from '@/components/interns/InternAttendanceCalendar';
@@ -95,6 +96,7 @@ export default function EmployeeDashboardPage() {
   const [isError, setIsError] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [isClockingIn, setIsClockingIn] = useState(false);
+  const [clockOutOpen, setClockOutOpen] = useState(false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [toastType, setToastType] = useState<'success' | 'error'>('success');
 
@@ -237,10 +239,14 @@ export default function EmployeeDashboardPage() {
     const handleAttendanceClockToggle = async () => {
     if (isAttendanceComplete || isClockingIn) return;
 
+    if (isClockedIn) {
+      setClockOutOpen(true);
+      return;
+    }
+
     setIsClockingIn(true);
     try {
-      // Check In asks "Office or Work From Home" and checks the location; Check Out sends the location for the record
-      const result = isClockedIn ? await openCheckOutDialog() : await openCheckInDialog();
+      const result = await openCheckInDialog();
       if (!result) return; // dialog closed
       if (result.success) {
         // Refresh first: the refresh shows its own toast, and the check-in message (e.g. Late / WFH pending) must stay visible
@@ -263,6 +269,16 @@ export default function EmployeeDashboardPage() {
         pageTitle="Employee Workspace"
         breadcrumbs={[{ label: 'Dashboard', href: '/employee/dashboard' }]}
       >
+        <ClockOutReportDialog
+          open={clockOutOpen}
+          onClose={() => setClockOutOpen(false)}
+          onSuccess={() => {
+            setClockOutOpen(false);
+            showToast('Work report submitted and you are checked out.');
+            fetchDashboardData(true);
+          }}
+        />
+
         {/* Floating Action Toast Notification */}
         {toastMessage && (
           <div

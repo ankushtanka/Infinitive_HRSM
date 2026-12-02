@@ -146,8 +146,12 @@ export async function GET(req: NextRequest) {
         else if (rawStatus === 'leave' || rawStatus === 'on_leave') attStatus = 'On Leave';
         else attStatus = att.status || 'Present';
 
-        const rawClockIn = att.checkInTime || att.checkIn || att.clockIn;
-        const rawClockOut = att.checkOutTime || att.checkOut || att.clockOut;
+        // Older attendance records may only have the timestamp fields (or the
+        // document timestamps) rather than the formatted punch strings.
+        const rawClockIn = [att.checkInTime, att.checkIn, att.clockIn, att.createdAt]
+          .find((value) => value != null && value !== '' && value !== '--:--');
+        const rawClockOut = [att.checkOutTime, att.checkOut, att.clockOut]
+          .find((value) => value != null && value !== '' && value !== '--:--');
         if (rawClockIn && rawClockIn !== '--:--') clockIn = formatISTTime(rawClockIn);
         if (rawClockOut && rawClockOut !== '--:--') clockOut = formatISTTime(rawClockOut);
         if (att.workingHours != null) workHours = `${Number(att.workingHours).toFixed(1)} hrs`;

@@ -41,6 +41,7 @@ export const ManagerLayout: React.FC<ManagerLayoutProps> = ({
     '/manager/attendance': 'Attendance',
     '/manager/leave': 'Leave Management',
     '/manager/performance': 'Performance',
+    '/manager/daily-tasks': 'Daily Tasks',
     '/manager/communication': 'Messages',
     '/manager/notifications': 'Notifications',
     '/manager/helpdesk': 'Helpdesk',

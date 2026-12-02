@@ -23,9 +23,13 @@ import {
 interface TodayAttendance {
   date: string;
   status: string;
-  clockIn: string | null;
-  clockOut: string | null;
-  workHours: string | null;
+  clockIn?: string | null;
+  clockOut?: string | null;
+  workHours?: string | number | null;
+  // The manager dashboard endpoint uses these names for the same fields.
+  checkIn?: string | null;
+  checkOut?: string | null;
+  workingHours?: string | number | null;
 }
 
 interface TeamMember {
@@ -155,19 +159,19 @@ export default function TeamMemberProfileModal({
               <div className="rounded-xl border border-orange-100 bg-white p-3.5 shadow-sm shadow-orange-950/[0.02]">
                 <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Clock In</span>
                 <p className="mt-1 text-base font-extrabold tabular-nums text-slate-800">
-                  {member.todayAttendance?.clockIn || '--:--'}
+                  {member.todayAttendance?.clockIn || member.todayAttendance?.checkIn || '--:--'}
                 </p>
               </div>
               <div className="rounded-xl border border-orange-100 bg-white p-3.5 shadow-sm shadow-orange-950/[0.02]">
                 <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Clock Out</span>
                 <p className="mt-1 text-base font-extrabold tabular-nums text-slate-800">
-                  {member.todayAttendance?.clockOut || '--:--'}
+                  {member.todayAttendance?.clockOut || member.todayAttendance?.checkOut || '--:--'}
                 </p>
               </div>
               <div className="rounded-xl border border-orange-100 bg-white p-3.5 shadow-sm shadow-orange-950/[0.02]">
                 <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Total Hours</span>
                 <p className="mt-1 text-base font-extrabold tabular-nums text-slate-800">
-                  {member.todayAttendance?.workHours || '--'}
+                  {member.todayAttendance?.workHours || member.todayAttendance?.workingHours || '--'}
                 </p>
               </div>
             </div>

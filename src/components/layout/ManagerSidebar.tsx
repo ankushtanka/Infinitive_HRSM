@@ -24,6 +24,7 @@ import {
   User,
   CreditCard,
   FileText,
+  ClipboardList,
 } from 'lucide-react';
 import { useEmsStore } from '@/store/emsStore';
 import { useAuthStore } from '@/store/authStore';
@@ -83,6 +84,7 @@ const managerNavSections: NavSection[] = [
   {
     category: 'DEVELOPMENT',
     items: [
+      { name: 'Daily Tasks', href: '/manager/daily-tasks', icon: ClipboardList },
       { name: 'Performance', href: '/manager/performance', icon: TrendingUp },
       { name: 'My Assets', href: '/manager/assets', icon: Laptop },
     ],

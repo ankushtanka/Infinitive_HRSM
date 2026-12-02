@@ -188,6 +188,7 @@ const employeeNavSections: NavSection[] = [
     items: [
       { name: 'My Profile', href: '/employee/profile', icon: User },
       { name: 'Attendance', href: '/employee/attendance', icon: Clock },
+      { name: 'Daily Tasks', href: '/employee/daily-tasks', icon: CheckSquare },
       { name: 'Leave', href: '/employee/leave', icon: CalendarDays },
       { name: 'Payroll', href: '/employee/payroll', icon: CreditCard },
       { name: 'Documents', href: '/employee/documents', icon: FileText },

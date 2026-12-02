@@ -27,11 +27,12 @@ import {
   formatISTDate,
   formatWorkingHours,
 } from '@/lib/dateUtils';
-import { openCheckInDialog, openCheckOutDialog } from '@/components/attendance/checkInDialog';
+import { openCheckInDialog } from '@/components/attendance/checkInDialog';
 import { WfhRequestsCard } from '@/components/attendance/WfhWidgets';
 import { AttendanceHistory } from '@/components/attendance/AttendanceHistory';
 import { InternPolicyCard } from '@/components/interns/InternPolicyCard';
 import { EmployeeTrackingPanel } from '@/components/tracking/EmployeeTrackingPanel';
+import { ClockOutReportDialog } from '@/components/attendance/ClockOutReportDialog';
 
 interface AttendanceRecord {
   _id?: string;
@@ -74,6 +75,7 @@ export default function EmployeeAttendancePage() {
   const [isLoading, setIsLoading] = useState(true);
   const [isError, setIsError] = useState(false);
   const [isClocking, setIsClocking] = useState(false);
+  const [clockOutOpen, setClockOutOpen] = useState(false);
   const [nowTick, setNowTick] = useState(() => Date.now());
 
   // Filters
@@ -233,14 +235,20 @@ export default function EmployeeAttendancePage() {
     const handleClockToggle = async () => {
     if (isCheckedOut || isClocking) return;
 
+    if (isCheckedIn) {
+      setClockOutOpen(true);
+      return;
+    }
+
     setIsClocking(true);
     try {
       // Check In asks "Office or Work From Home" and checks the location; Check Out sends the location for the record
-      const result = isCheckedIn ? await openCheckOutDialog() : await openCheckInDialog();
+      const result = await openCheckInDialog();
       if (!result) return; // dialog closed
       if (result.success) {
         showToast(result.message);
         fetchAttendance();
+        fetchTodayAndMonth();
       } else {
         showToast(result.message || 'Unable to update attendance. Please try again.', 'error');
       }
@@ -531,6 +539,16 @@ export default function EmployeeAttendancePage() {
         </Portal>
           )}
         </div>
+        <ClockOutReportDialog
+          open={clockOutOpen}
+          onClose={() => setClockOutOpen(false)}
+          onSuccess={() => {
+            setClockOutOpen(false);
+            showToast('Work report submitted and you are checked out.');
+            fetchAttendance();
+            fetchTodayAndMonth();
+          }}
+        />
       </AdminLayout>
     </AuthGuard>
   );
