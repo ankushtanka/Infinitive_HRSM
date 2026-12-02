@@ -36,10 +36,9 @@ const STATUS_STYLE: Record<string, string> = {
 export default function AttendancePage() {
   // Dates in India time (so the list is right between midnight and 5:30 AM too)
   const todayStr = getISTDateString(new Date());
-  const firstDayOfMonth = `${todayStr.slice(0, 7)}-01`;
 
   const [statusFilter, setStatusFilter] = useState('All');
-  const [fromDate, setFromDate] = useState(firstDayOfMonth);
+  const [fromDate, setFromDate] = useState(todayStr);
   const [toDate, setToDate] = useState(todayStr);
 
   const [isMarkModalOpen, setIsMarkModalOpen] = useState(false);
@@ -59,7 +58,7 @@ export default function AttendancePage() {
     setTimeout(() => setToastMessage(null), 3500);
   };
 
-  // The server filters by date range and status, so every day in the range is listed (not just the latest 50 rows)
+  // Load the full selected date range so the summary cards stay independent of the table status filter.
   const fetchLiveAttendance = useCallback(async () => {
     setIsLoading(true);
     setLoadError(null);
@@ -67,7 +66,6 @@ export default function AttendancePage() {
       const params = new URLSearchParams({ limit: '1000' });
       if (fromDate) params.set('from', fromDate);
       if (toDate) params.set('to', toDate);
-      if (statusFilter !== 'All') params.set('status', statusFilter);
       const res = await fetch(`/api/v1/attendance?${params.toString()}`, { cache: 'no-store' });
       const data = await res.json().catch(() => null);
       if (res.ok && data?.success && Array.isArray(data.data)) {
@@ -81,7 +79,7 @@ export default function AttendancePage() {
     } finally {
       setIsLoading(false);
     }
-  }, [fromDate, toDate, statusFilter]);
+  }, [fromDate, toDate]);
 
   useEffect(() => {
     fetchLiveAttendance();
@@ -115,6 +113,9 @@ export default function AttendancePage() {
   const lateCount = countOf('Late');
   const onLeaveCount = countOf('On Leave');
   const total = records.length;
+  const visibleRecords = statusFilter === 'All'
+    ? records
+    : records.filter((record) => record.status === statusFilter);
 
   const handleExportLog = async () => {
     if (isExporting) return;
@@ -329,7 +330,7 @@ export default function AttendancePage() {
           <div className="flex items-center justify-center gap-2 py-16 text-xs text-slate-500">
             <Loader2 className="h-4 w-4 animate-spin text-orange-500" /> Loading attendance…
           </div>
-        ) : records.length === 0 ? (
+        ) : visibleRecords.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-16 text-center">
             <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-slate-100 text-slate-400">
               <UserX className="h-6 w-6" />
@@ -354,7 +355,7 @@ export default function AttendancePage() {
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
-              {records.map((rec) => (
+              {visibleRecords.map((rec) => (
                 <tr key={rec._id || rec.id || `${rec.employeeId}-${rec.date}`} className="hover:bg-slate-50/60">
                   <td className="px-4 py-3.5">
                     <div className="flex items-center gap-3">

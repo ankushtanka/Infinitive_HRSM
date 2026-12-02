@@ -30,7 +30,9 @@ import {
 import { openCheckInDialog } from '@/components/attendance/checkInDialog';
 import { WfhRequestsCard } from '@/components/attendance/WfhWidgets';
 import { AttendanceHistory } from '@/components/attendance/AttendanceHistory';
-import { InternPolicyCard } from '@/components/interns/InternPolicyCard';
+import { InternPolicyCard, fetchInternPolicy } from '@/components/interns/InternPolicyCard';
+import { TodaysTasksCard } from '@/components/attendance/TodaysTasksCard';
+import { MyWorkLog } from '@/components/attendance/MyWorkLog';
 import { EmployeeTrackingPanel } from '@/components/tracking/EmployeeTrackingPanel';
 import { ClockOutReportDialog } from '@/components/attendance/ClockOutReportDialog';
 
@@ -76,7 +78,12 @@ export default function EmployeeAttendancePage() {
   const [isError, setIsError] = useState(false);
   const [isClocking, setIsClocking] = useState(false);
   const [clockOutOpen, setClockOutOpen] = useState(false);
+  const [isIntern, setIsIntern] = useState(false);
+  const [editingLog, setEditingLog] = useState(false);
+  const [logRefresh, setLogRefresh] = useState(0);
   const [nowTick, setNowTick] = useState(() => Date.now());
+
+  useEffect(() => { fetchInternPolicy().then((p) => setIsIntern(Boolean(p?.isIntern))); }, []);
 
   // Filters
   const [filterMonth, setFilterMonth] = useState('');
@@ -384,28 +391,38 @@ export default function EmployeeAttendancePage() {
                   </div>
                 </div>
 
-                <button
-                  onClick={handleClockToggle}
-                  disabled={isClocking || isCheckedOut}
-                  className={`inline-flex items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-xs font-bold shadow-xs transition-all shrink-0 ${
-                    isCheckedOut
-                      ? 'bg-slate-100 text-slate-400 border border-[#F0E4D6] cursor-not-allowed'
-                      : isCheckedIn
-                      ? 'bg-rose-600 hover:bg-rose-500 text-white cursor-pointer'
-                      : 'bg-orange-500 hover:bg-orange-600 text-white cursor-pointer'
-                  }`}
-                >
-                  <Clock className="h-4 w-4" />
-                  <span>
-                    {isClocking
-                      ? 'Checking In...'
-                      : isCheckedOut
-                      ? 'Attendance Complete'
-                      : isCheckedIn
-                      ? 'Check Out'
-                      : 'Check In'}
-                  </span>
-                </button>
+                <div className="flex shrink-0 flex-wrap items-center justify-center gap-2">
+                  <button
+                    onClick={handleClockToggle}
+                    disabled={isClocking || isCheckedOut}
+                    className={`inline-flex items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-xs font-bold shadow-xs transition-all ${
+                      isCheckedOut
+                        ? 'bg-slate-100 text-slate-400 border border-[#F0E4D6] cursor-not-allowed'
+                        : isCheckedIn
+                        ? 'bg-rose-600 hover:bg-rose-500 text-white cursor-pointer'
+                        : 'bg-orange-500 hover:bg-orange-600 text-white cursor-pointer'
+                    }`}
+                  >
+                    <Clock className="h-4 w-4" />
+                    <span>
+                      {isClocking
+                        ? 'Checking In...'
+                        : isCheckedOut
+                        ? 'Attendance Complete'
+                        : isCheckedIn
+                        ? 'Check Out'
+                        : 'Check In'}
+                    </span>
+                  </button>
+                  {isIntern && isCheckedOut && (
+                    <button
+                      onClick={() => { setEditingLog(true); setClockOutOpen(true); }}
+                      className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-[#F0E4D6] bg-white px-4 py-2.5 text-xs font-bold text-slate-700 hover:bg-orange-50"
+                    >
+                      Edit Today&apos;s Log
+                    </button>
+                  )}
+                </div>
               </div>
 
               {/* Live tracking: consent, start/stop, status indicator */}
@@ -413,6 +430,7 @@ export default function EmployeeAttendancePage() {
               
                                     <WfhRequestsCard />
               <InternPolicyCard />
+              {isIntern && <TodaysTasksCard refreshKey={logRefresh} />}
 
               {/* Monthly Summary Cards */}
               <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
@@ -452,6 +470,9 @@ export default function EmployeeAttendancePage() {
                 </div>
               </div>
 
+              {isIntern && (
+                <MyWorkLog refreshKey={logRefresh} onEditToday={() => { setEditingLog(true); setClockOutOpen(true); }} />
+              )}
               <AttendanceHistory
                 month={summaryMonth}
                 records={monthLogs}
@@ -541,12 +562,15 @@ export default function EmployeeAttendancePage() {
         </div>
         <ClockOutReportDialog
           open={clockOutOpen}
-          onClose={() => setClockOutOpen(false)}
+          isEditing={editingLog}
+          onClose={() => { setClockOutOpen(false); setEditingLog(false); }}
           onSuccess={() => {
+            const wasEditing = editingLog;
             setClockOutOpen(false);
-            showToast('Work report submitted and you are checked out.');
-            fetchAttendance();
-            fetchTodayAndMonth();
+            setEditingLog(false);
+            setLogRefresh((n) => n + 1);
+            showToast(wasEditing ? 'Work log updated.' : 'Work report submitted and you are checked out.');
+            if (!wasEditing) { fetchAttendance(); fetchTodayAndMonth(); }
           }}
         />
       </AdminLayout>

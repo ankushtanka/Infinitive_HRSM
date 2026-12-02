@@ -23,8 +23,13 @@ export async function GET(req: NextRequest) {
   const employeeIdParam = searchParams.get('employeeId');
   const query: Record<string, any> = { organizationId: auth.organizationId };
   const dueDate = searchParams.get('date');
-  if (dueDate && /^\d{4}-\d{2}-\d{2}$/.test(dueDate)) query.dueDate = dueDate;
-
+  if (dueDate && /^\d{4}-\d{2}-\d{2}$/.test(dueDate)) {
+  if (searchParams.get('includeOverdue') === '1') {
+    query.$or = [{ dueDate }, { dueDate: { $lt: dueDate }, status: { $ne: 'Done' } }];
+  } else {
+    query.dueDate = dueDate;
+  }
+}
   if (auth.role === 'EMPLOYEE') {
     query.employeeId = auth.employeeId || auth.userId;
   } else if (auth.role === 'MANAGER') {
@@ -34,8 +39,23 @@ export async function GET(req: NextRequest) {
     query.employeeId = employeeIdParam;
   }
 
-  const tasks = await db.collection('daily_tasks').find(query).sort({ createdAt: -1 }).toArray();
-  return NextResponse.json({ success: true, data: tasks });
+ const tasks = await db.collection('daily_tasks').find(query).sort({ createdAt: -1 }).toArray();
+const assignerIds = Array.from(new Set(tasks.map((t: any) => String(t.assignedBy || '')).filter(Boolean)));
+const nameById = new Map<string, string>();
+if (assignerIds.length) {
+  const people = await db.collection('employees').find(
+    { organizationId: auth.organizationId, employeeId: { $in: assignerIds } },
+    { projection: { employeeId: 1, name: 1, firstName: 1, lastName: 1 } }
+  ).toArray();
+  for (const p of people) {
+    nameById.set(String(p.employeeId), p.name || `${p.firstName || ''} ${p.lastName || ''}`.trim());
+  }
+}
+const data = tasks.map((t: any) => ({
+  ...t,
+  assignedByName: nameById.get(String(t.assignedBy)) || (t.selfAssigned ? 'Self' : 'Manager'),
+}));
+return NextResponse.json({ success: true, data })
 }
 
 export async function POST(req: NextRequest) {
@@ -177,4 +197,26 @@ export async function PATCH(req: NextRequest) {
     });
   }
   return NextResponse.json({ success: true });
+}
+
+export async function DELETE(req: NextRequest) {
+  const auth = await getAuthContext(req);
+  const perm = checkPermissions(auth);
+  if (!perm.isAllowed) return NextResponse.json({ success: false, message: perm.message }, { status: perm.statusCode });
+  if (auth.role === 'EMPLOYEE') {
+    return NextResponse.json({ success: false, message: 'Manager access required.' }, { status: 403 });
+  }
+  const taskId = new URL(req.url).searchParams.get('taskId') || '';
+  if (!ObjectId.isValid(taskId)) {
+    return NextResponse.json({ success: false, message: 'Invalid taskId.' }, { status: 400 });
+  }
+  const { db } = await connectToDatabase();
+  const filter: Record<string, any> = { _id: new ObjectId(taskId), organizationId: auth.organizationId };
+  if (auth.role === 'MANAGER') {
+    filter.employeeId = { $in: await getManagerTeamIds(db, auth.organizationId, auth.employeeId || auth.userId) };
+  }
+  const result = await db.collection('daily_tasks').deleteOne(filter);
+  return result.deletedCount
+    ? NextResponse.json({ success: true })
+    : NextResponse.json({ success: false, message: 'Task not found.' }, { status: 404 });
 }

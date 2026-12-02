@@ -106,10 +106,32 @@ export async function GET(req: NextRequest) {
     }
 
     const rawRecords = await queryCursor.toArray();
+    const employeeIds = Array.from(new Set(rawRecords.map((record: any) => String(record.employeeId || '')).filter(Boolean)));
+    const employeeObjectIds = employeeIds.filter(ObjectId.isValid).map((id) => new ObjectId(id));
+    const employeeDocs = employeeIds.length
+      ? await db.collection('employees').find({
+          organizationId: orgId,
+          $or: [
+            { employeeId: { $in: employeeIds } },
+            ...(employeeObjectIds.length ? [{ _id: { $in: employeeObjectIds } }] : []),
+          ],
+        }, {
+          projection: { employeeId: 1, firstName: 1, lastName: 1, name: 1, avatar: 1, photoUrl: 1 },
+        }).toArray()
+      : [];
+    const employeeById = new Map<string, any>();
+    for (const employee of employeeDocs) {
+      const employeeName = `${employee.firstName || ''} ${employee.lastName || ''}`.trim() || employee.name || '';
+      const details = { employeeName, avatar: employee.avatar || employee.photoUrl || '' };
+      if (employee.employeeId) employeeById.set(String(employee.employeeId), details);
+      if (employee._id) employeeById.set(String(employee._id), details);
+    }
+
     const attendanceRecords = rawRecords.map((r) => {
       const formattedDate = formatISTDate(r.date || r.createdAt);
       const checkInVal = r.checkIn || r.clockIn;
       const checkOutVal = r.checkOut || r.clockOut;
+      const employee = employeeById.get(String(r.employeeId || ''));
 
       const checkInFormatted = checkInVal ? formatISTTime(r.checkInTime || checkInVal) : '--:--';
       const checkOutFormatted = checkOutVal ? formatISTTime(r.checkOutTime || checkOutVal) : '--:--';
@@ -130,6 +152,8 @@ export async function GET(req: NextRequest) {
 
       return {
         ...r,
+        employeeName: r.employeeName || employee?.employeeName || 'Employee',
+        avatar: r.avatar || employee?.avatar || '',
         // Listings carry only the location check result, never raw coordinates
         geo: summarizePunchGeo(r.geo),
         checkOutGeo: summarizePunchGeo(r.checkOutGeo),

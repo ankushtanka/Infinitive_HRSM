@@ -489,6 +489,8 @@ export async function detectAttendanceAlerts(options?: {
         const absentAttendance = {
           organizationId: empOrgId,
           employeeId: empId,
+          employeeName: empName,
+          avatar: emp.avatar || emp.photoUrl || '',
           date: targetDate,
           status: 'Absent',
           checkIn: '--:--',

@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { ObjectId } from 'mongodb';
 import { connectToDatabase } from '@/lib/mongodb';
 import { getAuthContext, checkPermissions } from '@/lib/auth';
 import { getISTDateString } from '@/lib/dateUtils';
@@ -37,7 +38,10 @@ export async function GET(req: NextRequest) {
     const ids = await getManagerTeamIds(db, auth.organizationId, auth.employeeId || auth.userId);
     query.employeeId = employeeId && ids.includes(employeeId) ? employeeId : { $in: ids };
   } else if (employeeId) query.employeeId = employeeId;
-  const reports = await db.collection('daily_work_reports').find(query).sort({ date: -1, submittedAt: -1 }).toArray();
+  const reports = await db.collection('daily_work_reports').find(query)
+    .sort({ date: -1, submittedAt: -1 })
+    .limit(Math.min(Number(searchParams.get('limit')) || 100, 200))
+    .toArray();
   return NextResponse.json({ success: true, data: reports });
 }
 
@@ -65,6 +69,9 @@ export async function POST(req: NextRequest) {
   const today = getISTDateString(new Date());
   const employeeId = auth.employeeId || auth.userId;
   const existing = await db.collection('daily_work_reports').findOne({ organizationId: orgId, employeeId, date: today });
+  if (!existing) {
+    return NextResponse.json({ success: false, message: 'Submit your report via clock-out first.' }, { status: 409 });
+  }
   if (existing?.reviewStatus === 'REVIEWED') {
     return NextResponse.json({ success: false, message: 'This report has already been reviewed and is locked.' }, { status: 409 });
   }
@@ -80,5 +87,13 @@ export async function POST(req: NextRequest) {
     },
     { upsert: true }
   );
+  for (const item of taskUpdates) {
+    if (ObjectId.isValid(item.taskId)) {
+      await db.collection('daily_tasks').updateOne(
+        { _id: new ObjectId(item.taskId), organizationId: orgId, employeeId },
+        { $set: { status: item.status, updatedAt: now } }
+      );
+    }
+  }
   return NextResponse.json({ success: true });
 }
