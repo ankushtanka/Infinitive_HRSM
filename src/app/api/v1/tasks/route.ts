@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { ObjectId } from 'mongodb';
 import { connectToDatabase } from '@/lib/mongodb';
 import { getAuthContext, checkPermissions } from '@/lib/auth';
+import { getISTDateString } from '@/lib/dateUtils';
 
 export const dynamic = 'force-dynamic';
 
@@ -23,13 +24,6 @@ export async function GET(req: NextRequest) {
   const employeeIdParam = searchParams.get('employeeId');
   const query: Record<string, any> = { organizationId: auth.organizationId };
   const dueDate = searchParams.get('date');
-  if (dueDate && /^\d{4}-\d{2}-\d{2}$/.test(dueDate)) {
-  if (searchParams.get('includeOverdue') === '1') {
-    query.$or = [{ dueDate }, { dueDate: { $lt: dueDate }, status: { $ne: 'Done' } }];
-  } else {
-    query.dueDate = dueDate;
-  }
-}
   if (auth.role === 'EMPLOYEE') {
     query.employeeId = auth.employeeId || auth.userId;
   } else if (auth.role === 'MANAGER') {
@@ -39,23 +33,82 @@ export async function GET(req: NextRequest) {
     query.employeeId = employeeIdParam;
   }
 
- const tasks = await db.collection('daily_tasks').find(query).sort({ createdAt: -1 }).toArray();
-const assignerIds = Array.from(new Set(tasks.map((t: any) => String(t.assignedBy || '')).filter(Boolean)));
-const nameById = new Map<string, string>();
-if (assignerIds.length) {
-  const people = await db.collection('employees').find(
-    { organizationId: auth.organizationId, employeeId: { $in: assignerIds } },
-    { projection: { employeeId: 1, name: 1, firstName: 1, lastName: 1 } }
-  ).toArray();
-  for (const p of people) {
-    nameById.set(String(p.employeeId), p.name || `${p.firstName || ''} ${p.lastName || ''}`.trim());
+  const validDate = dueDate && /^\d{4}-\d{2}-\d{2}$/.test(dueDate) ? dueDate : null;
+  const taskCollection = db.collection('daily_tasks');
+
+  // A recurring task is a template. Create one independent task instance per current day so an
+  // unfinished one-time task carries forward, while a Daily task starts fresh each day.
+  if (validDate === getISTDateString()) {
+    const templates = await taskCollection.find({
+      ...query,
+      recurrence: 'Daily',
+      recurrenceTemplateId: { $exists: false },
+      dueDate: { $lte: validDate },
+    }).toArray();
+    const now = new Date();
+    for (const template of templates) {
+      await taskCollection.updateOne(
+        {
+          organizationId: auth.organizationId,
+          employeeId: template.employeeId,
+          recurrenceTemplateId: template._id,
+          recurrenceDate: validDate,
+        },
+        {
+          $setOnInsert: {
+            organizationId: template.organizationId,
+            employeeId: template.employeeId,
+            assignedBy: template.assignedBy,
+            title: template.title,
+            description: template.description || '',
+            priority: template.priority,
+            dueDate: validDate,
+            recurrence: 'Daily',
+            recurrenceTemplateId: template._id,
+            recurrenceDate: validDate,
+            status: 'To Do',
+            createdAt: now,
+            updatedAt: now,
+          },
+        },
+        { upsert: true }
+      );
+    }
   }
-}
-const data = tasks.map((t: any) => ({
-  ...t,
-  assignedByName: nameById.get(String(t.assignedBy)) || (t.selfAssigned ? 'Self' : 'Manager'),
-}));
-return NextResponse.json({ success: true, data })
+
+  let taskQuery: Record<string, any>;
+  if (validDate) {
+    const includeOverdue = searchParams.get('includeOverdue') === '1';
+    taskQuery = {
+      ...query,
+      $or: [
+        { recurrence: 'Daily', recurrenceDate: validDate },
+        { recurrence: { $ne: 'Daily' }, dueDate: validDate },
+        ...(includeOverdue ? [{ recurrence: { $ne: 'Daily' }, dueDate: { $lt: validDate }, status: { $ne: 'Done' } }] : []),
+      ],
+    };
+  } else {
+    // Manager lists show recurring templates, not every historical daily occurrence.
+    taskQuery = { ...query, recurrenceTemplateId: { $exists: false } };
+  }
+
+  const tasks = await taskCollection.find(taskQuery).sort({ createdAt: -1 }).toArray();
+  const assignerIds = Array.from(new Set(tasks.map((task: any) => String(task.assignedBy || '')).filter(Boolean)));
+  const nameById = new Map<string, string>();
+  if (assignerIds.length) {
+    const people = await db.collection('employees').find(
+      { organizationId: auth.organizationId, employeeId: { $in: assignerIds } },
+      { projection: { employeeId: 1, name: 1, firstName: 1, lastName: 1 } }
+    ).toArray();
+    for (const person of people) {
+      nameById.set(String(person.employeeId), person.name || `${person.firstName || ''} ${person.lastName || ''}`.trim());
+    }
+  }
+  const data = tasks.map((task: any) => ({
+    ...task,
+    assignedByName: nameById.get(String(task.assignedBy)) || (task.selfAssigned ? 'Self' : 'Manager'),
+  }));
+  return NextResponse.json({ success: true, data });
 }
 
 export async function POST(req: NextRequest) {
@@ -139,6 +192,10 @@ export async function PATCH(req: NextRequest) {
   if (!perm.isAllowed) return NextResponse.json({ success: false, message: perm.message }, { status: perm.statusCode });
   const body = await req.json();
   const { taskId, status } = body;
+  const progressMessage = typeof body.progressMessage === 'string' ? body.progressMessage.trim() : '';
+  if (body.progressMessage !== undefined && (typeof body.progressMessage !== 'string' || progressMessage.length < 1 || progressMessage.length > 3000)) {
+    return NextResponse.json({ success: false, message: 'Progress updates must be between 1 and 3000 characters.' }, { status: 400 });
+  }
   if (typeof taskId !== 'string' || !ObjectId.isValid(taskId)) {
     return NextResponse.json({ success: false, message: 'Invalid taskId.' }, { status: 400 });
   }
@@ -155,6 +212,7 @@ export async function PATCH(req: NextRequest) {
     }
     updates.notes = body.notes.trim();
   }
+  if (progressMessage) updates.notes = progressMessage;
   if (body.isBlocked !== undefined) {
     if (typeof body.isBlocked !== 'boolean') {
       return NextResponse.json({ success: false, message: 'isBlocked must be a boolean.' }, { status: 400 });
@@ -180,18 +238,44 @@ export async function PATCH(req: NextRequest) {
   if (auth.role === 'MANAGER') {
     filter.employeeId = { $in: await getManagerTeamIds(db, auth.organizationId, auth.employeeId || auth.userId) };
   }
-  const existingTask = body.isBlocked === true && auth.role === 'EMPLOYEE'
-    ? await db.collection('daily_tasks').findOne(filter, { projection: { title: 1, assignedBy: 1 } })
+  const existingTask: any = (body.isBlocked === true || progressMessage) && auth.role === 'EMPLOYEE'
+    ? await db.collection('daily_tasks').findOne(filter, { projection: { title: 1, assignedBy: 1, selfAssigned: 1 } })
     : null;
-  const result = await db.collection('daily_tasks').updateOne(filter, { $set: updates });
+  const updateOperation: Record<string, any> = { $set: updates };
+  if (progressMessage) {
+    updateOperation.$push = {
+      progressUpdates: {
+        message: progressMessage,
+        createdAt: updates.updatedAt,
+        employeeId: auth.employeeId || auth.userId,
+        employeeName: auth.name || 'Employee',
+      },
+    };
+  }
+  const result = await db.collection('daily_tasks').updateOne(filter, updateOperation);
   if (!result.matchedCount) return NextResponse.json({ success: false, message: 'Task not found.' }, { status: 404 });
-  if (existingTask && body.isBlocked === true) {
+  const employeeId = auth.employeeId || auth.userId;
+  const managerRecipient = existingTask && !existingTask.selfAssigned && existingTask.assignedBy && String(existingTask.assignedBy) !== String(employeeId)
+    ? existingTask.assignedBy
+    : null;
+  if (managerRecipient && body.isBlocked === true) {
     await db.collection('notifications').insertOne({
       organizationId: auth.organizationId,
-      recipientEmployeeId: existingTask.assignedBy,
+      recipientEmployeeId: managerRecipient,
       title: 'Intern reported a task blocker',
       message: `${auth.name || 'An intern'} is blocked on “${existingTask.title}”: ${updates.blockerReason}`,
       type: 'TASK_BLOCKED',
+      read: false,
+      createdAt: new Date(),
+    });
+  }
+  if (managerRecipient && progressMessage) {
+    await db.collection('notifications').insertOne({
+      organizationId: auth.organizationId,
+      recipientEmployeeId: managerRecipient,
+      title: 'New task progress update',
+      message: `${auth.name || 'An intern'} sent an update for "${existingTask.title}": ${progressMessage}`,
+      type: 'TASK_PROGRESS_UPDATE',
       read: false,
       createdAt: new Date(),
     });
@@ -215,7 +299,16 @@ export async function DELETE(req: NextRequest) {
   if (auth.role === 'MANAGER') {
     filter.employeeId = { $in: await getManagerTeamIds(db, auth.organizationId, auth.employeeId || auth.userId) };
   }
-  const result = await db.collection('daily_tasks').deleteOne(filter);
+  const taskCollection = db.collection('daily_tasks');
+  const task = await taskCollection.findOne(filter, { projection: { recurrence: 1, recurrenceTemplateId: 1 } });
+  if (!task) return NextResponse.json({ success: false, message: 'Task not found.' }, { status: 404 });
+  const templateId = task.recurrenceTemplateId || (task.recurrence === 'Daily' ? task._id : null);
+  if (templateId) {
+    await taskCollection.deleteOne({ _id: templateId, organizationId: auth.organizationId });
+    await taskCollection.deleteMany({ organizationId: auth.organizationId, recurrenceTemplateId: templateId });
+    return NextResponse.json({ success: true });
+  }
+  const result = await taskCollection.deleteOne(filter);
   return result.deletedCount
     ? NextResponse.json({ success: true })
     : NextResponse.json({ success: false, message: 'Task not found.' }, { status: 404 });

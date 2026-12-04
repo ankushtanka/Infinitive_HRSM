@@ -30,6 +30,7 @@ interface DailyTask {
   title: string;
   description?: string;
   assignedByName?: string;
+  recurrence?: 'One-time' | 'Daily';
   selfAssigned?: boolean;
   priority: 'low' | 'medium' | 'high';
   status: 'pending' | 'in_progress' | 'completed';
@@ -64,6 +65,8 @@ export default function EmployeeDailyTasksPage() {
   const [searchQuery, setSearchQuery] = useState('');
   const [expandedTaskId, setExpandedTaskId] = useState<string | null>(null);
   const [activeNotes, setActiveNotes] = useState<Record<string, string>>({});
+  const [activeBlockerReasons, setActiveBlockerReasons] = useState<Record<string, string>>({});
+  const [taskFeedback, setTaskFeedback] = useState<Record<string, string>>({});
   const [savingNoteId, setSavingNoteId] = useState<string | null>(null);
 
   // New task modal / inline form state
@@ -77,7 +80,9 @@ export default function EmployeeDailyTasksPage() {
   const fetchTasks = useCallback(async () => {
     try {
       setLoading(true);
-      const res = await fetch(`/api/v1/tasks?date=${selectedDate}`, { cache: 'no-store' });
+      const params = new URLSearchParams({ date: selectedDate });
+      if (selectedDate === todayStr) params.set('includeOverdue', '1');
+      const res = await fetch(`/api/v1/tasks?${params.toString()}`, { cache: 'no-store' });
       const data = await res.json();
       if (data.success && Array.isArray(data.data)) {
         setTasks(data.data.map((task: any) => ({
@@ -95,7 +100,7 @@ export default function EmployeeDailyTasksPage() {
     } finally {
       setLoading(false);
     }
-  }, [selectedDate]);
+  }, [selectedDate, todayStr]);
 
   useEffect(() => {
     fetchTasks();
@@ -132,17 +137,40 @@ export default function EmployeeDailyTasksPage() {
     if (!res.ok) throw new Error('Task update failed');
   };
   const handleSaveNotes = async (taskId: string) => {
-    const notes = activeNotes[taskId] ?? tasks.find((task) => (task._id || task.id) === taskId)?.notes ?? '';
-    try { setSavingNoteId(taskId); await saveTaskField(taskId, { notes }); setTasks((prev) => prev.map((task) => (task._id || task.id) === taskId ? { ...task, notes } : task)); } catch { fetchTasks(); } finally { setSavingNoteId(null); }
+    const message = (activeNotes[taskId] || '').trim();
+    if (!message) {
+      setTaskFeedback((prev) => ({ ...prev, [taskId]: 'Write a progress update before sending.' }));
+      return;
+    }
+    try {
+      setSavingNoteId(taskId);
+      await saveTaskField(taskId, { progressMessage: message });
+      setActiveNotes((prev) => ({ ...prev, [taskId]: '' }));
+      setTaskFeedback((prev) => ({ ...prev, [taskId]: 'Progress update sent to your manager.' }));
+      await fetchTasks();
+    } catch {
+      setTaskFeedback((prev) => ({ ...prev, [taskId]: 'Could not send the update. Please try again.' }));
+    } finally {
+      setSavingNoteId(null);
+    }
   };
   const handleToggleBlocker = async (taskId: string, blocked: boolean) => {
-    let blockerReason = '';
-    if (!blocked) {
-      blockerReason = window.prompt('Briefly explain what is blocking this task:')?.trim() || '';
-      if (blockerReason.length < 3) return;
+    const blockerReason = (activeBlockerReasons[taskId] || '').trim();
+    if (!blocked && blockerReason.length < 3) {
+      setTaskFeedback((prev) => ({ ...prev, [taskId]: 'Add a short reason so your manager knows what is blocking the task.' }));
+      return;
     }
-    setTasks((prev) => prev.map((task) => (task._id || task.id) === taskId ? { ...task, isBlocked: !blocked, blockerReason } : task));
-    try { await saveTaskField(taskId, { isBlocked: !blocked, ...(blocked ? {} : { blockerReason }) }); } catch { fetchTasks(); }
+    try {
+      await saveTaskField(taskId, { isBlocked: !blocked, ...(blocked ? {} : { blockerReason }) });
+      setTasks((prev) => prev.map((task) => (task._id || task.id) === taskId
+        ? { ...task, isBlocked: !blocked, blockerReason: blocked ? '' : blockerReason }
+        : task));
+      setActiveBlockerReasons((prev) => ({ ...prev, [taskId]: '' }));
+      setTaskFeedback((prev) => ({ ...prev, [taskId]: blocked ? 'Blocker cleared.' : 'Blocker sent to your manager.' }));
+    } catch {
+      setTaskFeedback((prev) => ({ ...prev, [taskId]: 'Could not update the blocker. Please try again.' }));
+      fetchTasks();
+    }
   };
 
   // Add self-assigned task
@@ -263,11 +291,12 @@ export default function EmployeeDailyTasksPage() {
                 const taskId = task._id || task.id || '';
                 const isCompleted = task.status === 'completed';
                 const isInProgress = task.status === 'in_progress';
+                const isExpanded = expandedTaskId === taskId;
 
                 return (
                   <div
                     key={taskId}
-                    className={`p-5 sm:p-6 transition-colors ${
+                    className={`p-4 sm:px-5 sm:py-4 transition-colors ${
                       isCompleted
                         ? 'border-emerald-200 bg-emerald-50/20'
                         : isInProgress
@@ -275,80 +304,69 @@ export default function EmployeeDailyTasksPage() {
                         : 'border-slate-200'
                     }`}
                   >
-                    <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between sm:gap-6">
+                    <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                       <div className="min-w-0 flex-1">
-                        <div className="flex items-center gap-2.5 flex-wrap">
-                          <h4
-                            className={`text-base sm:text-lg font-bold leading-snug ${
-                              isCompleted ? 'text-slate-500 line-through' : 'text-slate-900'
-                            }`}
-                          >
-                            {task.title}
-                          </h4>
-
-                          {/* Priority pill */}
-                          <span
-                            className={`text-[10px] font-bold px-2.5 py-1 rounded-full uppercase tracking-wide ${
-                              task.priority === 'high'
-                                ? 'bg-red-100 text-red-700'
-                                : task.priority === 'medium'
-                                ? 'bg-amber-100 text-amber-700'
-                                : 'bg-slate-100 text-slate-700'
-                            }`}
-                          >
-                            {task.priority}
-                          </span>
-
-                          {/* Assignment Tag */}
-                          {task.selfAssigned ? (
-                            <span className="text-[11px] font-semibold text-purple-700 bg-purple-50 px-2.5 py-1 rounded-full">
-                              Self-assigned
-                            </span>
-                          ) : (
-                            <span className="text-[11px] font-semibold text-slate-600 bg-slate-100 px-2.5 py-1 rounded-full">
-                              Manager-assigned
-                            </span>
-                          )}
+                        <div className="flex flex-wrap items-center gap-2">
+                          <h4 className={`text-sm font-bold leading-snug ${isCompleted ? 'text-slate-500 line-through' : 'text-slate-900'}`}>{task.title}</h4>
+                          <span className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${task.priority === 'high' ? 'bg-rose-100 text-rose-700' : task.priority === 'medium' ? 'bg-amber-100 text-amber-700' : 'bg-cyan-100 text-cyan-700'}`}>{task.priority}</span>
+                          {task.recurrence === 'Daily' && <span className="rounded-full bg-orange-50 px-2 py-0.5 text-[10px] font-semibold text-orange-700">↻ Daily</span>}
+                          {task.isBlocked && <span className="rounded-full bg-rose-50 px-2 py-0.5 text-[10px] font-bold text-rose-700">Blocked</span>}
                         </div>
-
-                        {task.description && (
-                          <p className="text-sm text-slate-600 mt-2 leading-relaxed whitespace-pre-line">
-                            {task.description}
-                          </p>
-                        )}
-
-                        <div className="mt-4 rounded-xl border border-slate-200 bg-slate-50/70 p-3">
-                          <div className="mb-2 flex items-center justify-between gap-2">
-                            <span className="text-xs font-semibold text-slate-700">Work progress note</span>
-                            <button type="button" onClick={() => handleToggleBlocker(taskId, !!task.isBlocked)} className={`rounded-lg px-2.5 py-1 text-[11px] font-semibold ${task.isBlocked ? 'bg-rose-600 text-white' : 'border border-slate-300 bg-white text-slate-600'}`}>
-                              {task.isBlocked ? `Blocked: ${task.blockerReason || 'reported'} — clear` : 'Mark blocked'}
-                            </button>
-                          </div>
-                          <textarea rows={2} maxLength={3000} value={activeNotes[taskId] ?? task.notes ?? ''} onChange={(event) => setActiveNotes((prev) => ({ ...prev, [taskId]: event.target.value }))} placeholder="Add progress notes for your clock-out report..." className="w-full rounded-lg border border-slate-300 bg-white p-2.5 text-xs focus:border-orange-500 focus:outline-none" />
-                          <div className="mt-2 flex justify-end"><button type="button" disabled={savingNoteId === taskId} onClick={() => handleSaveNotes(taskId)} className="rounded-lg bg-slate-900 px-3 py-1.5 text-[11px] font-semibold text-white disabled:opacity-50">{savingNoteId === taskId ? 'Saving…' : 'Save note'}</button></div>
-                        </div>
-
-                      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 mt-3 text-xs text-slate-500">
-                          {task.estimatedHours && (
-                            <span className="flex items-center gap-1">
-                              <Clock className="h-3.5 w-3.5" />
-                              Est: {task.estimatedHours}h
-                            </span>
-                          )}
-                          {task.tags && task.tags.length > 0 && (
-                            <span className="flex items-center gap-1">
-                              <Tag className="h-3.5 w-3.5" />
-                              {task.tags.join(', ')}
-                            </span>
-                          )}
-                        </div>
+                        {task.description && <p className="mt-1 whitespace-pre-line text-xs leading-relaxed text-slate-600">{task.description}</p>}
+                        <p className="mt-1 text-[10px] text-slate-400">Due: {task.dueDate} · Assigned by {task.assignedByName || 'Manager'}</p>
                       </div>
-
-                      {/* Status Action Buttons */}
-                      <div className="flex flex-wrap items-center gap-2 sm:shrink-0 border-t border-slate-100 pt-3 sm:border-0 sm:pt-0">
-                        <select value={toApiStatus(task.status)} onChange={(event) => handleStatusChange(taskId, toUiStatus(event.target.value))} className="rounded-xl border border-orange-200 bg-orange-50 px-3 py-2 text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-orange-500/30"><option value="To Do">To Do</option><option value="In Progress">In Progress</option><option value="Done">Done</option></select>
+                      <div className="flex shrink-0 items-center gap-2">
+                        <select aria-label={`Status for ${task.title}`} value={toApiStatus(task.status)} onChange={(event) => handleStatusChange(taskId, toUiStatus(event.target.value))} className="rounded-full border border-orange-200 bg-[#FFFBF7] px-3 py-2 text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-orange-500/30"><option value="To Do">To Do</option><option value="In Progress">In Progress</option><option value="Done">Done</option></select>
+                        <button
+                          type="button"
+                          aria-label={`${isExpanded ? 'Hide' : 'Show'} updates for ${task.title}`}
+                          aria-expanded={isExpanded}
+                          aria-controls={`task-controls-${taskId}`}
+                          onClick={() => setExpandedTaskId(isExpanded ? null : taskId)}
+                          className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-orange-200 bg-white text-slate-600 hover:bg-orange-50"
+                        >
+                          {isExpanded ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
+                        </button>
                       </div>
                     </div>
+
+                    {isExpanded && (
+                      <div id={`task-controls-${taskId}`} className="mt-4 space-y-3 border-t border-slate-200 pt-4">
+                        <div className="flex flex-wrap items-center justify-between gap-3">
+                          <div className="flex flex-wrap items-center gap-3 text-xs text-slate-500">
+                            {task.estimatedHours && <span className="flex items-center gap-1"><Clock className="h-3.5 w-3.5" />Est: {task.estimatedHours}h</span>}
+                            {task.tags?.length ? <span className="flex items-center gap-1"><Tag className="h-3.5 w-3.5" />{task.tags.join(', ')}</span> : null}
+                            <span className="rounded-full bg-slate-100 px-2.5 py-1 font-semibold text-slate-600">{task.selfAssigned ? 'Self-assigned' : 'Manager-assigned'}</span>
+                          </div>
+                          <span className={`rounded-full px-2.5 py-1 text-[10px] font-semibold ${isCompleted ? 'bg-emerald-50 text-emerald-700' : isInProgress ? 'bg-blue-50 text-blue-700' : 'bg-slate-100 text-slate-600'}`}>{task.status === 'completed' ? 'Completed' : task.status === 'in_progress' ? 'In Progress' : 'Pending'}</span>
+                        </div>
+
+                        <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-3">
+                          <label htmlFor={`progress-${taskId}`} className="mb-2 block text-xs font-semibold text-slate-700">Work progress note</label>
+                          <textarea id={`progress-${taskId}`} rows={2} maxLength={3000} value={activeNotes[taskId] ?? ''} onChange={(event) => setActiveNotes((prev) => ({ ...prev, [taskId]: event.target.value }))} placeholder="Write a progress update for your manager..." className="w-full rounded-lg border border-slate-300 bg-white p-2.5 text-xs focus:border-orange-500 focus:outline-none" />
+                          <div className="mt-2 flex items-center justify-between gap-2">
+                            <span className="text-[11px] text-slate-500">Visible to your task assigner.</span>
+                            <button type="button" disabled={savingNoteId === taskId} onClick={() => handleSaveNotes(taskId)} className="rounded-lg bg-slate-900 px-3 py-1.5 text-[11px] font-semibold text-white disabled:opacity-50">{savingNoteId === taskId ? 'Sending…' : 'Send update'}</button>
+                          </div>
+                          {taskFeedback[taskId] && <p className="mt-2 text-[11px] font-medium text-slate-600" role="status">{taskFeedback[taskId]}</p>}
+                        </div>
+
+                        <div className="rounded-xl border border-rose-100 bg-rose-50/40 p-3">
+                          {task.isBlocked ? (
+                            <div className="flex flex-wrap items-start justify-between gap-2">
+                              <div className="min-w-0 text-xs text-rose-800"><b>Blocked:</b> {task.blockerReason}</div>
+                              <button type="button" onClick={() => handleToggleBlocker(taskId, true)} className="shrink-0 rounded-lg border border-rose-200 bg-white px-2.5 py-1 text-[11px] font-semibold text-rose-700 hover:bg-rose-100">Clear blocker</button>
+                            </div>
+                          ) : (
+                            <div className="space-y-2">
+                              <label htmlFor={`blocker-${taskId}`} className="block text-xs font-semibold text-slate-700">Blocked? Tell your manager why</label>
+                              <textarea id={`blocker-${taskId}`} rows={2} maxLength={1000} value={activeBlockerReasons[taskId] ?? ''} onChange={(event) => setActiveBlockerReasons((prev) => ({ ...prev, [taskId]: event.target.value }))} placeholder="Describe the blocker or help you need..." className="w-full rounded-lg border border-rose-200 bg-white p-2.5 text-xs focus:border-rose-400 focus:outline-none" />
+                              <div className="flex justify-end"><button type="button" onClick={() => handleToggleBlocker(taskId, false)} className="rounded-lg border border-rose-200 bg-white px-3 py-1.5 text-[11px] font-semibold text-rose-700 hover:bg-rose-50">Mark blocked &amp; send</button></div>
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    )}
                   </div>
                 );
               })}

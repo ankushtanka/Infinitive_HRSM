@@ -13,7 +13,13 @@ export interface DailyTask {
   priority: TaskPriority;
   dueDate: string;
   recurrence: TaskRecurrence;
+  recurrenceTemplateId?: string;
+  recurrenceDate?: string;
   status: TaskStatus;
+  notes?: string;
+  progressUpdates?: TaskProgressUpdate[];
+  isBlocked?: boolean;
+  blockerReason?: string;
   createdAt: Date | string;
   updatedAt: Date | string;
 }
@@ -23,6 +29,13 @@ export interface TaskUpdateItem {
   taskTitle: string;
   status: TaskStatus;
   note: string;
+}
+
+export interface TaskProgressUpdate {
+  message: string;
+  createdAt: Date | string;
+  employeeId?: string;
+  employeeName?: string;
 }
 
 export interface DailyWorkReport {

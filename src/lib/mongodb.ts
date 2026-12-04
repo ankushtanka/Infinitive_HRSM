@@ -118,6 +118,10 @@ export async function ensureProductionIndexes(db: Db): Promise<void> {
 
     // 4a. Daily tasks & work reports
     await index('daily_tasks', { organizationId: 1, employeeId: 1, dueDate: 1, status: 1 });
+    await index('daily_tasks', { organizationId: 1, recurrenceTemplateId: 1, recurrenceDate: 1 }, {
+      unique: true,
+      partialFilterExpression: { recurrenceTemplateId: { $exists: true }, recurrenceDate: { $exists: true } },
+    });
     await index('daily_work_reports', { organizationId: 1, employeeId: 1, date: 1 }, { unique: true });
     await index('daily_work_reports', { organizationId: 1, date: -1, reviewStatus: 1 });
 
