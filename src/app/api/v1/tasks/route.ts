@@ -1,8 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { ObjectId } from 'mongodb';
-import { connectToDatabase } from '@/lib/mongodb';
+import { connectToDatabase, deleteFileFromGridFS, getFileStreamFromGridFS } from '@/lib/mongodb';
 import { getAuthContext, checkPermissions } from '@/lib/auth';
 import { getISTDateString } from '@/lib/dateUtils';
+import { createNotification } from '@/lib/notifications/notificationService';
+import { updateEmployeeTask } from '@/lib/taskReviews';
+import { readTaskRequest, saveTaskAttachment, TASK_ATTACHMENT_BUCKET } from '@/lib/taskAttachments';
+import type { TaskProgressUpdate, TaskReview } from '@/types/dailyTasks';
 
 export const dynamic = 'force-dynamic';
 
@@ -36,6 +40,48 @@ export async function GET(req: NextRequest) {
   const validDate = dueDate && /^\d{4}-\d{2}-\d{2}$/.test(dueDate) ? dueDate : null;
   const taskCollection = db.collection('daily_tasks');
 
+  if (searchParams.has('fileId')) {
+    const fileId = searchParams.get('fileId') || '';
+    const taskId = searchParams.get('taskId') || '';
+    const notFound = () => NextResponse.json({ success: false, message: 'Attachment not found.' }, { status: 404 });
+    if (!ObjectId.isValid(fileId) || !ObjectId.isValid(taskId)) return notFound();
+    const task = await taskCollection.findOne({
+      ...query,
+      _id: new ObjectId(taskId),
+      $or: [{ 'attachment.fileId': fileId }, { 'progressUpdates.attachment.fileId': fileId }],
+    }, { projection: { _id: 1 } });
+    if (!task) return notFound();
+    const file = await getFileStreamFromGridFS(fileId, TASK_ATTACHMENT_BUCKET);
+    if (!file) return notFound();
+    const preview = searchParams.get('preview') === '1' &&
+      ['image/png', 'image/jpeg', 'image/webp'].includes(file.contentType);
+    const encodedName = encodeURIComponent(Buffer.from(file.filename).toString('utf8')).replace(/'/g, '%27');
+    return new NextResponse(file.stream, {
+      headers: {
+        'Content-Type': file.contentType,
+        'Content-Disposition': `${preview ? 'inline' : 'attachment'}; filename*=UTF-8''${encodedName}`,
+        'Cache-Control': 'private, no-store',
+        'X-Content-Type-Options': 'nosniff',
+      },
+    });
+  }
+
+  if (searchParams.get('reviews') === '1') {
+    const access = checkPermissions(auth, 'MANAGER');
+    if (!access.isAllowed) {
+      return NextResponse.json({ success: false, message: access.message }, { status: access.statusCode });
+    }
+    const reviews = await taskCollection.find({
+      ...query,
+      $or: [
+        { status: 'Done', 'review.status': 'PENDING' },
+        { status: 'Done', 'review.status': 'REVIEWED', 'review.completedDate': validDate || getISTDateString() },
+        { status: { $ne: 'Done' }, requestedChanges: { $exists: true } },
+      ],
+    }).sort({ 'review.completedDate': -1, updatedAt: -1 }).toArray();
+    return NextResponse.json({ success: true, data: reviews });
+  }
+
   // A recurring task is a template. Create one independent task instance per current day so an
   // unfinished one-time task carries forward, while a Daily task starts fresh each day.
   if (validDate === getISTDateString()) {
@@ -61,6 +107,7 @@ export async function GET(req: NextRequest) {
             assignedBy: template.assignedBy,
             title: template.title,
             description: template.description || '',
+            ...(template.attachment ? { attachment: template.attachment } : {}),
             priority: template.priority,
             dueDate: validDate,
             recurrence: 'Daily',
@@ -84,7 +131,11 @@ export async function GET(req: NextRequest) {
       $or: [
         { recurrence: 'Daily', recurrenceDate: validDate },
         { recurrence: { $ne: 'Daily' }, dueDate: validDate },
-        ...(includeOverdue ? [{ recurrence: { $ne: 'Daily' }, dueDate: { $lt: validDate }, status: { $ne: 'Done' } }] : []),
+        ...(includeOverdue ? [
+          { recurrence: { $ne: 'Daily' }, dueDate: { $lt: validDate }, status: { $ne: 'Done' } },
+          { dueDate: { $lt: validDate }, status: 'Done', 'review.completedDate': validDate },
+          { dueDate: { $lt: validDate }, status: { $ne: 'Done' }, requestedChanges: { $exists: true } },
+        ] : []),
       ],
     };
   } else {
@@ -115,8 +166,11 @@ export async function POST(req: NextRequest) {
   const auth = await getAuthContext(req);
   const perm = checkPermissions(auth);
   if (!perm.isAllowed) return NextResponse.json({ success: false, message: perm.message }, { status: perm.statusCode });
-  const body = await req.json();
+  const request = await readTaskRequest(req);
+  if (!request) return NextResponse.json({ success: false, message: 'Invalid task request.' }, { status: 400 });
+  const { body, file } = request;
   if (auth.role === 'EMPLOYEE') {
+    if (file) return NextResponse.json({ success: false, message: 'Attach files to a progress update.' }, { status: 400 });
     const title = typeof body.title === 'string' ? body.title.trim() : '';
     const dueDate = typeof body.dueDate === 'string' ? body.dueDate : '';
     if (!title || !/^\d{4}-\d{2}-\d{2}$/.test(dueDate)) {
@@ -160,12 +214,17 @@ export async function POST(req: NextRequest) {
   const selectedIds = Array.from(new Set(employeeIds)).filter((id) => !permittedIds || permittedIds.includes(id));
   if (!selectedIds.length) return NextResponse.json({ success: false, message: 'No valid team members selected.' }, { status: 400 });
 
+  const uploaded = file ? await saveTaskAttachment(file, orgId) : null;
+  if (uploaded && 'error' in uploaded) {
+    return NextResponse.json({ success: false, message: uploaded.error }, { status: uploaded.status });
+  }
   const docs = selectedIds.map((employeeId) => ({
     organizationId: orgId,
     employeeId,
     assignedBy: auth.employeeId || auth.userId,
     title,
     description: typeof body.description === 'string' ? body.description.trim() : '',
+    ...(uploaded ? { attachment: uploaded.attachment } : {}),
     priority: ['Low', 'Medium', 'High'].includes(body.priority) ? body.priority : 'Medium',
     dueDate,
     recurrence: body.recurrence === 'Daily' ? 'Daily' : 'One-time',
@@ -174,14 +233,15 @@ export async function POST(req: NextRequest) {
     updatedAt: now,
   }));
   await db.collection('daily_tasks').insertMany(docs);
-  await db.collection('notifications').insertMany(selectedIds.map((employeeId) => ({
+  await Promise.allSettled(selectedIds.map((employeeId) => createNotification({
     organizationId: orgId,
-    recipientEmployeeId: employeeId,
+    recipientType: 'EMPLOYEE',
+    recipientId: employeeId,
+    eventType: 'task_assigned',
+    category: 'SYSTEM',
     title: 'New Daily Task Assigned',
     message: `${title} (Due: ${dueDate})`,
-    type: 'TASK_ASSIGNED',
-    read: false,
-    createdAt: now,
+    actionUrl: '/employee/daily-tasks',
   })));
   return NextResponse.json({ success: true, data: docs }, { status: 201 });
 }
@@ -190,15 +250,82 @@ export async function PATCH(req: NextRequest) {
   const auth = await getAuthContext(req);
   const perm = checkPermissions(auth);
   if (!perm.isAllowed) return NextResponse.json({ success: false, message: perm.message }, { status: perm.statusCode });
-  const body = await req.json();
+  const request = await readTaskRequest(req);
+  if (!request) return NextResponse.json({ success: false, message: 'Invalid task update.' }, { status: 400 });
+  const { body, file } = request;
   const { taskId, status } = body;
   const progressMessage = typeof body.progressMessage === 'string' ? body.progressMessage.trim() : '';
-  if (body.progressMessage !== undefined && (typeof body.progressMessage !== 'string' || progressMessage.length < 1 || progressMessage.length > 3000)) {
-    return NextResponse.json({ success: false, message: 'Progress updates must be between 1 and 3000 characters.' }, { status: 400 });
+  if (file && (auth.role !== 'EMPLOYEE' || body.reviewSubmissionId !== undefined)) {
+    return NextResponse.json({ success: false, message: 'Files can be attached to employee progress updates only.' }, { status: 400 });
+  }
+  if (body.progressMessage !== undefined && (typeof body.progressMessage !== 'string' || (!file && !progressMessage) || progressMessage.length > 3000)) {
+    return NextResponse.json({ success: false, message: 'Add an attachment or a progress message of up to 3000 characters.' }, { status: 400 });
   }
   if (typeof taskId !== 'string' || !ObjectId.isValid(taskId)) {
     return NextResponse.json({ success: false, message: 'Invalid taskId.' }, { status: 400 });
   }
+  if (body.reviewSubmissionId !== undefined) {
+    const access = checkPermissions(auth, 'MANAGER');
+    if (!access.isAllowed) {
+      return NextResponse.json({ success: false, message: access.message }, { status: access.statusCode });
+    }
+    const { reviewSubmissionId, managerComment, decision = 'approve' } = body;
+    if (typeof reviewSubmissionId !== 'string' || !ObjectId.isValid(reviewSubmissionId) ||
+        typeof managerComment !== 'string' || managerComment.length > 3000 ||
+        !['approve', 'requestChanges'].includes(decision)) {
+      return NextResponse.json({ success: false, message: 'Invalid review. Feedback must be 3000 characters or fewer.' }, { status: 400 });
+    }
+    const comment = managerComment.trim();
+    const requestsChanges = decision === 'requestChanges';
+    if (requestsChanges && !comment) {
+      return NextResponse.json({ success: false, message: 'Describe what the intern needs to change.' }, { status: 400 });
+    }
+    const { db } = await connectToDatabase();
+    const teamIds = await getManagerTeamIds(db, auth.organizationId, auth.employeeId || auth.userId);
+    const now = new Date();
+    const task = await db.collection('daily_tasks').findOneAndUpdate({
+      _id: new ObjectId(taskId),
+      organizationId: auth.organizationId,
+      employeeId: { $in: teamIds },
+      status: 'Done',
+      'review.submissionId': reviewSubmissionId,
+      'review.status': 'PENDING',
+    }, {
+      $set: {
+        'review.status': requestsChanges ? 'CHANGES_REQUESTED' : 'REVIEWED',
+        'review.managerComment': comment,
+        'review.reviewedAt': now,
+        'review.reviewedBy': auth.employeeId || auth.userId,
+        ...(requestsChanges ? {
+          status: 'In Progress',
+          requestedChanges: { message: comment, date: getISTDateString(now) },
+        } : {}),
+        updatedAt: now,
+      },
+    }, { returnDocument: 'after' });
+    if (!task) {
+      return NextResponse.json({ success: false, message: 'This task review is no longer pending.' }, { status: 409 });
+    }
+    if (requestsChanges) {
+      try {
+        await createNotification({
+          organizationId: auth.organizationId,
+          recipientType: 'EMPLOYEE',
+          recipientId: task.employeeId,
+          eventId: `task-changes:${reviewSubmissionId}`,
+          eventType: 'task_changes_requested',
+          category: 'SYSTEM',
+          title: 'Changes requested on your task',
+          message: `${task.title}: ${comment}`,
+          actionUrl: '/employee/daily-tasks',
+        });
+      } catch (error) {
+        console.error('Failed to send task changes notification', error);
+      }
+    }
+    return NextResponse.json({ success: true, data: task });
+  }
+
   const updates: Record<string, any> = { updatedAt: new Date() };
   if (status !== undefined) {
     if (!['To Do', 'In Progress', 'Done'].includes(status)) {
@@ -229,7 +356,7 @@ export async function PATCH(req: NextRequest) {
   if (body.isBlocked === true && !updates.blockerReason) {
     return NextResponse.json({ success: false, message: 'A blocker reason is required.' }, { status: 400 });
   }
-  if (Object.keys(updates).length === 1) {
+  if (Object.keys(updates).length === 1 && !file) {
     return NextResponse.json({ success: false, message: 'No task changes provided.' }, { status: 400 });
   }
   const filter: Record<string, any> = { _id: new ObjectId(taskId), organizationId: auth.organizationId };
@@ -238,22 +365,55 @@ export async function PATCH(req: NextRequest) {
   if (auth.role === 'MANAGER') {
     filter.employeeId = { $in: await getManagerTeamIds(db, auth.organizationId, auth.employeeId || auth.userId) };
   }
-  const existingTask: any = (body.isBlocked === true || progressMessage) && auth.role === 'EMPLOYEE'
+  const hasProgress = Boolean(progressMessage || file);
+  const existingTask: any = (body.isBlocked === true || hasProgress) && auth.role === 'EMPLOYEE'
     ? await db.collection('daily_tasks').findOne(filter, { projection: { title: 1, assignedBy: 1, selfAssigned: 1 } })
     : null;
   const updateOperation: Record<string, any> = { $set: updates };
-  if (progressMessage) {
-    updateOperation.$push = {
-      progressUpdates: {
-        message: progressMessage,
-        createdAt: updates.updatedAt,
-        employeeId: auth.employeeId || auth.userId,
-        employeeName: auth.name || 'Employee',
-      },
-    };
+  if (file && !existingTask) return NextResponse.json({ success: false, message: 'Task not found.' }, { status: 404 });
+  const uploaded = file ? await saveTaskAttachment(file, auth.organizationId) : null;
+  if (uploaded && 'error' in uploaded) {
+    return NextResponse.json({ success: false, message: uploaded.error }, { status: uploaded.status });
   }
-  const result = await db.collection('daily_tasks').updateOne(filter, updateOperation);
-  if (!result.matchedCount) return NextResponse.json({ success: false, message: 'Task not found.' }, { status: 404 });
+  const progressUpdate: TaskProgressUpdate | undefined = hasProgress ? {
+    message: progressMessage,
+    ...(uploaded ? { attachment: uploaded.attachment } : {}),
+    createdAt: updates.updatedAt,
+    employeeId: auth.employeeId || auth.userId,
+    employeeName: auth.name || 'Employee',
+  } : undefined;
+  if (progressUpdate) updateOperation.$push = { progressUpdates: progressUpdate };
+  let review: TaskReview | undefined;
+  if (auth.role === 'EMPLOYEE') {
+    const task = await updateEmployeeTask(db, new ObjectId(taskId), {
+      organizationId: auth.organizationId,
+      employeeId: auth.employeeId || auth.userId,
+      userId: auth.userId,
+      name: auth.name,
+    }, status, updates.updatedAt, updateOperation);
+    if (!task) {
+      if (uploaded) await deleteFileFromGridFS(uploaded.attachment.fileId, TASK_ATTACHMENT_BUCKET);
+      return NextResponse.json({ success: false, message: 'Task not found or its status changed. Refresh and try again.' }, { status: 404 });
+    }
+    review = task.review;
+  } else {
+    if (status && status !== 'Done') updateOperation.$unset = { review: '' };
+    const taskCollection = db.collection('daily_tasks');
+    const completionFilter = status === 'Done'
+      ? { ...filter, $or: [{ status: 'Done' }, { requestedChanges: { $exists: false } }] }
+      : filter;
+    const task = await taskCollection.findOneAndUpdate(completionFilter, updateOperation, {
+      returnDocument: 'after',
+      projection: { review: 1 },
+    });
+    if (!task) {
+      if (status === 'Done' && await taskCollection.findOne(filter, { projection: { _id: 1 } })) {
+        return NextResponse.json({ success: false, message: 'The intern needs to resubmit this task after making the requested changes.' }, { status: 409 });
+      }
+      return NextResponse.json({ success: false, message: 'Task not found or its status changed. Refresh and try again.' }, { status: 404 });
+    }
+    review = task.review;
+  }
   const employeeId = auth.employeeId || auth.userId;
   const managerRecipient = existingTask && !existingTask.selfAssigned && existingTask.assignedBy && String(existingTask.assignedBy) !== String(employeeId)
     ? existingTask.assignedBy
@@ -269,18 +429,27 @@ export async function PATCH(req: NextRequest) {
       createdAt: new Date(),
     });
   }
-  if (managerRecipient && progressMessage) {
-    await db.collection('notifications').insertOne({
-      organizationId: auth.organizationId,
-      recipientEmployeeId: managerRecipient,
-      title: 'New task progress update',
-      message: `${auth.name || 'An intern'} sent an update for "${existingTask.title}": ${progressMessage}`,
-      type: 'TASK_PROGRESS_UPDATE',
-      read: false,
-      createdAt: new Date(),
-    });
+  if (existingTask && hasProgress) {
+    try {
+      const employee = await db.collection('employees').findOne({
+        organizationId: auth.organizationId, employeeId,
+      }, { projection: { managerId: 1, reportingTo: 1 } });
+      const recipientId = managerRecipient || employee?.managerId || employee?.reportingTo;
+      if (recipientId) await createNotification({
+        organizationId: auth.organizationId,
+        recipientType: 'MANAGER',
+        recipientId,
+        eventType: 'task_progress_update',
+        category: 'SYSTEM',
+        title: 'New task progress update',
+        message: `${auth.name || 'An intern'} sent an update for "${existingTask.title}".`,
+        actionUrl: '/manager/daily-tasks',
+      });
+    } catch (error) {
+      console.error('Failed to notify manager of task progress', error);
+    }
   }
-  return NextResponse.json({ success: true });
+  return NextResponse.json({ success: true, review: review ?? null, progressUpdate });
 }
 
 export async function DELETE(req: NextRequest) {

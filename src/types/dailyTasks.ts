@@ -2,6 +2,27 @@ export type TaskPriority = 'Low' | 'Medium' | 'High';
 export type TaskStatus = 'To Do' | 'In Progress' | 'Done';
 export type TaskRecurrence = 'One-time' | 'Daily';
 export type ReportReviewStatus = 'PENDING' | 'REVIEWED' | 'MISSING';
+export type TaskReviewDecision = 'approve' | 'requestChanges';
+
+export const TASK_ATTACHMENT_ACCEPT = '.png,.jpg,.jpeg,.webp,.pdf';
+export const TASK_ATTACHMENT_MAX_BYTES = 3 * 1024 * 1024;
+
+export interface TaskAttachment {
+  fileId: string;
+  fileName: string;
+}
+
+export interface TaskReview {
+  submissionId: string;
+  status: 'PENDING' | 'REVIEWED' | 'CHANGES_REQUESTED';
+  completedDate: string;
+  managerComment?: string;
+}
+
+export interface TaskChangeRequest {
+  message: string;
+  date: string;
+}
 
 export interface DailyTask {
   _id?: string;
@@ -10,12 +31,15 @@ export interface DailyTask {
   assignedBy: string;
   title: string;
   description?: string;
+  attachment?: TaskAttachment;
   priority: TaskPriority;
   dueDate: string;
   recurrence: TaskRecurrence;
   recurrenceTemplateId?: string;
   recurrenceDate?: string;
   status: TaskStatus;
+  review?: TaskReview;
+  requestedChanges?: TaskChangeRequest;
   notes?: string;
   progressUpdates?: TaskProgressUpdate[];
   isBlocked?: boolean;
@@ -33,6 +57,7 @@ export interface TaskUpdateItem {
 
 export interface TaskProgressUpdate {
   message: string;
+  attachment?: TaskAttachment;
   createdAt: Date | string;
   employeeId?: string;
   employeeName?: string;

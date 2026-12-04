@@ -3,10 +3,15 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { AuthGuard } from '@/components/auth/AuthGuard';
 import { AdminLayout } from '@/components/layout/AdminLayout';
+import { ClockOutReportDialog } from '@/components/attendance/ClockOutReportDialog';
+import { fetchInternPolicy } from '@/components/interns/InternPolicyCard';
 import { getISTDateString } from '@/lib/dateUtils';
+import { TASK_ATTACHMENT_MAX_BYTES, type TaskAttachment, type TaskChangeRequest, type TaskProgressUpdate, type TaskReview } from '@/types/dailyTasks';
+import { TaskAttachmentInput, TaskAttachmentLink, TaskAttachmentPreview, taskRequestBody } from '@/components/tasks/TaskAttachment';
 import {
   CheckSquare,
   Clock,
+  LogOut,
   CheckCircle2,
   AlertCircle,
   Plus,
@@ -29,11 +34,15 @@ interface DailyTask {
   id?: string;
   title: string;
   description?: string;
+  attachment?: TaskAttachment;
+  progressUpdates?: TaskProgressUpdate[];
   assignedByName?: string;
   recurrence?: 'One-time' | 'Daily';
   selfAssigned?: boolean;
   priority: 'low' | 'medium' | 'high';
   status: 'pending' | 'in_progress' | 'completed';
+  review?: TaskReview | null;
+  requestedChanges?: TaskChangeRequest;
   estimatedHours?: number;
   actualHours?: number;
   tags?: string[];
@@ -60,6 +69,11 @@ export default function EmployeeDailyTasksPage() {
   const [selectedDate, setSelectedDate] = useState<string>(todayStr);
   const [tasks, setTasks] = useState<DailyTask[]>([]);
   const [workLogs, setWorkLogs] = useState<any[]>([]);
+  const [isIntern, setIsIntern] = useState(false);
+  const [attendanceState, setAttendanceState] = useState<'loading' | 'clockedIn' | 'clockedOut' | 'notClockedIn' | 'unavailable'>('loading');
+  const [clockOutOpen, setClockOutOpen] = useState(false);
+  const [clockOutDate, setClockOutDate] = useState<string | null>(null);
+  const clockOutConfirmed = clockOutDate === todayStr;
   const [loading, setLoading] = useState<boolean>(true);
   const [filter, setFilter] = useState<'all' | 'pending' | 'in_progress' | 'completed'>('all');
   const [searchQuery, setSearchQuery] = useState('');
@@ -68,6 +82,7 @@ export default function EmployeeDailyTasksPage() {
   const [activeBlockerReasons, setActiveBlockerReasons] = useState<Record<string, string>>({});
   const [taskFeedback, setTaskFeedback] = useState<Record<string, string>>({});
   const [savingNoteId, setSavingNoteId] = useState<string | null>(null);
+  const [savingStatuses, setSavingStatuses] = useState<Record<string, boolean>>({});
 
   // New task modal / inline form state
   const [showAddModal, setShowAddModal] = useState<boolean>(false);
@@ -77,9 +92,9 @@ export default function EmployeeDailyTasksPage() {
   const [newEstHours, setNewEstHours] = useState('1');
   const [submitting, setSubmitting] = useState(false);
 
-  const fetchTasks = useCallback(async () => {
+  const fetchTasks = useCallback(async (showLoading = true) => {
     try {
-      setLoading(true);
+      if (showLoading) setLoading(true);
       const params = new URLSearchParams({ date: selectedDate });
       if (selectedDate === todayStr) params.set('includeOverdue', '1');
       const res = await fetch(`/api/v1/tasks?${params.toString()}`, { cache: 'no-store' });
@@ -92,13 +107,13 @@ export default function EmployeeDailyTasksPage() {
           status: toUiStatus(task.status),
           selfAssigned: Boolean(task.selfAssigned),
         })));
-      } else {
+      } else if (showLoading) {
         setTasks([]);
       }
     } catch (err) {
       console.error('Failed to load daily tasks', err);
     } finally {
-      setLoading(false);
+      if (showLoading) setLoading(false);
     }
   }, [selectedDate, todayStr]);
 
@@ -107,49 +122,128 @@ export default function EmployeeDailyTasksPage() {
   }, [fetchTasks]);
 
   useEffect(() => {
-    fetch('/api/v1/work-reports?limit=30', { cache: 'no-store' })
+    // Closing the native file picker can refocus the page. Keep its form mounted.
+    const refreshOnFocus = () => { if (!expandedTaskId) void fetchTasks(false); };
+    window.addEventListener('focus', refreshOnFocus);
+    return () => window.removeEventListener('focus', refreshOnFocus);
+  }, [expandedTaskId, fetchTasks]);
+
+  useEffect(() => {
+    const taskId = new URLSearchParams(window.location.search).get('attach');
+    if (taskId) setExpandedTaskId(taskId);
+  }, []);
+
+  useEffect(() => {
+    if (loading || !expandedTaskId || new URLSearchParams(window.location.search).get('attach') !== expandedTaskId) return;
+    document.getElementById(`task-controls-${expandedTaskId}`)?.scrollIntoView({ block: 'center' });
+  }, [expandedTaskId, loading]);
+
+  const fetchWorkLogs = useCallback(() => {
+    return fetch('/api/v1/work-reports?limit=30', { cache: 'no-store' })
       .then((response) => response.json())
       .then((result) => setWorkLogs(Array.isArray(result.data) ? result.data : []))
       .catch(() => setWorkLogs([]));
   }, []);
+  useEffect(() => { void fetchWorkLogs(); }, [fetchWorkLogs]);
+
+  useEffect(() => {
+    let active = true;
+    void fetchInternPolicy().then(policy => { if (active) setIsIntern(Boolean(policy?.isIntern)); });
+    return () => { active = false; };
+  }, []);
+
+  useEffect(() => {
+    if (!isIntern || clockOutConfirmed) return;
+    const controller = new AbortController();
+    const refreshAttendance = async () => {
+      try {
+        const response = await fetch(`/api/v1/attendance?date=${todayStr}&limit=1`, {
+          cache: 'no-store', signal: controller.signal,
+        });
+        if (!response.ok) throw new Error('Attendance lookup failed');
+        const result = await response.json();
+        if (!result.success || !Array.isArray(result.data)) throw new Error('Invalid attendance result');
+        if (controller.signal.aborted) return;
+        const record = result.data[0];
+        const checkIn = record?.checkIn || record?.checkInTime || record?.clockIn;
+        const checkOut = record?.checkOut || record?.checkOutTime || record?.clockOut;
+        const hasCheckIn = Boolean(checkIn && checkIn !== '--:--');
+        const hasCheckOut = Boolean(checkOut && checkOut !== '--:--');
+        setAttendanceState(hasCheckIn ? (hasCheckOut ? 'clockedOut' : 'clockedIn') : 'notClockedIn');
+      } catch {
+        if (!controller.signal.aborted) setAttendanceState('unavailable');
+      }
+    };
+    void refreshAttendance();
+    window.addEventListener('focus', refreshAttendance);
+    return () => {
+      controller.abort();
+      window.removeEventListener('focus', refreshAttendance);
+    };
+  }, [isIntern, todayStr, clockOutConfirmed]);
 
   // Update status (Pending -> In Progress -> Completed)
   const handleStatusChange = async (taskId: string, nextStatus: 'pending' | 'in_progress' | 'completed') => {
+    setSavingStatuses(previous => ({ ...previous, [taskId]: true }));
+    setTaskFeedback(previous => ({ ...previous, [taskId]: '' }));
     try {
-      // Optimistic update
-      setTasks((prev) =>
-        prev.map((t) => ((t._id || t.id) === taskId ? { ...t, status: nextStatus } : t))
-      );
       const response = await fetch('/api/v1/tasks', {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ taskId, status: toApiStatus(nextStatus) }),
       });
       if (!response.ok) throw new Error('Task status update failed');
-    } catch (err) {
-      console.error('Failed to update task status', err);
-      fetchTasks();
+      const { review } = await response.json();
+      setTasks(previous => previous.map(task => (task._id || task.id) === taskId
+        ? { ...task, status: nextStatus, review }
+        : task));
+    } catch {
+      setTaskFeedback(previous => ({ ...previous, [taskId]: 'Could not update the task status. Please try again.' }));
+    } finally {
+      setSavingStatuses(previous => ({ ...previous, [taskId]: false }));
     }
   };
 
-  const saveTaskField = async (taskId: string, changes: Record<string, unknown>) => {
-    const res = await fetch('/api/v1/tasks', { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ taskId, ...changes }) });
-    if (!res.ok) throw new Error('Task update failed');
+  const saveTaskField = async (taskId: string, changes: Record<string, unknown>, file?: File) => {
+    const res = await fetch('/api/v1/tasks', { method: 'PATCH', ...taskRequestBody({ taskId, ...changes }, file) });
+    if (!res.ok) {
+      const result = await res.json().catch(() => null);
+      if (result?.message) throw new Error(result.message);
+      if (res.status === 413) throw new Error('The server rejected the file size. Choose a smaller file and try again.');
+      if (res.status === 401) throw new Error('Your session expired. Sign in again before sending the update.');
+      throw new Error(`Could not send the update (HTTP ${res.status}). Please try again.`);
+    }
+    return res.json() as Promise<{ progressUpdate?: TaskProgressUpdate }>;
   };
-  const handleSaveNotes = async (taskId: string) => {
+  const handleSaveNotes = async (event: React.FormEvent<HTMLFormElement>, taskId: string) => {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const selected = new FormData(form).get('attachment');
+    const file = selected && typeof selected !== 'string' && selected.name ? selected : undefined;
     const message = (activeNotes[taskId] || '').trim();
-    if (!message) {
-      setTaskFeedback((prev) => ({ ...prev, [taskId]: 'Write a progress update before sending.' }));
+    if (!message && !file) {
+      setTaskFeedback((prev) => ({ ...prev, [taskId]: 'Write a progress update or attach a file before sending.' }));
+      return;
+    }
+    if (file && file.size > TASK_ATTACHMENT_MAX_BYTES) {
+      setTaskFeedback((prev) => ({ ...prev, [taskId]: 'The attachment must be 3 MB or smaller.' }));
       return;
     }
     try {
       setSavingNoteId(taskId);
-      await saveTaskField(taskId, { progressMessage: message });
+      const { progressUpdate } = await saveTaskField(taskId, { progressMessage: message }, file);
+      if (progressUpdate) {
+        setTasks(previous => previous.map(task => (task._id || task.id) === taskId
+          ? { ...task, progressUpdates: [...(task.progressUpdates || []), progressUpdate] }
+          : task));
+      } else {
+        await fetchTasks(false);
+      }
+      form.reset();
       setActiveNotes((prev) => ({ ...prev, [taskId]: '' }));
       setTaskFeedback((prev) => ({ ...prev, [taskId]: 'Progress update sent to your manager.' }));
-      await fetchTasks();
-    } catch {
-      setTaskFeedback((prev) => ({ ...prev, [taskId]: 'Could not send the update. Please try again.' }));
+    } catch (error) {
+      setTaskFeedback((prev) => ({ ...prev, [taskId]: error instanceof Error ? error.message : 'Could not send the update. Please try again.' }));
     } finally {
       setSavingNoteId(null);
     }
@@ -238,7 +332,7 @@ export default function EmployeeDailyTasksPage() {
               </p>
             </div>
 
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <input
                 type="date"
                 value={selectedDate}
@@ -259,6 +353,20 @@ export default function EmployeeDailyTasksPage() {
                 <Plus className="h-4 w-4" />
                 Add Task
               </button>
+              {isIntern && attendanceState === 'clockedIn' && (
+                <button type="button" onClick={() => setClockOutOpen(true)}
+                  disabled={Object.values(savingStatuses).some(Boolean) || savingNoteId !== null}
+                  className="inline-flex items-center gap-2 rounded-lg border border-orange-300 bg-orange-50 px-4 py-2 text-sm font-semibold text-orange-800 hover:bg-orange-100 disabled:opacity-50">
+                  <LogOut className="h-4 w-4" /> Clock Out
+                </button>
+              )}
+              {isIntern && attendanceState === 'clockedOut' && (
+                <span role="status" className="rounded-lg bg-emerald-50 px-3 py-2 text-sm font-semibold text-emerald-800">
+                  {clockOutConfirmed ? 'Work report submitted. Clocked out.' : 'Clocked out today'}
+                </span>
+              )}
+              {isIntern && attendanceState === 'notClockedIn' && <span className="text-xs text-slate-500">Clock in to enable Clock Out</span>}
+              {isIntern && attendanceState === 'unavailable' && <span role="status" className="text-xs text-slate-600">Attendance status unavailable</span>}
             </div>
           </div>
 
@@ -292,6 +400,12 @@ export default function EmployeeDailyTasksPage() {
                 const isCompleted = task.status === 'completed';
                 const isInProgress = task.status === 'in_progress';
                 const isExpanded = expandedTaskId === taskId;
+                const submittedFiles = task.progressUpdates?.filter(update => update.attachment) || [];
+                const latestFile = submittedFiles.at(-1);
+                const changesRequested = !isCompleted && Boolean(task.requestedChanges);
+                const reviewLabel = changesRequested ? 'Changes Requested'
+                  : task.review?.status === 'REVIEWED' ? 'Approved by manager'
+                    : task.review?.status === 'PENDING' ? 'Pending manager review' : null;
 
                 return (
                   <div
@@ -315,21 +429,49 @@ export default function EmployeeDailyTasksPage() {
                         {task.description && <p className="mt-1 whitespace-pre-line text-xs leading-relaxed text-slate-600">{task.description}</p>}
                         <p className="mt-1 text-[10px] text-slate-400">Due: {task.dueDate} · Assigned by {task.assignedByName || 'Manager'}</p>
                       </div>
-                      <div className="flex shrink-0 items-center gap-2">
-                        <select aria-label={`Status for ${task.title}`} value={toApiStatus(task.status)} onChange={(event) => handleStatusChange(taskId, toUiStatus(event.target.value))} className="rounded-full border border-orange-200 bg-[#FFFBF7] px-3 py-2 text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-orange-500/30"><option value="To Do">To Do</option><option value="In Progress">In Progress</option><option value="Done">Done</option></select>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <select aria-label={`Status for ${task.title}`} disabled={savingStatuses[taskId]} value={toApiStatus(task.status)} onChange={(event) => handleStatusChange(taskId, toUiStatus(event.target.value))} className="rounded-full border border-orange-200 bg-[#FFFBF7] px-3 py-2 text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-orange-500/30"><option value="To Do">To Do</option><option value="In Progress">In Progress</option><option value="Done">Done</option></select>
+                        {reviewLabel && <span role="status" className="text-xs font-semibold text-orange-800">{reviewLabel}</span>}
                         <button
                           type="button"
-                          aria-label={`${isExpanded ? 'Hide' : 'Show'} updates for ${task.title}`}
+                          aria-label={`${isExpanded ? 'Hide updates for' : 'Attach proof or view updates for'} ${task.title}`}
                           aria-expanded={isExpanded}
                           aria-controls={`task-controls-${taskId}`}
                           onClick={() => setExpandedTaskId(isExpanded ? null : taskId)}
-                          className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-orange-200 bg-white text-slate-600 hover:bg-orange-50"
+                          className="inline-flex min-h-9 items-center gap-1 rounded-full border border-orange-200 bg-white px-3 text-xs font-semibold text-orange-800 hover:bg-orange-50"
                         >
+                          {isExpanded ? 'Hide updates' : 'Attach proof'}
                           {isExpanded ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
                         </button>
                       </div>
                     </div>
 
+                    {(task.attachment || latestFile) && (
+                      <div className="mt-3 flex flex-wrap gap-4">
+                        {task.attachment && (
+                          <div className="min-w-0 space-y-1">
+                            <p className="text-xs font-semibold text-slate-600">Assignment attachment</p>
+                            <TaskAttachmentPreview taskId={taskId} attachment={task.attachment} />
+                          </div>
+                        )}
+                        {latestFile && (
+                          <div className="min-w-0 space-y-1">
+                            <p className="text-xs font-semibold text-slate-600">Latest file you sent</p>
+                            <TaskAttachmentPreview taskId={taskId} attachment={latestFile.attachment} />
+                          </div>
+                        )}
+                      </div>
+                    )}
+                    {task.requestedChanges && (
+                      <p className="mt-2 whitespace-pre-wrap rounded-lg bg-orange-50 p-2 text-xs text-orange-900">
+                        <b>{changesRequested ? 'Changes to make' : 'Previous feedback'}</b> {task.requestedChanges.message}
+                        {changesRequested && <span className="mt-1 block">Mark the task Done after making the changes to send it back for review.</span>}
+                      </p>
+                    )}
+                    {task.review?.status === 'REVIEWED' && task.review.managerComment && (
+                      <p className="mt-2 whitespace-pre-wrap text-xs text-slate-700"><b>Manager feedback</b> {task.review.managerComment}</p>
+                    )}
+                    {!isExpanded && taskFeedback[taskId] && <p className="mt-2 text-xs font-medium text-slate-700" role="status">{taskFeedback[taskId]}</p>}
                     {isExpanded && (
                       <div id={`task-controls-${taskId}`} className="mt-4 space-y-3 border-t border-slate-200 pt-4">
                         <div className="flex flex-wrap items-center justify-between gap-3">
@@ -341,15 +483,21 @@ export default function EmployeeDailyTasksPage() {
                           <span className={`rounded-full px-2.5 py-1 text-[10px] font-semibold ${isCompleted ? 'bg-emerald-50 text-emerald-700' : isInProgress ? 'bg-blue-50 text-blue-700' : 'bg-slate-100 text-slate-600'}`}>{task.status === 'completed' ? 'Completed' : task.status === 'in_progress' ? 'In Progress' : 'Pending'}</span>
                         </div>
 
-                        <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-3">
+                        <form onSubmit={event => handleSaveNotes(event, taskId)} className="space-y-2 rounded-xl border border-slate-200 bg-slate-50/70 p-3">
                           <label htmlFor={`progress-${taskId}`} className="mb-2 block text-xs font-semibold text-slate-700">Work progress note</label>
                           <textarea id={`progress-${taskId}`} rows={2} maxLength={3000} value={activeNotes[taskId] ?? ''} onChange={(event) => setActiveNotes((prev) => ({ ...prev, [taskId]: event.target.value }))} placeholder="Write a progress update for your manager..." className="w-full rounded-lg border border-slate-300 bg-white p-2.5 text-xs focus:border-orange-500 focus:outline-none" />
-                          <div className="mt-2 flex items-center justify-between gap-2">
-                            <span className="text-[11px] text-slate-500">Visible to your task assigner.</span>
-                            <button type="button" disabled={savingNoteId === taskId} onClick={() => handleSaveNotes(taskId)} className="rounded-lg bg-slate-900 px-3 py-1.5 text-[11px] font-semibold text-white disabled:opacity-50">{savingNoteId === taskId ? 'Sending…' : 'Send update'}</button>
+                          <TaskAttachmentInput label="Attach a screenshot or proof (optional)" disabled={savingNoteId === taskId} />
+                          <div className="flex justify-end">
+                            <button type="submit" disabled={savingNoteId === taskId} className="rounded-lg bg-slate-900 px-3 py-1.5 text-[11px] font-semibold text-white disabled:opacity-50">{savingNoteId === taskId ? 'Sending…' : 'Send update'}</button>
                           </div>
-                          {taskFeedback[taskId] && <p className="mt-2 text-[11px] font-medium text-slate-600" role="status">{taskFeedback[taskId]}</p>}
-                        </div>
+                          {taskFeedback[taskId] && <p className="text-xs font-medium text-slate-700" role="status">{taskFeedback[taskId]}</p>}
+                        </form>
+                        {submittedFiles.slice(0, -1).map((update, index) => (
+                          <div key={update.attachment?.fileId || index} className="space-y-1 text-xs text-slate-600">
+                            {update.message && <p>{update.message}</p>}
+                            <TaskAttachmentLink taskId={taskId} attachment={update.attachment} />
+                          </div>
+                        ))}
 
                         <div className="rounded-xl border border-rose-100 bg-rose-50/40 p-3">
                           {task.isBlocked ? (
@@ -456,6 +604,16 @@ export default function EmployeeDailyTasksPage() {
             </div>
           )}
         </div>
+        <ClockOutReportDialog
+          open={clockOutOpen}
+          onClose={() => setClockOutOpen(false)}
+          onSuccess={() => {
+            setAttendanceState('clockedOut');
+            setClockOutDate(getISTDateString());
+            void fetchTasks(false);
+            void fetchWorkLogs();
+          }}
+        />
       </AdminLayout>
     </AuthGuard>
   );

@@ -1,9 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { ObjectId } from 'mongodb';
 import { connectToDatabase } from '@/lib/mongodb';
 import { getAuthContext, checkPermissions } from '@/lib/auth';
-import { getISTDateString } from '@/lib/dateUtils';
+import { getISTDateString, parseDateInput } from '@/lib/dateUtils';
 import { validateWorkReportPayload } from '@/types/dailyTasks';
+import { applyWorkReportTaskUpdates } from '@/lib/taskReviews';
 
 export const dynamic = 'force-dynamic';
 
@@ -26,6 +26,68 @@ export async function GET(req: NextRequest) {
   const from = searchParams.get('from');
   const to = searchParams.get('to');
   const employeeId = searchParams.get('employeeId');
+  if (searchParams.get('teamProgress') === '1') {
+    const access = checkPermissions(auth, 'MANAGER');
+    if (!access.isAllowed) {
+      return NextResponse.json({ success: false, message: access.message }, { status: access.statusCode });
+    }
+
+    const today = getISTDateString();
+    const monday = new Date(`${today}T00:00:00Z`);
+    monday.setUTCDate(monday.getUTCDate() - ((monday.getUTCDay() + 6) % 7));
+    const weekStart = monday.toISOString().slice(0, 10);
+    const lastWeek = new Date(`${today}T00:00:00Z`);
+    lastWeek.setUTCDate(lastWeek.getUTCDate() - 7);
+    const reportingStart = lastWeek.toISOString().slice(0, 10);
+    const teamIds = await getManagerTeamIds(db, auth.organizationId, auth.employeeId || auth.userId);
+    const scope = { organizationId: auth.organizationId, employeeId: { $in: teamIds } };
+    const [tasks, reports, attendance, leaves, employees] = await Promise.all([
+      db.collection('daily_tasks').find({
+        ...scope,
+        $or: [
+          { recurrenceDate: { $gte: weekStart, $lte: today } },
+          { recurrence: { $ne: 'Daily' }, dueDate: { $gte: weekStart, $lte: today } },
+        ],
+      }).sort({ dueDate: -1, createdAt: -1 }).toArray(),
+      db.collection('daily_work_reports').find({ ...scope, date: { $gte: reportingStart, $lte: today } })
+        .sort({ date: -1 }).toArray(),
+      db.collection('attendance').find({
+        ...scope,
+        date: { $gte: reportingStart, $lt: today },
+      }, { projection: { employeeId: 1, date: 1, checkIn: 1, checkInTime: 1, clockIn: 1 } }).toArray(),
+      db.collection('leaves').find({
+        ...scope,
+        status: { $in: ['Approved', 'approved', 'APPROVED'] },
+      }, { projection: { employeeId: 1, startDate: 1, endDate: 1 } }).toArray(),
+      db.collection('employees').find(scope, {
+        projection: { employeeId: 1, joiningDate: 1, dateOfJoining: 1 },
+      }).toArray(),
+    ]);
+    const joiningDates = new Map(employees.map(record => {
+      const joined = parseDateInput(record.joiningDate) || parseDateInput(record.dateOfJoining);
+      return [record.employeeId, joined ? getISTDateString(joined) : ''];
+    }));
+    const leaveDates = leaves.map(leave => {
+      const startDate = parseDateInput(leave.startDate);
+      const endDate = parseDateInput(leave.endDate);
+      const start = startDate ? getISTDateString(startDate) : '';
+      return { employeeId: leave.employeeId, start, end: endDate ? getISTDateString(endDate) : start };
+    });
+    const expectedDates: Record<string, Set<string>> = Object.create(null);
+    for (const record of attendance) {
+      if (!record.checkInTime && ![record.checkIn, record.clockIn].some(value => typeof value === 'string' && /\d/.test(value))) continue;
+      const joined = joiningDates.get(record.employeeId);
+      if (joined && record.date < joined) continue;
+      if (leaveDates.some(leave => leave.employeeId === record.employeeId &&
+          leave.start && record.date >= leave.start && record.date <= leave.end)) continue;
+      (expectedDates[record.employeeId] ??= new Set()).add(record.date);
+    }
+    const submitted = new Set(reports.map(report => `${report.employeeId}:${report.date}`));
+    const missingLogs = Object.fromEntries(Object.entries(expectedDates).map(([id, dates]) => [
+      id, [...dates].filter(day => !submitted.has(`${id}:${day}`)).length,
+    ]));
+    return NextResponse.json({ success: true, data: { tasks, reports, weekStart, missingLogs } });
+  }
   if (date && /^\d{4}-\d{2}-\d{2}$/.test(date)) query.date = date;
   else if ((from && /^\d{4}-\d{2}-\d{2}$/.test(from)) || (to && /^\d{4}-\d{2}-\d{2}$/.test(to))) {
     query.date = {
@@ -87,13 +149,8 @@ export async function POST(req: NextRequest) {
     },
     { upsert: true }
   );
-  for (const item of taskUpdates) {
-    if (ObjectId.isValid(item.taskId)) {
-      await db.collection('daily_tasks').updateOne(
-        { _id: new ObjectId(item.taskId), organizationId: orgId, employeeId },
-        { $set: { status: item.status, updatedAt: now } }
-      );
-    }
-  }
+  await applyWorkReportTaskUpdates(db, taskUpdates, {
+    organizationId: orgId, employeeId, userId: auth.userId, name: auth.name,
+  }, now);
   return NextResponse.json({ success: true });
 }

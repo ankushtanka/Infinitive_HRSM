@@ -2,43 +2,48 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
-import { AlertTriangle, ArrowUpRight, CheckCircle2, ClipboardList, Clock3, FileText, Plus, RefreshCw, Trash2, Users } from 'lucide-react';
-import type { DailyTask, DailyWorkReport, TaskPriority, TaskRecurrence } from '@/types/dailyTasks';
+import { AlertTriangle, ArrowUpRight, CheckCircle2, ChevronDown, Clock3, Plus, RefreshCw, Trash2 } from 'lucide-react';
+import type { DailyTask, DailyWorkReport, TaskPriority, TaskRecurrence, TaskReviewDecision } from '@/types/dailyTasks';
 import { getISTDateString } from '@/lib/dateUtils';
+import { TASK_ATTACHMENT_MAX_BYTES, type TaskProgressUpdate } from '@/types/dailyTasks';
+import { TaskAttachmentInput, TaskAttachmentLink, taskRequestBody } from '@/components/tasks/TaskAttachment';
 
 interface TeamMember { employeeId: string; name: string; designation?: string; }
 const tabs = ['updates', 'assign', 'progress'] as const;
 type Tab = typeof tabs[number];
 
-function calcStreak(dates: Set<string>, today: string) {
-  let streak = 0;
-  const d = new Date(`${today}T00:00:00Z`);
-  for (let i = 0; i < 60; i++, d.setUTCDate(d.getUTCDate() - 1)) {
-    const dow = d.getUTCDay();
-    if (dow === 0 || dow === 6) continue;
-    if (dates.has(d.toISOString().slice(0, 10))) streak++;
-    else if (i > 0) break;
-  }
-  return streak;
+interface TeamProgress {
+  tasks: DailyTask[];
+  reports: DailyWorkReport[];
+  weekStart: string;
+  missingLogs: Record<string, number>;
 }
 
-function countMissed(dates: Set<string>, today: string) {
-  let missed = 0;
-  const d = new Date(`${today}T00:00:00Z`);
-  for (let i = 1; i <= 7; i++) {
-    d.setUTCDate(d.getUTCDate() - 1);
-    const dow = d.getUTCDay();
-    if (dow !== 0 && dow !== 6 && !dates.has(d.toISOString().slice(0, 10))) missed++;
+function taskStatus(task: DailyTask) {
+  if (task.status === 'Done') {
+    if (task.review?.status === 'PENDING') return 'Pending Review';
+    if (task.review?.status === 'REVIEWED') return 'Approved';
+  } else {
+    if (task.isBlocked) return 'Blocked';
+    if (task.requestedChanges) return 'Changes Requested';
   }
-  return missed;
+  return task.status;
+}
+
+function taskNote(task: DailyTask) {
+  return task.progressUpdates?.at(-1)?.message || task.notes;
 }
 
 export default function ManagerDailyTasksPage() {
   const [tab, setTab] = useState<Tab>('updates');
   const [team, setTeam] = useState<TeamMember[]>([]);
   const [tasks, setTasks] = useState<DailyTask[]>([]);
+  const [taskReviews, setTaskReviews] = useState<DailyTask[]>([]);
+  const [savingTaskReview, setSavingTaskReview] = useState<string | null>(null);
   const [reports, setReports] = useState<DailyWorkReport[]>([]);
-  const [history, setHistory] = useState<DailyWorkReport[]>([]);
+  const [progress, setProgress] = useState<TeamProgress | null>(null);
+  const [progressError, setProgressError] = useState(false);
+  const [progressPeriod, setProgressPeriod] = useState<'today' | 'week'>('today');
   const [date, setDate] = useState(getISTDateString());
   const today = getISTDateString();
   const [selectedEmployeeId, setSelectedEmployeeId] = useState('all');
@@ -60,38 +65,118 @@ export default function ManagerDailyTasksPage() {
   }, []);
 
   const load = useCallback(async () => {
-    const from = getISTDateString(new Date(Date.now() - 30 * 86400000));
     try {
       const responses = await Promise.all([
         fetch('/api/v1/manager/team?limit=100'),
         fetch(`/api/v1/tasks?date=${today}&includeOverdue=1`),
         fetch(`/api/v1/work-reports?date=${date}`),
-        fetch(`/api/v1/work-reports?from=${from}&to=${today}`),
       ]);
       if (responses.some((response) => !response.ok)) throw new Error('Unable to load team task and work log data.');
-      const [teamRes, taskRes, reportRes, historyRes] = await Promise.all(responses.map((response) => response.json()));
-      if ([teamRes, taskRes, reportRes, historyRes].some((json) => json?.success === false)) {
+      const [teamRes, taskRes, reportRes] = await Promise.all(responses.map((response) => response.json()));
+      if ([teamRes, taskRes, reportRes].some((json) => json?.success === false)) {
         throw new Error('Unable to load team task and work log data.');
       }
       setTeam((teamRes.data?.teamMembers || []).filter((member: TeamMember) => /intern/i.test(member.designation || '')));
       setTasks(taskRes.data || []);
       setReports(reportRes.data || []);
-      setHistory(historyRes.data || []);
     } catch (error) {
       flash('error', error instanceof Error ? error.message : 'Unable to load team task and work log data.');
     }
   }, [date, today, flash]);
   useEffect(() => { load(); }, [load]);
 
-  const handleAssign = async (event: React.FormEvent) => {
+  useEffect(() => {
+    if (tab !== 'progress') return;
+    const controller = new AbortController();
+    setProgressError(false);
+    fetch('/api/v1/work-reports?teamProgress=1', { cache: 'no-store', signal: controller.signal })
+      .then(async response => {
+        if (!response.ok) throw new Error('Unable to load team progress.');
+        const { data } = await response.json();
+        if (!controller.signal.aborted) setProgress(data);
+      })
+      .catch(() => { if (!controller.signal.aborted) setProgressError(true); });
+    return () => controller.abort();
+  }, [tab, today]);
+
+  const loadTaskReviews = useCallback(async (signal?: AbortSignal) => {
+    const response = await fetch(`/api/v1/tasks?reviews=1&date=${date}`, { cache: 'no-store', signal });
+    if (!response.ok) throw new Error('Unable to load completed tasks.');
+    const { data } = await response.json();
+    if (!signal?.aborted) setTaskReviews(data);
+  }, [date]);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    let timer: number;
+    const refresh = async () => {
+      try {
+        await loadTaskReviews(controller.signal);
+      } catch (error) {
+        if (!controller.signal.aborted) console.error('Unable to refresh task reviews.', error);
+      }
+      if (!controller.signal.aborted) timer = window.setTimeout(refresh, 5000);
+    };
+    void refresh();
+    return () => {
+      controller.abort();
+      window.clearTimeout(timer);
+    };
+  }, [loadTaskReviews]);
+
+  const reviewTask = async (task: DailyTask, decision: TaskReviewDecision) => {
+    if (!task.review || savingTaskReview) return;
+    const { submissionId } = task.review;
+    const managerComment = (comments[submissionId] || '').trim();
+    if (decision === 'requestChanges' && !managerComment) {
+      flash('error', 'Describe what the intern needs to change.');
+      document.getElementById(`task-review-feedback-${submissionId}`)?.focus();
+      return;
+    }
+    setSavingTaskReview(submissionId);
+    try {
+      const response = await fetch('/api/v1/tasks', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ taskId: task._id, reviewSubmissionId: submissionId, managerComment, decision }),
+      });
+      const result = await response.json();
+      if (!response.ok) {
+        flash('error', result.message || 'Could not save the task review.');
+        return;
+      }
+      setTaskReviews(previous => previous.map(item => item.review?.submissionId === submissionId
+        ? result.data
+        : item));
+      setTasks(previous => previous.map(item => item._id === task._id ? result.data : item));
+      flash('success', decision === 'approve' ? 'Task approved.' : 'Task returned for changes.');
+    } catch {
+      flash('error', 'Could not save the task review.');
+    } finally {
+      setSavingTaskReview(null);
+    }
+  };
+
+  const handleAssign = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!selectedIds.length || !title.trim()) return;
+    const form = event.currentTarget;
+    const selected = new FormData(form).get('attachment');
+    const file = selected instanceof File && selected.name ? selected : undefined;
+    if (file && file.size > TASK_ATTACHMENT_MAX_BYTES) {
+      flash('error', 'The attachment must be 3 MB or smaller.');
+      return;
+    }
     setSaving(true);
     try {
-      const response = await fetch('/api/v1/tasks', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ employeeIds: selectedIds, title: title.trim(), description, dueDate, priority, recurrence }) });
+      const response = await fetch('/api/v1/tasks', {
+        method: 'POST',
+        ...taskRequestBody({ employeeIds: selectedIds, title: title.trim(), description, dueDate, priority, recurrence }, file),
+      });
       const json = await response.json().catch(() => ({}));
       if (!response.ok) { flash('error', json.message || 'Task assign nahi hua.'); return; }
       flash('success', `Assigned "${title.trim()}" to ${selectedIds.length} intern(s).`);
+      form.reset();
       setTitle(''); setDescription('');
       await load();
     } catch {
@@ -134,17 +219,124 @@ export default function ManagerDailyTasksPage() {
   const visibleTeam = selectedEmployeeId === 'all' ? team : team.filter(member => member.employeeId === selectedEmployeeId);
   const visibleReports = selectedEmployeeId === 'all' ? reports : reports.filter(report => report.employeeId === selectedEmployeeId);
   const visibleTasks = selectedEmployeeId === 'all' ? tasks : tasks.filter(task => task.employeeId === selectedEmployeeId);
+  const needsReview = taskReviews.filter(task => taskStatus(task) === 'Pending Review');
+  const pendingTaskReviewCount = needsReview.length;
+  const visiblePendingReviews = needsReview.filter(task => selectedEmployeeId === 'all' || task.employeeId === selectedEmployeeId);
+  const otherReviews = taskReviews.filter(task => taskStatus(task) !== 'Pending Review' &&
+    (selectedEmployeeId === 'all' || task.employeeId === selectedEmployeeId));
+  const currentTaskById = new Map([...tasks, ...(progress?.tasks || []), ...taskReviews].map(task => [task._id, task]));
+  const progressStart = progressPeriod === 'week' ? progress?.weekStart || today : today;
+  const progressTasks = [...currentTaskById.values()].filter(task => {
+    const taskDate = task.recurrenceDate || task.dueDate;
+    return taskDate >= progressStart && taskDate <= today;
+  });
   const notSubmitted = visibleTeam.filter(member => !reports.some(report => report.employeeId === member.employeeId));
   const notSubmittedCount = notSubmitted.length;
   const tabsLabel: Record<Tab, string> = { updates: 'Daily Updates', assign: 'Assign Tasks', progress: 'Team Progress' };
+  const internFilter = (
+    <select aria-label="Filter by intern" value={selectedEmployeeId} onChange={event => setSelectedEmployeeId(event.target.value)}
+      className="rounded-xl border border-orange-100 bg-[#FFFAF5] px-3 py-2 text-xs">
+      <option value="all">All Interns ({team.length})</option>
+      {team.map(member => <option key={member.employeeId} value={member.employeeId}>{member.name}</option>)}
+    </select>
+  );
 
   return <div className="mx-auto max-w-7xl space-y-5 px-4 py-5 sm:px-6">
-    <header><h1 className="text-2xl font-bold text-slate-900">Daily Tasks &amp; Work Logs</h1><p className="mt-1 text-xs text-slate-500">Review intern clock-out summaries, assign daily tasks, and monitor weekly execution.</p></header>
+    <header><h1 className="text-2xl font-bold text-slate-900">Daily Tasks &amp; Work Logs</h1><p className="mt-1 text-xs text-slate-500">Assign tasks, review completed work, and check intern clock-out summaries.</p></header>
     {notice && <div className={`rounded-xl px-4 py-2 text-xs font-semibold ${notice.type === 'success' ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700'}`}>{notice.text}</div>}
-    <nav className="inline-flex flex-wrap rounded-full border border-orange-100 bg-orange-50/70 p-1">{tabs.map(item => <button key={item} onClick={() => setTab(item)} className={`rounded-full px-4 py-2 text-xs font-semibold ${tab === item ? 'bg-white text-orange-700 shadow-sm' : 'text-slate-600 hover:text-orange-700'}`}>{tabsLabel[item]}{item === 'updates' && <span className="ml-2 rounded-full bg-orange-100 px-1.5 py-0.5 text-[10px]">{reports.filter((r) => r.reviewStatus === 'PENDING').length}</span>}{item === 'assign' && <span className="ml-2 rounded-full bg-orange-100 px-1.5 py-0.5 text-[10px]">{tasks.filter((t) => t.status !== 'Done').length}</span>}</button>)}</nav>
+    <nav className="inline-flex flex-wrap rounded-full border border-orange-100 bg-orange-50/70 p-1">{tabs.map(item => <button key={item} onClick={() => setTab(item)} className={`rounded-full px-4 py-2 text-xs font-semibold ${tab === item ? 'bg-white text-orange-700 shadow-sm' : 'text-slate-600 hover:text-orange-700'}`}>{tabsLabel[item]}{item === 'updates' && <span className="ml-2 rounded-full bg-orange-100 px-1.5 py-0.5 text-[10px]" aria-label={`${pendingTaskReviewCount} tasks need review`}>{pendingTaskReviewCount}</span>}{item === 'assign' && <span className="ml-2 rounded-full bg-orange-100 px-1.5 py-0.5 text-[10px]">{tasks.filter((t) => t.status !== 'Done').length}</span>}</button>)}</nav>
 
     {tab === 'updates' && <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-orange-100 bg-white p-4"><div className="flex flex-wrap items-center gap-3"><input type="date" value={date} onChange={e => setDate(e.target.value)} className="rounded-xl border border-orange-100 bg-[#FFFAF5] px-3 py-2 text-xs"/><select value={selectedEmployeeId} onChange={e => setSelectedEmployeeId(e.target.value)} className="rounded-xl border border-orange-100 bg-[#FFFAF5] px-3 py-2 text-xs"><option value="all">All Interns ({team.length})</option>{team.map(m => <option key={m.employeeId} value={m.employeeId}>{m.name}</option>)}</select></div><button type="button" onClick={() => setShowNotSubmittedOnly((v) => !v)} className={`rounded-full px-3 py-2 text-xs font-semibold ${showNotSubmittedOnly ? 'bg-orange-600 text-white' : 'bg-orange-50 text-orange-700'}`}>Not submitted yet ({notSubmittedCount})</button></div>
+      <section className="space-y-3 rounded-2xl border border-orange-100 bg-white p-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2 className="text-sm font-bold text-slate-900">Needs Review ({visiblePendingReviews.length})</h2>
+          {internFilter}
+        </div>
+        {visiblePendingReviews.length === 0 && <p className="text-xs text-slate-500">No tasks need review for this selection.</p>}
+        {[...visiblePendingReviews, ...otherReviews].map((task, index) => {
+          const review = task.review;
+          const memberName = team.find(member => member.employeeId === task.employeeId)?.name || task.employeeId;
+          const recentReviewHeading = index === visiblePendingReviews.length
+            ? <h3 className="border-t border-orange-100 pt-3 text-xs font-bold text-slate-800">Recent Review Activity</h3>
+            : null;
+          if (task.status !== 'Done' && task.requestedChanges) {
+            return (
+              <div key={task._id} className="space-y-3">
+                {recentReviewHeading}
+                <article className="space-y-2 rounded-xl bg-orange-50/60 p-3 text-xs">
+                <div className="flex flex-wrap justify-between gap-2">
+                  <div>
+                    <h3 className="font-semibold">{task.title}</h3>
+                    <p className="text-slate-600">{memberName} · Returned {task.requestedChanges.date}</p>
+                  </div>
+                  <span className="font-semibold text-orange-800">Changes Requested</span>
+                </div>
+                <p className="whitespace-pre-wrap">{task.requestedChanges.message}</p>
+              </article>
+              </div>
+            );
+          }
+          if (!review) return null;
+          return (
+            <div key={review.submissionId} className="space-y-3">
+              {recentReviewHeading}
+              <article className="space-y-2 rounded-xl bg-orange-50/60 p-3 text-xs">
+              <div className="flex flex-wrap justify-between gap-2">
+                <div>
+                  <h3 className="font-semibold">{task.title}</h3>
+                  <p className="text-slate-600">{memberName} · Completed {review.completedDate}</p>
+                </div>
+                <span className="font-semibold text-orange-800">
+                  {review.status === 'REVIEWED' ? 'Approved' : 'Pending Review'}
+                </span>
+              </div>
+              {task.description && <p>{task.description}</p>}
+              {task.attachment && <TaskAttachmentLink taskId={task._id} attachment={task.attachment} />}
+              {taskNote(task) && <p className="whitespace-pre-wrap text-slate-600"><b>Latest update</b> {taskNote(task)}</p>}
+              {task.progressUpdates?.some(update => update.attachment) && (
+                <div className="space-y-1">
+                  <p className="font-semibold text-slate-700">Intern attachments</p>
+                  <div className="flex flex-wrap gap-2">
+                    {task.progressUpdates.filter(update => update.attachment).map(update => (
+                      <TaskAttachmentLink key={update.attachment?.fileId} taskId={task._id} attachment={update.attachment} />
+                    ))}
+                  </div>
+                </div>
+              )}
+              {review.status !== 'PENDING' ? (
+                review.managerComment && <p className="whitespace-pre-wrap">{review.managerComment}</p>
+              ) : (
+                <form onSubmit={event => event.preventDefault()} className="flex flex-wrap gap-2">
+                  {task.requestedChanges && <p className="w-full whitespace-pre-wrap text-slate-600"><b>Previous feedback</b> {task.requestedChanges.message}</p>}
+                  <input
+                    id={`task-review-feedback-${review.submissionId}`}
+                    aria-label={`Feedback for ${task.title}`}
+                    value={comments[review.submissionId] || ''}
+                    onChange={event => setComments(previous => ({ ...previous, [review.submissionId]: event.target.value }))}
+                    maxLength={3000}
+                    placeholder="Feedback required when requesting changes"
+                    className="min-w-[180px] flex-1 rounded-full border border-orange-100 bg-white px-4 py-2"
+                  />
+                  <button type="button" onClick={() => reviewTask(task, 'approve')} disabled={savingTaskReview !== null} className="rounded-full bg-orange-600 px-4 py-2 font-bold text-white disabled:opacity-50">
+                    Approve Task
+                  </button>
+                  <button type="button" onClick={() => reviewTask(task, 'requestChanges')} disabled={savingTaskReview !== null} className="rounded-full border border-orange-200 bg-white px-4 py-2 font-bold text-orange-800 disabled:opacity-50">
+                    Request Changes
+                  </button>
+                </form>
+              )}
+            </article>
+            </div>
+          );
+        })}
+      </section>
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-orange-100 bg-white p-4">
+        <div className="flex flex-wrap items-center gap-3">
+          <h2 className="text-sm font-bold text-slate-900">Clock-out work logs</h2>
+          <input aria-label="Work log date" type="date" value={date} onChange={e => setDate(e.target.value)} className="rounded-xl border border-orange-100 bg-[#FFFAF5] px-3 py-2 text-xs" />
+        </div>
+        <button type="button" aria-pressed={showNotSubmittedOnly} onClick={() => setShowNotSubmittedOnly(value => !value)} className={`rounded-full px-3 py-2 text-xs font-semibold ${showNotSubmittedOnly ? 'bg-orange-600 text-white' : 'bg-orange-50 text-orange-700'}`}>Not submitted yet ({notSubmittedCount})</button>
+      </div>
       {!!notSubmitted.length && <section className="rounded-2xl border border-dashed border-orange-200 bg-orange-50/40 p-4"><div className="text-[11px] font-bold uppercase tracking-wider text-orange-800">Pending submission for {date}</div><div className="mt-2 flex flex-wrap gap-2">{notSubmitted.map(m => <span key={m.employeeId} className="rounded-full border border-orange-100 bg-white px-3 py-1.5 text-xs text-slate-700">{m.name} · {m.designation}</span>)}</div></section>}
       {visibleTasks.length > 0 && <section className="overflow-hidden rounded-2xl border border-orange-100 bg-white"><header className="border-b border-orange-100 px-5 py-3 text-xs font-bold uppercase">Assigned Tasks {selectedEmployeeId !== 'all' ? `· ${visibleTeam[0]?.name || ''}` : '· All Interns'}</header>{visibleTasks.map(task => <div key={task._id} className="flex flex-wrap items-center justify-between gap-2 border-b border-orange-50 px-5 py-3 text-xs"><span><b>{task.title}</b><span className="ml-2 text-slate-500">{visibleTeam.find(member => member.employeeId === task.employeeId)?.name}</span></span><span className="text-slate-500">Due {task.dueDate} · {task.status}</span></div>)}</section>}
       {selectedEmployeeId !== 'all' && visibleTasks.length === 0 && <div className="rounded-2xl border border-dashed border-orange-200 bg-white p-5 text-center text-xs text-slate-500">No tasks assigned to this intern.</div>}
@@ -155,7 +347,7 @@ export default function ManagerDailyTasksPage() {
         <div className="flex flex-wrap gap-2 border-t border-orange-100 pt-3"><input value={comments[id] ?? report.managerComment ?? ''} onChange={e => setComments(p => ({...p,[id]:e.target.value}))} placeholder="Add manager feedback or next step..." className="min-w-[180px] flex-1 rounded-full border border-orange-100 bg-[#FFFAF5] px-4 py-2 text-xs"/><button onClick={() => saveReview(id)} className="rounded-full border border-orange-100 bg-orange-50 px-4 py-2 text-xs font-semibold">Save Comment</button>{report.reviewStatus !== 'REVIEWED' && <button onClick={() => saveReview(id,true)} className="rounded-full bg-orange-600 px-4 py-2 text-xs font-bold text-white"><CheckCircle2 className="mr-1 inline h-4 w-4"/>Mark Reviewed</button>}</div></article>; })}
     </div>}
 
-    {tab === 'assign' && <div className="grid gap-5 lg:grid-cols-[minmax(300px,0.85fr)_minmax(0,1.15fr)]"><form onSubmit={handleAssign} className="space-y-4 rounded-2xl border border-orange-100 bg-white p-5"><h2 className="flex items-center gap-2 text-sm font-bold uppercase"><Plus className="h-4 w-4 text-orange-600"/>Assign Daily Task</h2><label className="block text-xs font-medium text-slate-600">Assign to intern(s)<div className="mt-2 flex flex-wrap gap-2">{team.map(m => <button key={m.employeeId} type="button" onClick={() => setSelectedIds(p => p.includes(m.employeeId) ? p.filter(id=>id!==m.employeeId) : [...p,m.employeeId])} className={`rounded-full px-3 py-1.5 text-xs font-semibold ${selectedIds.includes(m.employeeId) ? 'bg-orange-600 text-white' : 'bg-orange-50 text-slate-700'}`}>{m.name.split(' ')[0]}</button>)}</div></label><label className="block text-xs font-medium text-slate-600">Task Title<input required value={title} onChange={e=>setTitle(e.target.value)} placeholder="e.g. Implement CSV export" className="mt-1 w-full rounded-xl border border-orange-100 bg-[#FFFAF5] px-3 py-2.5 text-xs"/></label><label className="block text-xs font-medium text-slate-600">Description (Optional)<textarea value={description} onChange={e=>setDescription(e.target.value)} rows={3} placeholder="Short instructions or acceptance criteria" className="mt-1 w-full rounded-xl border border-orange-100 bg-[#FFFAF5] px-3 py-2.5 text-xs"/></label><div className="grid grid-cols-2 gap-3"><label className="text-xs text-slate-600">Due Date<input type="date" value={dueDate} onChange={e=>setDueDate(e.target.value)} className="mt-1 w-full rounded-xl border border-orange-100 bg-[#FFFAF5] px-2 py-2 text-xs"/></label><label className="text-xs text-slate-600">Priority<select value={priority} onChange={e=>setPriority(e.target.value as TaskPriority)} className="mt-1 w-full rounded-xl border border-orange-100 bg-[#FFFAF5] px-2 py-2 text-xs"><option>Low</option><option>Medium</option><option>High</option></select></label></div><label className="block text-xs text-slate-600">Recurrence<select value={recurrence} onChange={e=>setRecurrence(e.target.value as TaskRecurrence)} className="mt-1 w-full rounded-xl border border-orange-100 bg-[#FFFAF5] px-3 py-2 text-xs"><option>One-time</option><option>Daily</option></select></label><button disabled={saving || !selectedIds.length} className="w-full rounded-full bg-orange-600 py-2.5 text-xs font-bold text-white disabled:opacity-50">{saving ? 'Assigning…' : 'Assign Task'}</button></form>
+    {tab === 'assign' && <div className="grid gap-5 lg:grid-cols-[minmax(300px,0.85fr)_minmax(0,1.15fr)]"><form onSubmit={handleAssign} className="space-y-4 rounded-2xl border border-orange-100 bg-white p-5"><h2 className="flex items-center gap-2 text-sm font-bold uppercase"><Plus className="h-4 w-4 text-orange-600"/>Assign Daily Task</h2><label className="block text-xs font-medium text-slate-600">Assign to intern(s)<div className="mt-2 flex flex-wrap gap-2">{team.map(m => <button key={m.employeeId} type="button" onClick={() => setSelectedIds(p => p.includes(m.employeeId) ? p.filter(id=>id!==m.employeeId) : [...p,m.employeeId])} className={`rounded-full px-3 py-1.5 text-xs font-semibold ${selectedIds.includes(m.employeeId) ? 'bg-orange-600 text-white' : 'bg-orange-50 text-slate-700'}`}>{m.name.split(' ')[0]}</button>)}</div></label><label className="block text-xs font-medium text-slate-600">Task Title<input required value={title} onChange={e=>setTitle(e.target.value)} placeholder="e.g. Implement CSV export" className="mt-1 w-full rounded-xl border border-orange-100 bg-[#FFFAF5] px-3 py-2.5 text-xs"/></label><label className="block text-xs font-medium text-slate-600">Description (Optional)<textarea value={description} onChange={e=>setDescription(e.target.value)} rows={3} placeholder="Short instructions or acceptance criteria" className="mt-1 w-full rounded-xl border border-orange-100 bg-[#FFFAF5] px-3 py-2.5 text-xs"/></label><div className="grid grid-cols-2 gap-3"><label className="text-xs text-slate-600">Due Date<input type="date" value={dueDate} onChange={e=>setDueDate(e.target.value)} className="mt-1 w-full rounded-xl border border-orange-100 bg-[#FFFAF5] px-2 py-2 text-xs"/></label><label className="text-xs text-slate-600">Priority<select value={priority} onChange={e=>setPriority(e.target.value as TaskPriority)} className="mt-1 w-full rounded-xl border border-orange-100 bg-[#FFFAF5] px-2 py-2 text-xs"><option>Low</option><option>Medium</option><option>High</option></select></label></div><label className="block text-xs text-slate-600">Recurrence<select value={recurrence} onChange={e=>setRecurrence(e.target.value as TaskRecurrence)} className="mt-1 w-full rounded-xl border border-orange-100 bg-[#FFFAF5] px-3 py-2 text-xs"><option>One-time</option><option>Daily</option></select></label><TaskAttachmentInput label="Attach an issue screenshot or reference file (optional)" disabled={saving} /><button disabled={saving || !selectedIds.length} className="w-full rounded-full bg-orange-600 py-2.5 text-xs font-bold text-white disabled:opacity-50">{saving ? 'Assigning…' : 'Assign Task'}</button></form>
       <section className="overflow-hidden rounded-2xl border border-orange-100 bg-white">
         <header className="flex justify-between border-b border-orange-100 px-5 py-4 text-xs font-bold uppercase">
           Active Team Tasks
@@ -167,7 +359,7 @@ export default function ManagerDailyTasksPage() {
         {tasks.map((task) => {
           const taskId = String(task._id || '');
           const isExpanded = expandedTaskId === taskId;
-          const progressUpdates = task.progressUpdates || (task.notes ? [{ message: task.notes, createdAt: task.updatedAt }] : []);
+          const progressUpdates: TaskProgressUpdate[] = task.progressUpdates || (task.notes ? [{ message: task.notes, createdAt: task.updatedAt }] : []);
           return (
             <div key={taskId} className="border-b border-orange-100 last:border-0">
               <div className="flex items-center justify-between gap-3 px-5 py-3.5">
@@ -191,6 +383,7 @@ export default function ManagerDailyTasksPage() {
               {isExpanded && (
                 <div className="space-y-3 bg-[#FFFAF5] px-5 pb-4 pt-1">
                   {task.description && <p className="text-xs text-slate-600">{task.description}</p>}
+                  {task.attachment && <TaskAttachmentLink taskId={taskId} attachment={task.attachment} />}
                   {task.isBlocked && (
                     <div className="rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs text-rose-800">
                       <b>Blocker reported by intern:</b> {task.blockerReason || 'No reason provided.'}
@@ -202,7 +395,8 @@ export default function ManagerDailyTasksPage() {
                       <div className="space-y-2">
                         {progressUpdates.slice().reverse().map((update, index) => (
                           <div key={`${String(update.createdAt)}-${index}`} className="rounded-lg bg-slate-50 px-3 py-2 text-xs text-slate-700">
-                            <div>{update.message}</div>
+                            {update.message && <p className="whitespace-pre-wrap">{update.message}</p>}
+                            {update.attachment && <TaskAttachmentLink taskId={taskId} attachment={update.attachment} />}
                             <div className="mt-1 text-[10px] text-slate-400">{update.employeeName || team.find((m) => m.employeeId === task.employeeId)?.name || task.employeeId} · {new Date(String(update.createdAt)).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' })}</div>
                           </div>
                         ))}
@@ -219,6 +413,100 @@ export default function ManagerDailyTasksPage() {
         {!tasks.length && <div className="p-8 text-center text-xs text-slate-500">No active tasks.</div>}
       </section></div>}
 
-    {tab === 'progress' && <section className="overflow-hidden rounded-2xl border border-orange-100 bg-white"><header className="flex items-center justify-between border-b border-orange-100 px-5 py-4"><div><h2 className="text-sm font-bold uppercase">Team Progress &amp; Reporting Consistency</h2><p className="text-xs text-slate-500">Click any intern to inspect recent daily work logs.</p></div><Link href="/manager/performance" className="text-xs font-semibold text-orange-600">View Performance Goals <ArrowUpRight className="inline h-3 w-3"/></Link></header>{team.map(member=>{const memberTasks=tasks.filter(t=>t.employeeId===member.employeeId);const done=memberTasks.filter(t=>t.status==='Done').length;const memberReports=history.filter(r=>r.employeeId===member.employeeId);const dates=new Set(memberReports.map(r=>r.date));const streak=calcStreak(dates,today);const missed=countMissed(dates,today);const isOpen=expanded===member.employeeId;return <div key={member.employeeId} className="border-b border-orange-100 last:border-0"><button onClick={()=>setExpanded(isOpen?null:member.employeeId)} className="grid w-full grid-cols-[1.2fr_1fr_auto_auto_auto_auto] items-center gap-4 px-5 py-4 text-left hover:bg-orange-50/40"><span><b className="block text-sm">{member.name}</b><small className="text-xs text-slate-500">{member.designation}</small></span><span className="text-xs">{done}/{memberTasks.length} tasks done <span className="ml-2 text-slate-400">{memberTasks.length?Math.round(done/memberTasks.length*100):0}%</span><span className="mt-1 block h-1.5 rounded-full bg-slate-100"><span className="block h-1.5 rounded-full bg-orange-600" style={{width:`${memberTasks.length?done/memberTasks.length*100:0}%`}}/></span></span><span className="text-xs font-semibold">🔥 {streak}d streak</span><span className={`text-xs ${missed ? 'font-semibold text-rose-600' : 'text-slate-400'}`}>{missed} missed (7d)</span><span className="text-xs text-orange-600">{memberReports.length} logs</span><span>⌄</span></button>{isOpen&&<div className="space-y-2 bg-orange-50/30 px-5 py-4">{memberReports.map(report=><div key={report._id} className="rounded-xl border border-orange-100 bg-white p-4 text-xs"><div className="flex justify-between"><b>{report.date}</b><span>{report.clockIn} – {report.clockOut} ({Number(report.hours).toFixed(1)} hrs) · {report.reviewStatus}</span></div><div className="mt-2">{report.taskUpdates.map(u=>`${u.taskTitle} (${u.status})${u.note?`: ${u.note}`:''}`).join(' · ')}</div>{report.extraWork.map(line=><div key={line} className="mt-1">• {line}</div>)}</div>)}{!memberReports.length&&<p className="text-xs text-slate-500">No work logs in the last 30 days.</p>}</div>}</div>})}</section>}
+    {tab === 'progress' && (
+      <section className="overflow-hidden rounded-2xl border border-orange-100 bg-white">
+        <header className="space-y-3 border-b border-orange-100 px-5 py-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h2 className="text-base font-bold text-slate-900">Team Progress</h2>
+            <Link href="/manager/performance" className="text-xs font-semibold text-orange-700">View Performance Goals <ArrowUpRight className="inline h-3 w-3" /></Link>
+          </div>
+          <div className="flex flex-wrap items-center gap-3">
+            <div role="group" aria-label="Progress period" className="inline-flex rounded-full bg-orange-50 p-1">
+              {(['today', 'week'] as const).map(period => (
+                <button key={period} type="button" aria-pressed={progressPeriod === period} onClick={() => setProgressPeriod(period)}
+                  className={`rounded-full px-4 py-1.5 text-xs font-semibold ${progressPeriod === period ? 'bg-white text-orange-800 shadow-sm' : 'text-slate-600'}`}>
+                  {period === 'today' ? 'Today' : 'This Week'}
+                </button>
+              ))}
+            </div>
+            {internFilter}
+            {progress && <span className="text-xs text-slate-500">Tasks due {progressPeriod === 'today' ? today : `${progress.weekStart} to ${today}`}</span>}
+          </div>
+          <p className="text-xs text-slate-500">Missing logs count past days with a recorded check-in, excluding approved leave.</p>
+        </header>
+        {progressError && <p role="alert" className="px-5 py-4 text-sm text-rose-700">Unable to load team progress. Switch tabs and try again.</p>}
+        {!progressError && !progress && <p role="status" className="px-5 py-4 text-sm text-slate-500">Loading team progress…</p>}
+        {!progressError && progress && visibleTeam.length === 0 && <p className="px-5 py-4 text-sm text-slate-500">No interns found.</p>}
+        {!progressError && progress && visibleTeam.map(member => {
+          const memberTasks = progressTasks.filter(task => task.employeeId === member.employeeId);
+          const done = memberTasks.filter(task => task.status === 'Done').length;
+          const percent = memberTasks.length ? Math.round(done / memberTasks.length * 100) : 0;
+          const memberReports = progress.reports.filter(report => report.employeeId === member.employeeId && report.date >= progressStart);
+          const missed = progress.missingLogs[member.employeeId] || 0;
+          const isOpen = expanded === member.employeeId;
+          const panelId = `team-progress-${member.employeeId}`;
+          return (
+            <div key={member.employeeId} className="border-b border-orange-100 last:border-0">
+              <button type="button" onClick={() => setExpanded(isOpen ? null : member.employeeId)} aria-expanded={isOpen} aria-controls={panelId}
+                className="grid w-full grid-cols-[1fr_auto] items-center gap-4 px-5 py-4 text-left hover:bg-orange-50/40 sm:grid-cols-[1fr_1fr_auto_auto]">
+                <span><b className="block text-sm text-slate-900">{member.name}</b><span className="text-xs text-slate-500">{member.designation}</span></span>
+                <span className="col-start-1 row-start-2 text-xs sm:col-start-auto sm:row-start-auto">
+                  {memberTasks.length > 0 ? (
+                    <>
+                      <span className="font-semibold text-slate-800">{done}/{memberTasks.length} Done <span className="ml-1 font-normal text-slate-500">{percent}%</span></span>
+                      <span className="mt-1.5 block h-1.5 overflow-hidden rounded-full bg-slate-100"><span className="block h-full rounded-full bg-orange-600" style={{ width: `${percent}%` }} /></span>
+                    </>
+                  ) : <span className="text-slate-500">{progressPeriod === 'today' ? 'No tasks due today' : 'No tasks due this week'}</span>}
+                </span>
+                <span className="col-start-1 row-start-3 text-xs sm:col-start-auto sm:row-start-auto">
+                  <span className="block text-slate-700">{memberReports.length} {memberReports.length === 1 ? 'work log' : 'work logs'} {progressPeriod === 'today' ? 'today' : 'this week'}</span>
+                  <span className={missed ? 'text-rose-700' : 'text-slate-500'}>{missed} missing in last 7 days</span>
+                </span>
+                <ChevronDown className={`col-start-2 row-start-1 h-4 w-4 text-slate-500 sm:col-start-auto sm:row-start-auto ${isOpen ? 'rotate-180' : ''}`} />
+              </button>
+              <div id={panelId} hidden={!isOpen} className="space-y-4 bg-orange-50/30 px-5 py-4">
+                {memberTasks.length > 0 && (
+                  <ul className="divide-y divide-orange-100 rounded-xl border border-orange-100 bg-white">
+                    {memberTasks.map(task => {
+                      const feedback = task.review?.managerComment || task.requestedChanges?.message;
+                      const note = taskNote(task);
+                      return (
+                        <li key={task._id} className="space-y-1 px-4 py-3 text-xs">
+                          <div className="flex flex-wrap justify-between gap-2"><b>{task.title}</b><span className="rounded-full bg-orange-50 px-2.5 py-1 font-semibold text-orange-800">{taskStatus(task)}</span></div>
+                          <p className="text-slate-500">Due {task.dueDate}</p>
+                          {note && <p className="whitespace-pre-wrap text-slate-700">{note}</p>}
+                          {task.isBlocked && task.blockerReason && <p className="text-rose-700">{task.blockerReason}</p>}
+                          {feedback && <p className="whitespace-pre-wrap text-orange-900"><b>Manager feedback</b> {feedback}</p>}
+                        </li>
+                      );
+                    })}
+                  </ul>
+                )}
+                <h3 className="text-xs font-bold text-slate-800">Clock-out work logs</h3>
+                {memberReports.length === 0 && <p className="text-xs text-slate-500">No work logs for this period.</p>}
+                {memberReports.map(report => (
+                  <article key={report._id} className="space-y-2 rounded-xl border border-orange-100 bg-white p-4 text-xs">
+                    <div className="flex flex-wrap justify-between gap-2">
+                      <b>{report.date}</b><span className="text-slate-600">{report.clockIn || '—'} – {report.clockOut || '—'} · {Number(report.hours || 0).toFixed(1)} hrs · {report.reviewStatus === 'REVIEWED' ? 'Reviewed' : 'Pending Review'}</span>
+                    </div>
+                    <ul className="divide-y divide-orange-50">
+                      {report.taskUpdates.map(item => (
+                        <li key={item.taskId} className="py-2">
+                          <div className="flex flex-wrap justify-between gap-2"><b>{item.taskTitle}</b><span>{item.status}</span></div>
+                          {item.note && <p className="mt-1 whitespace-pre-wrap text-slate-600">{item.note}</p>}
+                        </li>
+                      ))}
+                    </ul>
+                    {report.extraWork.length > 0 && <ul className="list-disc space-y-1 pl-4">{report.extraWork.map((line, index) => <li key={index}>{line}</li>)}</ul>}
+                    {report.blockers && <p className="text-rose-700">{report.blockers}</p>}
+                    {report.managerComment && <p className="whitespace-pre-wrap text-orange-900"><b>Manager feedback</b> {report.managerComment}</p>}
+                  </article>
+                ))}
+              </div>
+            </div>
+          );
+        })}
+      </section>
+    )}
   </div>;
 }

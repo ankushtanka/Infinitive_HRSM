@@ -39,7 +39,7 @@ export function ClockOutReportDialog({ open, onClose, onSuccess, isEditing = fal
         setTaskUpdates(
           list.map((t) => {
             const prev = existing?.taskUpdates?.find((u: TaskUpdateItem) => u.taskId === String(t._id));
-            return { taskId: String(t._id), taskTitle: t.title, status: prev?.status ?? t.status, note: prev?.note ?? '' };
+            return { taskId: String(t._id), taskTitle: t.title, status: t.status, note: prev?.note ?? '' };
           })
         );
         setExtraWork(existing?.extraWork?.length ? existing.extraWork : ['']);

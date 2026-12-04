@@ -58,6 +58,7 @@ const managerNavSections: NavSection[] = [
     category: 'PEOPLE',
     items: [
       { name: 'My Team', href: '/manager/team', icon: Users },
+      { name: 'Daily Tasks', href: '/manager/daily-tasks', icon: ClipboardList },
       { name: 'Team Reminders', href: '/manager/reminders', icon: Bell },
     ],
   },
@@ -84,7 +85,6 @@ const managerNavSections: NavSection[] = [
   {
     category: 'DEVELOPMENT',
     items: [
-      { name: 'Daily Tasks', href: '/manager/daily-tasks', icon: ClipboardList },
       { name: 'Performance', href: '/manager/performance', icon: TrendingUp },
       { name: 'My Assets', href: '/manager/assets', icon: Laptop },
     ],

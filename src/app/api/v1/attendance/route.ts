@@ -18,6 +18,7 @@ import {
 import { startAttendanceAlertsCronJob } from '@/jobs/attendanceAlertsJob';
 import { parseGeo } from '@/lib/geo';
 import { sendEmail } from '@/lib/mailer';
+import { applyWorkReportTaskUpdates } from '@/lib/taskReviews';
 import { validateWorkReportPayload, type TaskUpdateItem } from '@/types/dailyTasks';
 import { isInternRecord } from '@/lib/employmentType';
 import { getShiftTimeSlots } from '@/lib/leaveUtils';
@@ -561,14 +562,9 @@ export async function POST(req: NextRequest) {
           { upsert: true }
         );
 
-        for (const item of submittedTaskUpdates) {
-          if (ObjectId.isValid(item.taskId)) {
-            await db.collection('daily_tasks').updateOne(
-              { _id: new ObjectId(item.taskId), organizationId: orgId, employeeId: targetEmpId },
-              { $set: { status: item.status, updatedAt: now } }
-            );
-          }
-        }
+        await applyWorkReportTaskUpdates(db, submittedTaskUpdates, {
+          organizationId: orgId, employeeId: targetEmpId, userId: auth.userId, name: empName,
+        }, now);
 
         if (managerId) {
           await db.collection('notifications').insertOne({

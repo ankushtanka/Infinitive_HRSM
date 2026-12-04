@@ -129,6 +129,16 @@ export async function sendEmail({
   text,
   attachments,
 }: SendMailOptions): Promise<MailDispatchResult> {
+  const recipient = to.trim().toLowerCase();
+  // Temporarily suppress SMTP delivery while the manager account uses a demo address.
+  if (recipient === 'manager@organization.com') {
+    return {
+      success: false,
+      provider: 'Gmail_SMTP',
+      error: 'Email delivery is temporarily disabled for the demo manager account.',
+    };
+  }
+
   const config = validateGmailConfig();
   if (!config.valid) {
     const logMsg = `Gmail SMTP credentials not configured. Missing: ${config.missing.join(', ')}`;
@@ -160,7 +170,7 @@ export async function sendEmail({
 
     const info = await transporter.sendMail({
       from: fromHeader,
-      to: to.trim().toLowerCase(),
+      to: recipient,
       subject,
       html,
       text,

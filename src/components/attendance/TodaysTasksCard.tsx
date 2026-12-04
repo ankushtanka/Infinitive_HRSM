@@ -1,9 +1,11 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
+import Link from 'next/link';
 import { CheckCircle2, ClipboardList, Repeat } from 'lucide-react';
 import { getISTDateString } from '@/lib/dateUtils';
 import type { DailyTask, TaskStatus } from '@/types/dailyTasks';
+import { TaskAttachmentPreview } from '@/components/tasks/TaskAttachment';
 
 type TaskRow = DailyTask & { assignedByName?: string };
 const PRIORITY_STYLE: Record<string, string> = {
@@ -23,7 +25,11 @@ export function TodaysTasksCard({ refreshKey = 0 }: { refreshKey?: number }) {
       setTasks(json.success ? json.data : []);
     } catch { setTasks([]); }
   }, []);
-  useEffect(() => { load(); }, [load, refreshKey]);
+  useEffect(() => {
+    load();
+    window.addEventListener('focus', load);
+    return () => window.removeEventListener('focus', load);
+  }, [load, refreshKey]);
 
   const changeStatus = async (task: TaskRow, status: TaskStatus) => {
     const previous = tasks;
@@ -64,6 +70,13 @@ export function TodaysTasksCard({ refreshKey = 0 }: { refreshKey?: number }) {
                   )}
                 </div>
                 {task.description && <p className="text-xs text-slate-500">{task.description}</p>}
+                {task.attachment && (
+                  <div className="space-y-1">
+                    <p className="text-xs font-medium text-slate-600">Assignment attachment</p>
+                    <TaskAttachmentPreview taskId={task._id} attachment={task.attachment} />
+                  </div>
+                )}
+                {task._id && <Link href={`/employee/daily-tasks?attach=${encodeURIComponent(task._id)}`} className="inline-flex py-1 text-xs font-semibold text-orange-700 hover:underline">Attach proof</Link>}
                 <div className="text-[11px] text-slate-400">Due: {task.dueDate} · Assigned by {task.assignedByName || 'Manager'}</div>
               </div>
               <select
