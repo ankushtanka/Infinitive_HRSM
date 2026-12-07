@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getISTDateString } from '@/lib/dateUtils';
 import { connectToDatabase } from '@/lib/mongodb';import { getAuthContext, checkPermissions } from '@/lib/auth';
 import { logAuditEvent } from '@/lib/audit';
-import { generateNumericOTP, hashToken, hashPassword, generateSecureToken } from '@/lib/cryptoAuth';
+import { generateNumericOTP, hashToken, hashPassword } from '@/lib/cryptoAuth';
 import { sendOtpEmail } from '@/lib/email';
 import { generateNextEmployeeId, generateNextInternId } from '@/lib/employeeId';
 import { isInternRole } from '@/lib/roleUtils';
@@ -281,6 +281,7 @@ export async function POST(req: NextRequest) {
         employmentType,
         ...(internship ? { internship } : {}),
         managerId: validatedManagerId,
+        reportingTo: validatedManagerId,
         avatar: body.avatar || 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=100&auto=format&fit=crop&q=80',
         updatedAt: now,
       };
@@ -293,8 +294,7 @@ export async function POST(req: NextRequest) {
       isEmployeeSaved = true;
 
       // Create user record in users collection with emailVerified: false & PENDING_VERIFICATION
-      const rawPass = body.password || generateSecureToken(12);
-      const { formatted, salt } = hashPassword(rawPass);
+      const credentials = body.password ? hashPassword(body.password) : null;
       const userDoc = {
         id: `usr-${employeeId.toLowerCase()}`,
         employeeId,
@@ -305,8 +305,7 @@ export async function POST(req: NextRequest) {
         organizationId: orgId,
         department: employeeDoc.department,
         designation: employeeDoc.designation,
-        passwordHash: formatted,
-        salt,
+        ...(credentials ? { passwordHash: credentials.formatted, salt: credentials.salt } : {}),
         status: 'PENDING_VERIFICATION',
         emailVerified: false,
         emailVerificationStatus: 'PENDING_VERIFICATION',

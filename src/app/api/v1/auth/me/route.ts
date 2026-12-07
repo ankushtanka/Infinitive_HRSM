@@ -95,7 +95,7 @@ export async function GET(request: NextRequest) {
         postalCode: userDoc?.postalCode || empDoc?.postalCode || '',
         emergencyContact: userDoc?.emergencyContact || empDoc?.emergencyContact || '',
         status: userDoc?.status || empDoc?.status || 'Active',
-        managerName: empDoc?.managerName || empDoc?.reportingToName || resolvedManagerName,
+        managerName: resolvedManagerName || empDoc?.managerName || empDoc?.reportingToName,
         joiningDate: empDoc?.joiningDate || empDoc?.dateOfJoining || '',
         employmentType: empDoc?.employmentType || 'Full-Time',
         workLocation: empDoc?.workLocation || 'Headquarters',

@@ -29,10 +29,12 @@ export async function readTaskRequest(request: Request): Promise<{ body: any; fi
   }
 }
 
-export async function saveTaskAttachment(file: File, organizationId: string): Promise<{ attachment: TaskAttachment } | { error: string; status: number }> {
+export async function saveTaskAttachment(file: File, organizationId: string, options?: { allowWordDocument?: boolean }): Promise<{ attachment: TaskAttachment } | { error: string; status: number }> {
   const extension = file.name.match(/\.[a-z0-9]+$/i)?.[0].toLowerCase() || '';
-  const mimeType = mimeTypes[extension];
-  if (!mimeType) return { error: 'Choose a PNG, JPG, WebP, or PDF file.', status: 400 };
+  const mimeType = extension === '.docx' && options?.allowWordDocument
+    ? 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+    : mimeTypes[extension];
+  if (!mimeType) return { error: options?.allowWordDocument ? 'Choose a DOCX, PDF, PNG, JPG, or WebP file.' : 'Choose a PNG, JPG, WebP, or PDF file.', status: 400 };
   if (!file.size || file.size > TASK_ATTACHMENT_MAX_BYTES) {
     return { error: 'Choose a file between 1 byte and 3 MB.', status: 400 };
   }

@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { connectToDatabase } from '@/lib/mongodb';
 import { getAuthContext, checkPermissions } from '@/lib/auth';
 import { logAuditEvent } from '@/lib/audit';
-import { generateNumericOTP, hashToken, hashPassword } from '@/lib/cryptoAuth';
+import { generateNumericOTP, hashToken } from '@/lib/cryptoAuth';
 import { sendOtpEmail } from '@/lib/email';
 import { generateNextEmployeeId, generateNextSuperAdminId } from '@/lib/employeeId';
 import { ObjectId } from 'mongodb';
@@ -216,7 +216,7 @@ export async function GET(req: NextRequest) {
           role: u.role || 'EMPLOYEE',
           department: empDoc?.department || u.department || 'General',
           designation: empDoc?.designation || u.designation || 'Staff',
-          managerId: empDoc?.managerId || '',
+          managerId: empDoc?.managerId || empDoc?.reportingTo || '',
           joiningDate: empDoc?.joiningDate || '',
           employmentType: empDoc?.employmentType || 'Full-time',
           organizationId: uOrgId,
@@ -499,6 +499,7 @@ export async function POST(req: NextRequest) {
       joiningDate: joiningDate || now.toISOString().split('T')[0],
       location: location?.trim() || 'Headquarters',
       managerId: validatedManagerId,
+      reportingTo: validatedManagerId,
       avatar: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=100&auto=format&fit=crop&q=80',
       emailVerified: false,
       emailVerificationStatus: 'PENDING_VERIFICATION',
@@ -512,8 +513,6 @@ export async function POST(req: NextRequest) {
     );
 
     // 7. Role-Based Account Creation: Create User Account in PENDING_VERIFICATION state
-    const tempPass = `TempInv_${Date.now()}`;
-    const { formatted, salt } = hashPassword(tempPass);
     const userDoc = {
       id: `usr-${employeeId.toLowerCase()}`,
       employeeId,
@@ -525,8 +524,6 @@ export async function POST(req: NextRequest) {
       department: employeeDoc.department,
       designation: employeeDoc.designation,
       phone: employeeDoc.phone,
-      passwordHash: formatted,
-      salt,
       status: 'PENDING_VERIFICATION',
       emailVerified: false,
       emailVerificationStatus: 'PENDING_VERIFICATION',

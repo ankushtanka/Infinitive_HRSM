@@ -1,3 +1,4 @@
+import { getTaskReportingManager } from '@/lib/taskReporting';
 import { ObjectId, type Db, type Document, type UpdateFilter } from 'mongodb';
 import { getISTDateString } from '@/lib/dateUtils';
 import { createNotification } from '@/lib/notifications/notificationService';
@@ -49,14 +50,8 @@ export async function updateEmployeeTask(
   }
 
   try {
-    const employee = await db.collection('employees').findOne({
-      organizationId: owner.organizationId,
-      $or: [{ employeeId: owner.employeeId }, { userId: owner.userId }],
-    }, { projection: { managerId: 1, reportingTo: 1 } });
-    const managerIds = new Set([employee?.managerId, employee?.reportingTo].filter(
-      (id): id is string => typeof id === 'string' && Boolean(id.trim()),
-    ));
-    await Promise.all([...managerIds].map(recipientId => createNotification({
+    const recipientId = await getTaskReportingManager(db, owner.organizationId, owner.employeeId, owner.userId);
+    if (recipientId) await createNotification({
       organizationId: owner.organizationId,
       recipientType: 'MANAGER',
       recipientId,
@@ -66,7 +61,7 @@ export async function updateEmployeeTask(
       title: 'Task ready for review',
       message: `${owner.name || 'Your team member'} completed "${completedTask.title}".`,
       actionUrl: '/manager/daily-tasks',
-    })));
+    });
   } catch (error) {
     console.error('Failed to send task review notification', error);
   }

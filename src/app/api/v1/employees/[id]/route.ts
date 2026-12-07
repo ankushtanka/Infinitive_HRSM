@@ -200,6 +200,9 @@ async function updateEmployeeHandler(req: NextRequest, { params }: { params: { i
         updateDoc[field] = typeof body[field] === 'string' ? body[field].trim() : body[field];
       }
     }
+    if (typeof body.managerId === 'string') {
+      updateDoc.reportingTo = requestedManagerId;
+    }
 
     // Input Format Validations (Salary, PAN, Aadhaar, IFSC)
     if (body.salary !== undefined && body.salary !== null && body.salary !== '') {

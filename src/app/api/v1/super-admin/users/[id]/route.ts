@@ -83,7 +83,7 @@ export async function GET(req: NextRequest, { params }: { params: { id: string }
       role: userDoc.role || 'EMPLOYEE',
       department: empDoc?.department || userDoc.department || 'General',
       designation: empDoc?.designation || userDoc.designation || 'Staff',
-      managerId: empDoc?.managerId || '',
+      managerId: empDoc?.managerId || empDoc?.reportingTo || '',
       joiningDate: empDoc?.joiningDate || '',
       employmentType: empDoc?.employmentType || 'Full-time',
       organizationId: userDoc.organizationId || 'org-default',
@@ -271,8 +271,10 @@ export async function PATCH(req: NextRequest, { params }: { params: { id: string
           );
         }
         empUpdateFields.managerId = cleanMgr;
+        empUpdateFields.reportingTo = cleanMgr;
       } else {
         empUpdateFields.managerId = '';
+        empUpdateFields.reportingTo = '';
       }
     }
 

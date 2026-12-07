@@ -61,6 +61,7 @@ const adminNavSections: NavSection[] = [
     items: [
       { name: 'Dashboard', href: '/admin/dashboard', icon: LayoutDashboard },
       { name: 'Approval Center', href: '/admin/approvals', icon: CheckSquare },
+      { name: 'Work Reviews', href: '/admin/work-reviews', icon: CheckSquare },
     ],
   },
   {

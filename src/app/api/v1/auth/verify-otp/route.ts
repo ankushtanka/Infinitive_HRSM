@@ -217,7 +217,7 @@ export async function POST(req: NextRequest) {
     const empId = userDoc.employeeId || (
       isSuperAdmin ? 'SUP0001' :
       normalizedRole === 'ADMIN' ? 'EMP9201' :
-      normalizedRole === 'MANAGER' ? 'MGR1001' :
+      normalizedRole === 'MANAGER' ? (userDoc.id || userDoc._id.toString()) :
       'EMP1001'
     );
     const orgId = userDoc.organizationId || 'org-default';

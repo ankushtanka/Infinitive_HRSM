@@ -58,21 +58,21 @@ export async function GET(req: NextRequest) {
       empDoc?.employeeId ||
       userDoc?.employeeId ||
       auth.employeeId ||
-      'MGR1001';
+      '';
 
     const department =
       empDoc?.department ||
       userDoc?.department ||
-      'Engineering & IT';
+      '';
 
     const designation =
       empDoc?.designation ||
       userDoc?.designation ||
-      'Engineering Manager';
+      '';
 
     const phone = userDoc?.phone || empDoc?.phone || '';
     const avatar = userDoc?.avatar || empDoc?.avatar || empDoc?.photoUrl || DEFAULT_AVATAR;
-    const joiningDate = empDoc?.joiningDate || userDoc?.joiningDate || '2024-08-01';
+    const joiningDate = empDoc?.joiningDate || userDoc?.joiningDate || '';
     const status = empDoc?.status || userDoc?.status || 'Active';
 
     // 3. User-specific notification preferences
@@ -281,10 +281,10 @@ export async function PATCH(req: NextRequest) {
             name: finalSavedName,
             phone: finalSavedPhone,
             userId: updatedUserDoc?.userId || updatedUserDoc?.id || auth.userId,
-            employeeId: updatedUserDoc?.employeeId || auth.employeeId || 'MGR1001',
+            employeeId: updatedUserDoc?.employeeId || auth.employeeId || '',
             email: updatedUserDoc?.email || cleanEmail,
-            department: updatedUserDoc?.department || 'Engineering & IT',
-            designation: updatedUserDoc?.designation || 'Engineering Manager',
+            department: updatedUserDoc?.department || '',
+            designation: updatedUserDoc?.designation || '',
             avatar: updatedUserDoc?.avatar || DEFAULT_AVATAR,
             status: updatedUserDoc?.status || 'Active',
             role: updatedUserDoc?.role || auth.role || 'MANAGER',

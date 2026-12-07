@@ -1,12 +1,14 @@
 ﻿'use client';
 
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { Suspense, useState, useEffect, useCallback, useRef } from 'react';
+import { useSearchParams } from 'next/navigation';
 import { AuthGuard } from '@/components/auth/AuthGuard';
 import { AdminLayout } from '@/components/layout/AdminLayout';
 import { ClockOutReportDialog } from '@/components/attendance/ClockOutReportDialog';
 import { fetchInternPolicy } from '@/components/interns/InternPolicyCard';
 import { getISTDateString } from '@/lib/dateUtils';
 import { TASK_ATTACHMENT_MAX_BYTES, type TaskAttachment, type TaskChangeRequest, type TaskProgressUpdate, type TaskReview } from '@/types/dailyTasks';
+import { TaskProgressReplies } from '@/components/tasks/TaskProgressReplies';
 import { TaskAttachmentInput, TaskAttachmentLink, TaskAttachmentPreview, taskRequestBody } from '@/components/tasks/TaskAttachment';
 import {
   CheckSquare,
@@ -65,6 +67,15 @@ const ALLOWED_ROLES = [
 ];
 
 export default function EmployeeDailyTasksPage() {
+  return <Suspense fallback={<p role="status">Loading daily tasks…</p>}><EmployeeDailyTasks /></Suspense>;
+}
+
+function EmployeeDailyTasks() {
+  const searchParams = useSearchParams();
+  const linkedTaskId = searchParams.get('attach');
+  const linkedDate = searchParams.get('date');
+  const linkedUpdate = searchParams.get('update');
+  const linkedReply = searchParams.get('reply');
   const todayStr = getISTDateString ? getISTDateString() : new Date().toISOString().split('T')[0];
   const [selectedDate, setSelectedDate] = useState<string>(todayStr);
   const [tasks, setTasks] = useState<DailyTask[]>([]);
@@ -91,14 +102,18 @@ export default function EmployeeDailyTasksPage() {
   const [newPriority, setNewPriority] = useState<'low' | 'medium' | 'high'>('medium');
   const [newEstHours, setNewEstHours] = useState('1');
   const [submitting, setSubmitting] = useState(false);
+  const taskRequest = useRef(0);
+  const lastScrolledLink = useRef('');
 
   const fetchTasks = useCallback(async (showLoading = true) => {
+    const requestId = ++taskRequest.current;
     try {
       if (showLoading) setLoading(true);
       const params = new URLSearchParams({ date: selectedDate });
       if (selectedDate === todayStr) params.set('includeOverdue', '1');
       const res = await fetch(`/api/v1/tasks?${params.toString()}`, { cache: 'no-store' });
       const data = await res.json();
+      if (requestId !== taskRequest.current) return;
       if (data.success && Array.isArray(data.data)) {
         setTasks(data.data.map((task: any) => ({
           ...task,
@@ -113,13 +128,13 @@ export default function EmployeeDailyTasksPage() {
     } catch (err) {
       console.error('Failed to load daily tasks', err);
     } finally {
-      if (showLoading) setLoading(false);
+      if (requestId === taskRequest.current) setLoading(false);
     }
   }, [selectedDate, todayStr]);
 
   useEffect(() => {
     fetchTasks();
-  }, [fetchTasks]);
+  }, [fetchTasks, linkedReply]);
 
   useEffect(() => {
     // Closing the native file picker can refocus the page. Keep its form mounted.
@@ -129,14 +144,25 @@ export default function EmployeeDailyTasksPage() {
   }, [expandedTaskId, fetchTasks]);
 
   useEffect(() => {
-    const taskId = new URLSearchParams(window.location.search).get('attach');
-    if (taskId) setExpandedTaskId(taskId);
-  }, []);
+    if (!linkedTaskId) return;
+    if (linkedDate && /^\d{4}-\d{2}-\d{2}$/.test(linkedDate)) setSelectedDate(linkedDate);
+    setFilter('all');
+    setSearchQuery('');
+    setExpandedTaskId(linkedTaskId);
+  }, [linkedTaskId, linkedDate, linkedReply]);
 
   useEffect(() => {
-    if (loading || !expandedTaskId || new URLSearchParams(window.location.search).get('attach') !== expandedTaskId) return;
-    document.getElementById(`task-controls-${expandedTaskId}`)?.scrollIntoView({ block: 'center' });
-  }, [expandedTaskId, loading]);
+    if (loading || !expandedTaskId || linkedTaskId !== expandedTaskId) return;
+    const key = `${linkedTaskId}:${linkedUpdate}:${linkedReply}`;
+    if (lastScrolledLink.current === key) return;
+    const target = linkedUpdate === null
+      ? document.getElementById(`task-controls-${expandedTaskId}`)
+      : document.getElementById(`task-update-${expandedTaskId}-${linkedUpdate}`);
+    if (target) {
+      target.scrollIntoView({ block: 'center' });
+      lastScrolledLink.current = key;
+    }
+  }, [expandedTaskId, linkedTaskId, linkedUpdate, linkedReply, loading, tasks]);
 
   const fetchWorkLogs = useCallback(() => {
     return fetch('/api/v1/work-reports?limit=30', { cache: 'no-store' })
@@ -440,7 +466,7 @@ export default function EmployeeDailyTasksPage() {
                           onClick={() => setExpandedTaskId(isExpanded ? null : taskId)}
                           className="inline-flex min-h-9 items-center gap-1 rounded-full border border-orange-200 bg-white px-3 text-xs font-semibold text-orange-800 hover:bg-orange-50"
                         >
-                          {isExpanded ? 'Hide updates' : 'Attach proof'}
+                          {isExpanded ? 'Hide updates' : 'View updates'}
                           {isExpanded ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
                         </button>
                       </div>
@@ -492,12 +518,19 @@ export default function EmployeeDailyTasksPage() {
                           </div>
                           {taskFeedback[taskId] && <p className="text-xs font-medium text-slate-700" role="status">{taskFeedback[taskId]}</p>}
                         </form>
-                        {submittedFiles.slice(0, -1).map((update, index) => (
-                          <div key={update.attachment?.fileId || index} className="space-y-1 text-xs text-slate-600">
-                            {update.message && <p>{update.message}</p>}
-                            <TaskAttachmentLink taskId={taskId} attachment={update.attachment} />
-                          </div>
-                        ))}
+                        {!!task.progressUpdates?.length && (
+                          <section className="space-y-2">
+                            <h3 className="text-xs font-semibold text-slate-700">Progress updates</h3>
+                            {task.progressUpdates.map((update, index) => (
+                              <div key={index} id={`task-update-${taskId}-${index}`} className="space-y-1 rounded-lg bg-slate-50 p-3 text-xs text-slate-700">
+                                {update.message && <p className="whitespace-pre-wrap break-words">{update.message}</p>}
+                                <TaskAttachmentLink taskId={taskId} attachment={update.attachment} />
+                                <p className="text-[11px] text-slate-600">{update.employeeName || 'You'} · {new Date(update.createdAt).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' })}</p>
+                                <TaskProgressReplies taskId={taskId} replies={update.replies} />
+                              </div>
+                            ))}
+                          </section>
+                        )}
 
                         <div className="rounded-xl border border-rose-100 bg-rose-50/40 p-3">
                           {task.isBlocked ? (

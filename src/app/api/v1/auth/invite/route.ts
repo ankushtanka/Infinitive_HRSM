@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { connectToDatabase } from '@/lib/mongodb';
 import { getAuthContext, checkPermissions } from '@/lib/auth';
 import { logAuditEvent } from '@/lib/audit';
-import { generateNumericOTP, hashToken, hashPassword } from '@/lib/cryptoAuth';
+import { generateNumericOTP, hashToken } from '@/lib/cryptoAuth';
 import { sendOtpEmail } from '@/lib/email';
 import { generateNextEmployeeId } from '@/lib/employeeId';
 
@@ -117,8 +117,6 @@ export async function POST(req: NextRequest) {
     );
 
     // Initial user doc in PENDING_VERIFICATION state
-    const tempPass = `TempInv_${Date.now()}`;
-    const { formatted, salt } = hashPassword(tempPass);
     const userDoc = {
       id: `usr-${employeeId.toLowerCase()}`,
       employeeId,
@@ -129,8 +127,6 @@ export async function POST(req: NextRequest) {
       organizationId: orgId,
       department: employeeDoc.department,
       designation: employeeDoc.designation,
-      passwordHash: formatted,
-      salt,
       status: 'PENDING_VERIFICATION',
       emailVerified: false,
       emailVerificationStatus: 'PENDING_VERIFICATION',

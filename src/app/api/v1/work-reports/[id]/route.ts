@@ -1,3 +1,4 @@
+import { getUnassignedTaskEmployees, unassignedReviewRoles } from '@/lib/taskReporting';
 import { NextRequest, NextResponse } from 'next/server';
 import { ObjectId } from 'mongodb';
 import { connectToDatabase } from '@/lib/mongodb';
@@ -17,7 +18,13 @@ export async function PATCH(req: NextRequest, { params }: { params: { id: string
   const body = await req.json();
   const { db } = await connectToDatabase();
   const filter: Record<string, any> = { _id: new ObjectId(params.id), organizationId: auth.organizationId };
-  if (auth.role === 'MANAGER') {
+  if (new URL(req.url).searchParams.get('unassignedReview') === '1') {
+    const access = checkPermissions(auth, [...unassignedReviewRoles]);
+    if (!access.isAllowed) return NextResponse.json({ success: false, message: access.message }, { status: access.statusCode });
+    const employees = await getUnassignedTaskEmployees(db, auth.organizationId);
+    filter.employeeId = { $in: employees.map(employee => employee.employeeId || String(employee._id)) };
+    filter.reviewStatus = { $ne: 'REVIEWED' };
+  } else if (auth.role === 'MANAGER') {
     const managerId = auth.employeeId || auth.userId;
     const members = await db.collection('employees').find(
       { organizationId: auth.organizationId, $or: [{ managerId }, { reportingTo: managerId }] },

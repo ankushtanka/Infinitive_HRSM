@@ -61,6 +61,15 @@ export interface TaskProgressUpdate {
   createdAt: Date | string;
   employeeId?: string;
   employeeName?: string;
+  replies?: TaskProgressReply[];
+}
+
+export interface TaskProgressReply {
+  id: string;
+  message: string;
+  attachment?: TaskAttachment;
+  managerName: string;
+  createdAt: Date | string;
 }
 
 export interface DailyWorkReport {

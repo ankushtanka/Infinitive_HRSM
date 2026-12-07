@@ -1,3 +1,4 @@
+import { getUnassignedTaskEmployees, unassignedReviewRoles } from '@/lib/taskReporting';
 import { NextRequest, NextResponse } from 'next/server';
 import { connectToDatabase } from '@/lib/mongodb';
 import { getAuthContext, checkPermissions } from '@/lib/auth';
@@ -35,25 +36,31 @@ export async function GET(req: NextRequest) {
     const today = getISTDateString();
     const monday = new Date(`${today}T00:00:00Z`);
     monday.setUTCDate(monday.getUTCDate() - ((monday.getUTCDay() + 6) % 7));
-    const weekStart = monday.toISOString().slice(0, 10);
-    const lastWeek = new Date(`${today}T00:00:00Z`);
-    lastWeek.setUTCDate(lastWeek.getUTCDate() - 7);
-    const reportingStart = lastWeek.toISOString().slice(0, 10);
+    const period = searchParams.get('period') || 'week';
+    if (!['today', 'week', 'lastWeek'].includes(period)) {
+      return NextResponse.json({ success: false, message: 'Invalid team progress period.' }, { status: 400 });
+    }
+    const lastMonday = new Date(monday.getTime() - 7 * 86400000);
+    const lastSunday = new Date(monday.getTime() - 86400000);
+    const start = period === 'today' ? today : (period === 'lastWeek' ? lastMonday : monday).toISOString().slice(0, 10);
+    const end = period === 'lastWeek' ? lastSunday.toISOString().slice(0, 10) : today;
+    const range = { $gte: start, $lte: end };
     const teamIds = await getManagerTeamIds(db, auth.organizationId, auth.employeeId || auth.userId);
     const scope = { organizationId: auth.organizationId, employeeId: { $in: teamIds } };
     const [tasks, reports, attendance, leaves, employees] = await Promise.all([
       db.collection('daily_tasks').find({
         ...scope,
         $or: [
-          { recurrenceDate: { $gte: weekStart, $lte: today } },
-          { recurrence: { $ne: 'Daily' }, dueDate: { $gte: weekStart, $lte: today } },
+          { recurrenceDate: range },
+          { recurrence: { $ne: 'Daily' }, dueDate: range },
+          { status: 'Done', 'review.completedDate': range },
         ],
       }).sort({ dueDate: -1, createdAt: -1 }).toArray(),
-      db.collection('daily_work_reports').find({ ...scope, date: { $gte: reportingStart, $lte: today } })
+      db.collection('daily_work_reports').find({ ...scope, date: range })
         .sort({ date: -1 }).toArray(),
       db.collection('attendance').find({
         ...scope,
-        date: { $gte: reportingStart, $lt: today },
+        date: { ...range, $lt: today },
       }, { projection: { employeeId: 1, date: 1, checkIn: 1, checkInTime: 1, clockIn: 1 } }).toArray(),
       db.collection('leaves').find({
         ...scope,
@@ -86,7 +93,7 @@ export async function GET(req: NextRequest) {
     const missingLogs = Object.fromEntries(Object.entries(expectedDates).map(([id, dates]) => [
       id, [...dates].filter(day => !submitted.has(`${id}:${day}`)).length,
     ]));
-    return NextResponse.json({ success: true, data: { tasks, reports, weekStart, missingLogs } });
+    return NextResponse.json({ success: true, data: { tasks, reports, start, end, missingLogs } });
   }
   if (date && /^\d{4}-\d{2}-\d{2}$/.test(date)) query.date = date;
   else if ((from && /^\d{4}-\d{2}-\d{2}$/.test(from)) || (to && /^\d{4}-\d{2}-\d{2}$/.test(to))) {
@@ -95,7 +102,13 @@ export async function GET(req: NextRequest) {
       ...(to && /^\d{4}-\d{2}-\d{2}$/.test(to) ? { $lte: to } : {}),
     };
   }
-  if (auth.role === 'EMPLOYEE') query.employeeId = auth.employeeId || auth.userId;
+  if (searchParams.get('unassignedReview') === '1') {
+    const access = checkPermissions(auth, [...unassignedReviewRoles]);
+    if (!access.isAllowed) return NextResponse.json({ success: false, message: access.message }, { status: access.statusCode });
+    const employees = await getUnassignedTaskEmployees(db, auth.organizationId);
+    query.employeeId = { $in: employees.map(employee => employee.employeeId || String(employee._id)) };
+    query.reviewStatus = { $ne: 'REVIEWED' };
+  } else if (auth.role === 'EMPLOYEE') query.employeeId = auth.employeeId || auth.userId;
   else if (auth.role === 'MANAGER') {
     const ids = await getManagerTeamIds(db, auth.organizationId, auth.employeeId || auth.userId);
     query.employeeId = employeeId && ids.includes(employeeId) ? employeeId : { $in: ids };

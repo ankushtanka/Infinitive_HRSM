@@ -1,6 +1,8 @@
 'use client';
 
-import React, { useState, useEffect, useCallback, useMemo } from 'react';
+import { AccountPasswordForm } from '@/components/auth/AccountPasswordForm';
+
+import React, { useState, useEffect, useCallback } from 'react';
 import { AuthGuard } from '@/components/auth/AuthGuard';
 import { AdminLayout } from '@/components/layout/AdminLayout';
 import { useAuthStore } from '@/store/authStore';
@@ -11,8 +13,6 @@ import {
   CheckCircle2,
   AlertCircle,
   RefreshCw,
-  Eye,
-  EyeOff,
   User,
   Building2,
   Mail,
@@ -50,17 +50,6 @@ export default function EmployeeSettingsPage() {
   const [profileData, setProfileData] = useState<any>(null);
   const [isPhotoUploading, setIsPhotoUploading] = useState(false);
   const [isPhotoRemoving, setIsPhotoRemoving] = useState(false);
-
-  // Password & Security State
-  const [currentPassword, setCurrentPassword] = useState('');
-  const [newPassword, setNewPassword] = useState('');
-  const [confirmPassword, setConfirmPassword] = useState('');
-  const [showCurrentPassword, setShowCurrentPassword] = useState(false);
-  const [showNewPassword, setShowNewPassword] = useState(false);
-  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
-  const [isUpdatingPassword, setIsUpdatingPassword] = useState(false);
-  const [passwordSuccessMsg, setPasswordSuccessMsg] = useState<string | null>(null);
-  const [passwordErrorMsg, setPasswordErrorMsg] = useState<string | null>(null);
 
   // Sessions State
   const [sessions, setSessions] = useState<ActiveSession[]>([]);
@@ -204,52 +193,6 @@ export default function EmployeeSettingsPage() {
     }
   };
 
-  // Change Password Submission
-  const handlePasswordChange = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setPasswordSuccessMsg(null);
-    setPasswordErrorMsg(null);
-
-    if (!currentPassword) {
-      setPasswordErrorMsg('Please enter your current password.');
-      return;
-    }
-
-    if (newPassword !== confirmPassword) {
-      setPasswordErrorMsg('New password and confirmation password do not match.');
-      return;
-    }
-
-    if (newPassword.length < 6) {
-      setPasswordErrorMsg('New password must be at least 6 characters long.');
-      return;
-    }
-
-    setIsUpdatingPassword(true);
-    try {
-      const res = await fetch('/api/v1/auth/change-password', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ currentPassword, newPassword }),
-      });
-
-      const data = await res.json();
-      if (res.ok && data.success) {
-        setPasswordSuccessMsg(data.message || 'Your password has been changed successfully.');
-        setCurrentPassword('');
-        setNewPassword('');
-        setConfirmPassword('');
-      } else {
-        setPasswordErrorMsg(data.message || 'Failed to update password. Please check your current password.');
-      }
-    } catch (err: any) {
-      console.error('Error changing password:', err);
-      setPasswordErrorMsg('A network error occurred while updating password.');
-    } finally {
-      setIsUpdatingPassword(false);
-    }
-  };
-
   // Revoke Session Action
   const handleRevokeSession = async (sessionId: string) => {
     if (!confirm('Are you sure you want to log out this active device session?')) return;
@@ -274,22 +217,6 @@ export default function EmployeeSettingsPage() {
       setRevokingSessionId(null);
     }
   };
-
-  // Password Strength Calculation
-  const passwordStrength = useMemo(() => {
-    if (!newPassword) return { score: 0, label: 'None', color: 'bg-slate-200' };
-    let score = 0;
-    if (newPassword.length >= 6) score += 1;
-    if (newPassword.length >= 10) score += 1;
-    if (/[A-Z]/.test(newPassword)) score += 1;
-    if (/[0-9]/.test(newPassword)) score += 1;
-    if (/[^A-Za-z0-9]/.test(newPassword)) score += 1;
-
-    if (score <= 2) return { score: 25, label: 'Weak', color: 'bg-rose-500' };
-    if (score === 3) return { score: 50, label: 'Fair', color: 'bg-amber-500' };
-    if (score === 4) return { score: 75, label: 'Strong', color: 'bg-emerald-500' };
-    return { score: 100, label: 'Very Strong', color: 'bg-[#F97316]' };
-  }, [newPassword]);
 
   // Authenticated Employee Identity Context
   const employeeName = profileData?.name || user?.name || 'Employee';
@@ -565,129 +492,14 @@ export default function EmployeeSettingsPage() {
               <div className="border-b border-[#F0E4D6] pb-4">
                 <h2 className="text-base font-extrabold text-slate-900 flex items-center gap-2">
                   <KeyRound className="h-5 w-5 text-[#C2410C]" />
-                  <span>Change Account Password</span>
+                  <span>Account Password</span>
                 </h2>
                 <p className="text-xs text-slate-500 mt-1">
-                  Ensure your account is using a strong password. Minimum 6 characters.
+                  Create or update the password you use to sign in.
                 </p>
               </div>
 
-              {passwordSuccessMsg && (
-                <div className="flex items-center gap-2.5 rounded-xl bg-emerald-50 border border-emerald-200 p-4 text-xs font-bold text-emerald-800 animate-fade-in">
-                  <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0" />
-                  <span>{passwordSuccessMsg}</span>
-                </div>
-              )}
-
-              {passwordErrorMsg && (
-                <div className="flex items-center gap-2.5 rounded-xl bg-rose-50 border border-rose-200 p-4 text-xs font-bold text-rose-800 animate-fade-in">
-                  <AlertCircle className="h-4 w-4 text-rose-600 shrink-0" />
-                  <span>{passwordErrorMsg}</span>
-                </div>
-              )}
-
-              <form onSubmit={handlePasswordChange} className="space-y-4">
-                {/* Current Password */}
-                <div className="space-y-1">
-                  <label className="text-xs font-extrabold text-slate-700">Current Password *</label>
-                  <div className="relative">
-                    <input
-                      type={showCurrentPassword ? 'text' : 'password'}
-                      required
-                      placeholder="Enter your current account password..."
-                      value={currentPassword}
-                      onChange={(e) => setCurrentPassword(e.target.value)}
-                      className="w-full rounded-xl border border-[#F0E4D6] bg-[#FFFBF7] py-2.5 pl-3.5 pr-10 text-xs font-medium text-slate-800 focus:bg-white focus:border-[#F97316] focus:outline-hidden focus:ring-1 focus:ring-[#F97316] transition-all"
-                    />
-                    <button
-                      type="button"
-                      onClick={() => setShowCurrentPassword(!showCurrentPassword)}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 cursor-pointer"
-                    >
-                      {showCurrentPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                    </button>
-                  </div>
-                </div>
-
-                {/* New Password */}
-                <div className="space-y-1">
-                  <label className="text-xs font-extrabold text-slate-700">New Password *</label>
-                  <div className="relative">
-                    <input
-                      type={showNewPassword ? 'text' : 'password'}
-                      required
-                      placeholder="Enter new password (min. 6 characters)..."
-                      value={newPassword}
-                      onChange={(e) => setNewPassword(e.target.value)}
-                      className="w-full rounded-xl border border-[#F0E4D6] bg-[#FFFBF7] py-2.5 pl-3.5 pr-10 text-xs font-medium text-slate-800 focus:bg-white focus:border-[#F97316] focus:outline-hidden focus:ring-1 focus:ring-[#F97316] transition-all"
-                    />
-                    <button
-                      type="button"
-                      onClick={() => setShowNewPassword(!showNewPassword)}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 cursor-pointer"
-                    >
-                      {showNewPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                    </button>
-                  </div>
-
-                  {/* Password Strength Meter */}
-                  {newPassword && (
-                    <div className="space-y-1 pt-1.5">
-                      <div className="flex justify-between text-[11px] font-semibold text-slate-500">
-                        <span>Strength: <strong className="text-slate-800">{passwordStrength.label}</strong></span>
-                      </div>
-                      <div className="h-1.5 w-full bg-slate-100 rounded-full overflow-hidden">
-                        <div
-                          className={`h-full ${passwordStrength.color} transition-all duration-300`}
-                          style={{ width: `${passwordStrength.score}%` }}
-                        ></div>
-                      </div>
-                    </div>
-                  )}
-                </div>
-
-                {/* Confirm New Password */}
-                <div className="space-y-1">
-                  <label className="text-xs font-extrabold text-slate-700">Confirm New Password *</label>
-                  <div className="relative">
-                    <input
-                      type={showConfirmPassword ? 'text' : 'password'}
-                      required
-                      placeholder="Re-enter new password..."
-                      value={confirmPassword}
-                      onChange={(e) => setConfirmPassword(e.target.value)}
-                      className="w-full rounded-xl border border-[#F0E4D6] bg-[#FFFBF7] py-2.5 pl-3.5 pr-10 text-xs font-medium text-slate-800 focus:bg-white focus:border-[#F97316] focus:outline-hidden focus:ring-1 focus:ring-[#F97316] transition-all"
-                    />
-                    <button
-                      type="button"
-                      onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 cursor-pointer"
-                    >
-                      {showConfirmPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                    </button>
-                  </div>
-                </div>
-
-                <div className="pt-2">
-                  <button
-                    type="submit"
-                    disabled={isUpdatingPassword || !currentPassword || !newPassword}
-                    className="inline-flex items-center gap-2 rounded-xl bg-[#F97316] px-5 py-2.5 text-xs font-bold text-[#081220] shadow-sm hover:bg-[#EA580C] transition-all disabled:opacity-50 cursor-pointer"
-                  >
-                    {isUpdatingPassword ? (
-                      <>
-                        <RefreshCw className="h-4 w-4 animate-spin" />
-                        <span>Updating Password...</span>
-                      </>
-                    ) : (
-                      <>
-                        <Lock className="h-3.5 w-3.5" />
-                        <span>Update Password</span>
-                      </>
-                    )}
-                  </button>
-                </div>
-              </form>
+              <AccountPasswordForm />
             </div>
           )}
 

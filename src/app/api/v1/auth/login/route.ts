@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { connectToDatabase } from '@/lib/mongodb';
 import { ObjectId } from 'mongodb';
 import { ensureDefaultUsersSeeded, signSessionToken } from '@/lib/auth';
-import { verifyPassword, hashPassword, generateSecureToken, generateNumericOTP, hashToken } from '@/lib/cryptoAuth';
+import { verifyPassword, generateSecureToken, generateNumericOTP, hashToken } from '@/lib/cryptoAuth';
 import { getSecurityConfig, checkAccountLockout, recordFailedLogin, recordSuccessfulLogin } from '@/lib/securityPolicy';
 import { createNotification } from '@/lib/notifications/notificationService';
 import { sendOtpEmail } from '@/lib/email';
@@ -125,34 +125,7 @@ export async function POST(req: NextRequest) {
 
     // Verify password using secure crypto verification
     authStep = 'PASSWORD_VERIFY';
-    let isValid = verifyPassword(password, userDoc.passwordHash || userDoc.password, userDoc.salt);
-
-    if (!isValid) {
-      const defaultPassMap: Record<string, string> = {
-        'suryabhansinghrathore184@gmail.com': 'superadmin123',
-        'superadmin@organization.com': 'superadmin123',
-        'admin@organization.com': 'admin123',
-        'manager@organization.com': 'manager123',
-        'employee@organization.com': 'emp123',
-        'sup0001': 'superadmin123',
-        'sup0002': 'superadmin123',
-        'emp9201': 'admin123',
-        'mgr1001': 'manager123',
-        'emp1001': 'emp123',
-      };
-      const expectedPass = defaultPassMap[cleanIdentifier];
-      if (expectedPass && (password === expectedPass || password.trim() === expectedPass)) {
-        isValid = true;
-        const { salt: newSalt, formatted: newFormatted } = hashPassword(expectedPass);
-        await db.collection('users').updateOne(
-          { _id: userDoc._id },
-          { $set: { passwordHash: newFormatted, salt: newSalt, failedLoginAttempts: 0, lockoutUntil: null, status: 'ACTIVE' } }
-        ).catch(() => {});
-        userDoc.passwordHash = newFormatted;
-        userDoc.salt = newSalt;
-        userDoc.status = 'ACTIVE';
-      }
-    }
+    const isValid = verifyPassword(password, userDoc.passwordHash || userDoc.password, userDoc.salt);
 
     if (isValid && isSuperAdminUser && userStatus !== 'ACTIVE') {
       await db.collection('users').updateOne(
@@ -248,7 +221,7 @@ export async function POST(req: NextRequest) {
     const empId = userDoc.employeeId || (
       isSuperAdmin ? 'SUP0001' :
       normalizedRole === 'ADMIN' ? 'EMP9201' :
-      normalizedRole === 'MANAGER' ? 'MGR1001' :
+      normalizedRole === 'MANAGER' ? (userDoc.id || userDoc._id.toString()) :
       'EMP1001'
     );
     const orgId = userDoc.organizationId || 'org-default';

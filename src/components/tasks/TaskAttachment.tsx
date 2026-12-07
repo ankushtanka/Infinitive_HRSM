@@ -5,7 +5,12 @@ import { TASK_ATTACHMENT_ACCEPT, type TaskAttachment } from '@/types/dailyTasks'
 
 const IMAGE_FILE = /\.(png|jpe?g|webp)$/i;
 
-export function TaskAttachmentInput({ label, disabled }: { label: string; disabled?: boolean }) {
+export function TaskAttachmentInput({ label, disabled, allowWordDocument, onFileChange }: {
+  label: string;
+  disabled?: boolean;
+  allowWordDocument?: boolean;
+  onFileChange?: (file?: File) => void;
+}) {
   const hintId = useId();
   const inputRef = useRef<HTMLInputElement>(null);
   const [selectedFile, setSelectedFile] = useState<File>();
@@ -13,10 +18,13 @@ export function TaskAttachmentInput({ label, disabled }: { label: string; disabl
 
   useEffect(() => {
     const form = inputRef.current?.form;
-    const clearSelection = () => setSelectedFile(undefined);
+    const clearSelection = () => {
+      setSelectedFile(undefined);
+      onFileChange?.();
+    };
     form?.addEventListener('reset', clearSelection);
     return () => form?.removeEventListener('reset', clearSelection);
-  }, []);
+  }, [onFileChange]);
 
   useEffect(() => {
     if (!selectedFile || !IMAGE_FILE.test(selectedFile.name)) {
@@ -35,8 +43,12 @@ export function TaskAttachmentInput({ label, disabled }: { label: string; disabl
         <Paperclip className="h-4 w-4 shrink-0" aria-hidden="true" />
         <span>{selectedFile ? 'Change file' : 'Choose file'}</span>
         <input ref={inputRef} name="attachment" type="file" aria-label={label} aria-describedby={hintId}
-          accept={TASK_ATTACHMENT_ACCEPT} disabled={disabled}
-          onChange={event => setSelectedFile(event.currentTarget.files?.[0])}
+          accept={allowWordDocument ? `${TASK_ATTACHMENT_ACCEPT},.docx` : TASK_ATTACHMENT_ACCEPT} disabled={disabled}
+          onChange={event => {
+            const file = event.currentTarget.files?.[0];
+            setSelectedFile(file);
+            onFileChange?.(file);
+          }}
           className="absolute inset-0 h-full w-full cursor-pointer opacity-0 disabled:cursor-not-allowed" />
       </label>
       {selectedFile && (
@@ -48,14 +60,15 @@ export function TaskAttachmentInput({ label, disabled }: { label: string; disabl
           )}
         </div>
       )}
-      <p id={hintId} className="text-[11px] text-slate-500">PNG, JPG, WebP, or PDF up to 3 MB.</p>
+      <p id={hintId} className="text-[11px] text-slate-500">{allowWordDocument ? 'DOCX, PDF, PNG, JPG, or WebP' : 'PNG, JPG, WebP, or PDF'} up to 3 MB.</p>
     </div>
   );
 }
 
-export function TaskAttachmentLink({ taskId, attachment }: { taskId?: string; attachment?: TaskAttachment }) {
+export function TaskAttachmentLink({ taskId, attachment, unassignedReview }: { taskId?: string; attachment?: TaskAttachment; unassignedReview?: boolean }) {
   if (!taskId || !attachment) return null;
   const query = new URLSearchParams({ taskId, fileId: attachment.fileId });
+  if (unassignedReview) query.set('unassignedReview', '1');
   return (
     <a href={`/api/v1/tasks?${query}`} download={attachment.fileName}
       className="inline-flex max-w-full items-center gap-1.5 rounded-lg bg-orange-50 px-2 py-1 text-xs font-medium text-orange-800 hover:underline">
