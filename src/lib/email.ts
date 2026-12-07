@@ -45,9 +45,9 @@ function getEmailSubjectAndTitle(purpose: string, otp: string, role: string) {
       break;
 
     case 'PASSWORD_RESET':
-      subject = `EMS HRMS Password Reset Code: ${otp}`;
+      subject = 'EMS HRMS Password Reset';
       titleText = 'Password Reset Request';
-      bodyText = 'You requested a password reset for your EMS/HRMS account. Use the code or reset token below to reset your password:';
+      bodyText = 'Use the button below to choose a new password for your EMS/HRMS account.';
       break;
 
     case 'LOGIN':
@@ -78,13 +78,18 @@ function buildOtpHtmlContent(
   const orgDisplay = escapeHtml(organizationName || 'EMS / HRMS Enterprise');
 
   const isInvitation = purpose === 'ACCOUNT_INVITATION';
+  const isPasswordReset = purpose === 'PASSWORD_RESET';
   const expirationNotice = isInvitation
     ? 'Your invitation code is valid for 24 hours.'
-    : 'Your verification code is valid for 10 minutes.';
+    : isPasswordReset ? 'Your password reset link is valid for 1 hour.' : 'Your verification code is valid for 10 minutes.';
 
   const appBaseUrl = (process.env.NEXT_PUBLIC_APP_URL || process.env.NEXTAUTH_URL || 'http://localhost:3000').replace(/\/+$/, '');
   const encodedEmail = encodeURIComponent(to);
   const activationUrl = `${appBaseUrl}/complete-account?email=${encodedEmail}`;
+  const deployedHost = process.env.VERCEL_PROJECT_PRODUCTION_URL || process.env.VERCEL_URL;
+  const resetBaseUrl = (process.env.NEXT_PUBLIC_APP_URL || process.env.NEXTAUTH_URL ||
+    (deployedHost ? `https://${deployedHost}` : appBaseUrl)).replace(/\/+$/, '');
+  const resetUrl = `${resetBaseUrl}/reset-password?token=${encodeURIComponent(otp)}`;
 
   const htmlContent = `
     <!DOCTYPE html>
@@ -119,7 +124,15 @@ function buildOtpHtmlContent(
               ${bodyText}
             </p>
 
-            <!-- OTP Code Display -->
+            ${isPasswordReset ? `
+            <table align="center" border="0" cellpadding="0" cellspacing="0" style="margin-bottom: 24px;">
+              <tr>
+                <td align="center" style="background-color: #4f46e5; border-radius: 12px; padding: 14px 28px;">
+                  <a href="${escapeHtml(resetUrl)}" style="color: #ffffff; font-size: 14px; font-weight: 700; text-decoration: none;">Reset password</a>
+                </td>
+              </tr>
+            </table>
+            ` : `
             <table align="center" border="0" cellpadding="0" cellspacing="0" width="100%" style="margin-bottom: 24px;">
               <tr>
                 <td align="center" style="background-color: #0f172a; border: 2px dashed #6366f1; border-radius: 12px; padding: 20px;">
@@ -129,12 +142,13 @@ function buildOtpHtmlContent(
                 </td>
               </tr>
             </table>
+            `}
 
             <p style="color: #94a3b8; font-size: 13px; margin-bottom: 8px;">
               ⏳ ${expirationNotice}
             </p>
             <p style="color: #94a3b8; font-size: 13px; margin-bottom: 24px;">
-              🔒 For security, never share your verification code with anyone.
+              🔒 For security, never share your ${isPasswordReset ? 'password reset link' : 'verification code'}.
             </p>
 
             ${
@@ -157,7 +171,7 @@ function buildOtpHtmlContent(
             <hr style="border: 0; border-top: 1px solid #334155; margin: 24px 0;" />
 
             <p style="color: #64748b; font-size: 12px; line-height: 1.5; margin: 0;">
-              If you did not request this verification code, please ignore this email or contact your HR/Admin team.
+              If you did not request this ${isPasswordReset ? 'password reset' : 'verification code'}, please ignore this email or contact your HR/Admin team.
             </p>
           </td>
         </tr>
@@ -177,6 +191,7 @@ function buildOtpHtmlContent(
 
   const textContent = isInvitation
     ? `Hello ${greetingName},\n\nYour account has been created on ${orgDisplay}.\nVerification Code: ${otp}\nThis code is valid for 24 hours.\n\nActivate & Complete Setup: ${activationUrl}\n\nNever share your verification code.`
+    : isPasswordReset ? `Reset your EMS/HRMS password: ${resetUrl}\n\nThis link is valid for 1 hour. Never share it. If you did not request a reset, ignore this email.`
     : `Hello ${greetingName},\n\n${subject}\nYour verification code is: ${otp}\n\nThis code will expire in 10 minutes.\nNever share this code with anyone.\n\nRegards,\n${orgDisplay} Team`;
 
   return { subject, htmlContent, textContent };

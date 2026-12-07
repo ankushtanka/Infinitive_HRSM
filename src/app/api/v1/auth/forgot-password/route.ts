@@ -46,10 +46,6 @@ export async function POST(req: NextRequest) {
         expiresAt,
       });
 
-      // Dispatch reset instructions email
-      const origin = req.headers.get('origin') || req.headers.get('referer') || 'http://localhost:3000';
-      const resetUrl = `${origin}/reset-password?token=${resetToken}`;
-
       try {
         await sendOtpEmail({
           to: cleanEmail,
@@ -66,8 +62,7 @@ export async function POST(req: NextRequest) {
           eventType: 'password_reset',
           category: 'SECURITY',
           title: 'Password Reset Request',
-          message: `Click the link below to reset your EMS password:\n${resetUrl}`,
-          actionUrl: resetUrl,
+          message: 'A password reset was requested. Check your registered email for the reset link.',
           priority: 'HIGH',
           recipientEmail: cleanEmail,
         });
