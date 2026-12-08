@@ -82,7 +82,7 @@ export async function GET(req: NextRequest) {
           totalExtensionDays: totalExtensionDays(extensions),
           extensions: extensions
             .map((e: any) => ({
-              days: Number(e.days) || 0,
+              days: Math.max(0, (Number(e.days) || 0) - (Number(e.waivedDays) || 0)),
               reason: String(e.reason || ''),
               sourceType: String(e.sourceType || ''),
               sourceId: String(e.sourceId || ''),

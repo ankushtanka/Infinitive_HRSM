@@ -2,6 +2,7 @@
 import { Portal } from '@/components/modals/Portal';
 import { requiredProofFor, proofMessage, countsTowardInternLimit, extensionDaysFor } from '@/lib/internMonthlyPolicy';
 import { InternPolicyCard, fetchInternPolicy, type InternPolicyData } from '@/components/interns/InternPolicyCard';
+import { ExtensionWaiverRecord, useExtensionWaivers } from '@/components/interns/ExtensionWaivers';
 import { WfhRequestsCard } from '@/components/attendance/WfhWidgets';
 
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
@@ -77,6 +78,7 @@ interface PersonalLeaveItem {
   reason: string;
   requestedDate: string;
   status: 'Pending' | 'Approved' | 'Rejected' | 'Cancelled';
+  internCancellationNeedsSync?: boolean;
   rejectionReason?: string;
   attachmentFileId?: string;
   attachmentName?: string;
@@ -114,6 +116,21 @@ export default function EmployeeLeavePage() {
   // Interns: monthly limit, intern leave types and internship dates (null for regular employees)
   const [internPolicy, setInternPolicy] = useState<InternPolicyData | null>(null);
   const isIntern = internPolicy?.isIntern === true;
+  const waivers = useExtensionWaivers(isIntern);
+  const leaveWaiverSummary = (recordId?: string) => {
+    const record = waivers.records.find(item => item.kind === 'leave' && item.recordId === recordId);
+    if (!record) return null;
+    const days = record.extensionDays - record.waivedDays;
+    return <div className="mt-1.5 flex flex-wrap items-center gap-1.5 text-[11px]">
+      {days > 0 && <span className="font-medium text-orange-800">+{days} extension {days === 1 ? 'day' : 'days'}</span>}
+      {record.waiver && <span className="rounded-full border border-[#F0E4D6] bg-[#FFF7ED] px-2 py-0.5 font-semibold text-slate-700">
+        Waiver {record.waiver.status.toLowerCase()}
+      </span>}
+    </div>;
+  };
+  const renderWaiver = (kind: 'leave' | 'wfh', recordId?: string) => (
+    <ExtensionWaiverRecord record={waivers.records.find(record => record.kind === kind && record.recordId === recordId)} onSaved={waivers.refresh} />
+  );
 
   // Pagination & Filtering
   const [currentPage, setCurrentPage] = useState(1);
@@ -403,7 +420,7 @@ export default function EmployeeLeavePage() {
         showToast('Leave request cancelled successfully.');
         setCancelModalOpen(false);
         setRequestToCancel(null);
-        fetchData();
+        await Promise.all([fetchData(), waivers.refresh()]);
       } else {
         showToast(data.message || 'Unable to cancel the request.', 'error');
       }
@@ -469,7 +486,7 @@ export default function EmployeeLeavePage() {
             </div>
             <div className="flex items-center gap-2">
               <button
-                onClick={fetchData}
+                onClick={() => { void fetchData(); void waivers.refresh(); }}
                 disabled={isLoading}
                 className="inline-flex items-center gap-2 rounded-xl border border-[#F0E4D6] bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 shadow-2xs hover:bg-slate-50 disabled:opacity-50 transition-all cursor-pointer"
               >
@@ -507,7 +524,7 @@ export default function EmployeeLeavePage() {
                 <span>Unable to load leave information. Please check your connection.</span>
               </div>
               <button
-                onClick={fetchData}
+                onClick={() => { void fetchData(); void waivers.refresh(); }}
                 className="rounded-xl bg-rose-600 px-3 py-1.5 font-bold text-white shadow-xs hover:bg-rose-700 transition-all cursor-pointer"
               >
                 Retry
@@ -530,7 +547,8 @@ export default function EmployeeLeavePage() {
               {/* Interns: monthly limit card instead of the yearly balance */}
               {isIntern && <InternPolicyCard policy={internPolicy} />}
 
-              <WfhRequestsCard openKey={wfhOpenKey} />
+              {isIntern && waivers.error && <p role="alert" className="text-xs text-rose-700">{waivers.error} <button type="button" onClick={waivers.refresh} className="underline">Retry</button></p>}
+              <WfhRequestsCard openKey={wfhOpenKey} renderWaiver={id => renderWaiver('wfh', id)} />
 
               {/* Leave Balance Cards */}
               <div className={`space-y-3 ${isIntern ? 'hidden' : ''}`}>
@@ -665,31 +683,31 @@ export default function EmployeeLeavePage() {
                   </div>
                 ) : (
                   <>
-                  <div className="hidden max-h-[580px] overflow-auto overscroll-contain md:block" style={{ scrollbarWidth: 'thin' }}>
-                    <table className="w-full min-w-[1050px] table-fixed text-left text-xs text-slate-600">
-                      <colgroup><col className="w-[19%]" /><col className="w-[22%]" /><col className="w-[10%]" /><col className="w-[17%]" /><col className="w-[12%]" /><col className="w-[10%]" /><col className="w-[10%]" /></colgroup>
+                  <div className="hidden max-h-[580px] overflow-auto overscroll-contain lg:block" style={{ scrollbarWidth: 'thin' }}>
+                    <table className="w-full min-w-[960px] table-fixed text-left text-xs text-slate-600">
+                      <colgroup><col className="w-[18%]" /><col className="w-[20%]" /><col className="w-[8%]" /><col className="w-[14%]" /><col className="w-[10%]" /><col className="w-[10%]" /><col className="w-[20%]" /></colgroup>
                       <thead className="sticky top-0 z-10 border-b border-[#F0E4D6] bg-[#FFF7ED] text-[10px] font-bold uppercase tracking-wider text-slate-600">
-                        <tr><th className="px-4 py-3.5">Request</th><th className="px-4 py-3.5">Dates &amp; time</th><th className="px-4 py-3.5">Duration</th><th className="px-4 py-3.5">Request info</th><th className="px-4 py-3.5">Submitted</th><th className="px-4 py-3.5">Status</th><th className="px-4 py-3.5 text-right">Actions</th></tr>
+                        <tr><th className="px-4 py-3">Request</th><th className="px-4 py-3">Dates &amp; time</th><th className="px-4 py-3">Duration</th><th className="px-4 py-3">Request info</th><th className="px-4 py-3">Submitted</th><th className="px-4 py-3">Status</th><th className="px-4 py-3 text-right">Actions</th></tr>
                       </thead>
                       <tbody className="divide-y divide-[#F0E4D6]">
                         {myRequests.map((req) => {
                           const requestId = req._id || req.id;
                           const statusStyle = req.status === 'Approved' ? 'border-emerald-200 bg-emerald-50 text-emerald-700' : req.status === 'Rejected' ? 'border-rose-200 bg-rose-50 text-rose-700' : req.status === 'Cancelled' ? 'border-slate-200 bg-slate-50 text-slate-600' : 'border-amber-200 bg-amber-50 text-amber-700';
                           return <tr key={requestId} className="group transition-colors hover:bg-[#FFFBF7]">
-                            <td className="px-4 py-4"><div className="font-bold text-slate-900">{req.leaveType}</div><div className="mt-1 font-mono text-[10px] text-slate-400">ID {(requestId || '').substring(0, 8)}</div></td>
-                            <td className="px-4 py-4"><div className="font-semibold text-slate-800">{req.startDate === req.endDate ? req.startDate : <>{req.startDate}<span className="px-1.5 text-slate-400">to</span>{req.endDate}</>}</div>{req.durationType === 'HALF_DAY' && <div className="mt-1 text-[10px font-semibold text-[#C2410C]">{req.session === 'SECOND_HALF' ? 'Second half' : 'First half'}{req.requestedStartTime && req.requestedEndTime ? ` · ${req.requestedStartTime}–${req.requestedEndTime}` : ''}</div>}{req.durationType === 'CUSTOM_HOURS' && req.requestedStartTime && <div className="mt-1 text-[10px font-semibold text-[#C2410C]">{req.requestedStartTime}–{req.requestedEndTime}</div>}</td>
-                            <td className="px-4 py-4 font-bold text-[#C2410C]">{formatLeaveDurationText(req)}</td>
-                            <td className="px-4 py-4"><div className="flex flex-wrap items-center gap-1.5">{req.isUrgent ? <span className="inline-flex items-center gap-1 rounded-full border border-amber-200 bg-amber-50 px-2 py-1 text-[9px] font-extrabold text-amber-700"><Flame className="h-3 w-3 fill-amber-500" />Urgent</span> : <span className="rounded-full bg-slate-100 px-2 py-1 text-[9px] font-semibold text-slate-500">Normal</span>}{req.startDate === todayIST && <span className="rounded-full border border-blue-200 bg-blue-50 px-2 py-1 text-[9px] font-bold text-blue-700">Today</span>}</div>{req.attachmentFileId ? <a href={`/api/v1/leave/${requestId}/attachment/${req.attachmentFileId}`} target="_blank" rel="noopener noreferrer" className="mt-1.5 inline-flex max-w-full items-center gap-1 text-[10px font-semibold text-[#C2410C] hover:underline"><Paperclip className="h-3 w-3 shrink-0" /><span className="truncate">{req.attachmentName || 'View attachment'}</span><Download className="h-3 w-3 shrink-0" /></a> : <span className="mt-1.5 block text-[10px] text-slate-400">No attachment</span>}</td>
-                            <td className="px-4 py-4 text-slate-500">{req.requestedDate || '—'}</td>
-                            <td className="px-4 py-4"><span className={`inline-flex rounded-full border px-2.5 py-1 text-[10px] font-bold ${statusStyle}`}>{req.status}</span></td>
-                            <td className="px-4 py-4 text-right"><div className="flex items-center justify-end gap-2"><button onClick={() => { setSelectedDetailRequest(req); setDetailModalOpen(true); }} className="inline-flex items-center gap-1 rounded-lg px-2 py-1.5 text-[11px] font-bold text-[#C2410C] hover:bg-[#FFF1E0]"><Eye className="h-3.5 w-3.5" />Details</button>{(req.status === 'Pending' || (req.status === 'Approved' && req.startDate > todayIST)) && <button onClick={() => { setRequestToCancel(req); setCancelModalOpen(true); }} className="rounded-lg border border-rose-200 bg-rose-50 px-2 py-1.5 text-[11px] font-semibold text-rose-700 hover:bg-rose-100">Cancel</button>}</div></td>
+                            <td className="px-4 py-3"><div className="font-bold text-slate-900">{req.leaveType}</div><div className="mt-1 font-mono text-[10px] text-slate-400">ID {(requestId || '').substring(0, 8)}</div>{leaveWaiverSummary(requestId)}</td>
+                            <td className="px-4 py-3"><div className="font-semibold text-slate-800">{req.startDate === req.endDate ? req.startDate : <>{req.startDate}<span className="px-1.5 text-slate-400">to</span>{req.endDate}</>}</div>{req.durationType === 'HALF_DAY' && <div className="mt-1 text-[10px] font-semibold text-[#C2410C]">{req.session === 'SECOND_HALF' ? 'Second half' : 'First half'}{req.requestedStartTime && req.requestedEndTime ? ` · ${req.requestedStartTime}–${req.requestedEndTime}` : ''}</div>}{req.durationType === 'CUSTOM_HOURS' && req.requestedStartTime && <div className="mt-1 text-[10px] font-semibold text-[#C2410C]">{req.requestedStartTime}–{req.requestedEndTime}</div>}</td>
+                            <td className="px-4 py-3 font-bold text-[#C2410C]">{formatLeaveDurationText(req)}</td>
+                            <td className="px-4 py-3"><div className="flex flex-wrap items-center gap-1.5">{req.isUrgent ? <span className="inline-flex items-center gap-1 rounded-full border border-amber-200 bg-amber-50 px-2 py-1 text-[9px] font-extrabold text-amber-700"><Flame className="h-3 w-3 fill-amber-500" />Urgent</span> : <span className="rounded-full bg-slate-100 px-2 py-1 text-[9px] font-semibold text-slate-500">Normal</span>}{req.startDate === todayIST && <span className="rounded-full border border-blue-200 bg-blue-50 px-2 py-1 text-[9px] font-bold text-blue-700">Today</span>}</div>{req.attachmentFileId ? <a href={`/api/v1/leave/${requestId}/attachment/${req.attachmentFileId}`} target="_blank" rel="noopener noreferrer" className="mt-1.5 inline-flex max-w-full items-center gap-1 text-[10px] font-semibold text-[#C2410C] hover:underline"><Paperclip className="h-3 w-3 shrink-0" /><span className="truncate">{req.attachmentName || 'View attachment'}</span><Download className="h-3 w-3 shrink-0" /></a> : <span className="mt-1.5 block text-[10px] text-slate-400">No attachment</span>}</td>
+                            <td className="px-4 py-3 text-slate-500">{req.requestedDate || '—'}</td>
+                            <td className="px-4 py-3"><span className={`inline-flex rounded-full border px-2.5 py-1 text-[10px] font-bold ${statusStyle}`}>{req.status}</span></td>
+                            <td className="px-4 py-3 text-right"><div className="flex items-center justify-end gap-2"><button onClick={() => { setSelectedDetailRequest(req); setDetailModalOpen(true); }} className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg border border-[#F0E4D6] bg-white px-2.5 py-1.5 text-[11px] font-semibold text-orange-800 transition hover:bg-[#FFF1E0]"><Eye className="h-3.5 w-3.5" />Details</button>{(req.internCancellationNeedsSync || req.status.toLowerCase() === 'pending' || (req.status.toLowerCase() === 'approved' && req.startDate > todayIST)) && <button onClick={() => { setRequestToCancel(req); setCancelModalOpen(true); }} className="whitespace-nowrap rounded-lg border border-rose-200 bg-white px-2.5 py-1.5 text-[11px] font-semibold text-rose-700 hover:bg-rose-100">{req.internCancellationNeedsSync ? 'Retry update' : 'Cancel'}</button>}</div></td>
                           </tr>;
                         })}
                       </tbody>
                     </table>
                   </div>
 
-                  <div className="space-y-3 p-3 md:hidden">
+                  <div className="space-y-3 p-3 lg:hidden">
                     {myRequests.map((req) => {
                       const requestId = req._id || req.id;
                       const statusStyle = req.status === 'Approved' ? 'border-emerald-200 bg-emerald-50 text-emerald-700' : req.status === 'Rejected' ? 'border-rose-200 bg-rose-50 text-rose-700' : req.status === 'Cancelled' ? 'border-slate-200 bg-slate-50 text-slate-600' : 'border-amber-200 bg-amber-50 text-amber-700';
@@ -697,7 +715,8 @@ export default function EmployeeLeavePage() {
                         <div className="flex items-start justify-between gap-3"><div><h4 className="font-bold text-slate-900">{req.leaveType}</h4><p className="mt-1 font-mono text-[10px] text-slate-400">ID {(requestId || '').substring(0, 8)}</p></div><span className={`inline-flex shrink-0 rounded-full border px-2.5 py-1 text-[10px] font-bold ${statusStyle}`}>{req.status}</span></div>
                         <div className="mt-3 grid grid-cols-2 gap-x-3 gap-y-3 border-t border-[#F7EFE5] pt-3 text-xs"><div><span className="block text-[10px] font-semibold uppercase tracking-wide text-slate-400">Dates</span><span className="mt-1 block font-semibold text-slate-800">{req.startDate === req.endDate ? req.startDate : `${req.startDate} to ${req.endDate}`}</span></div><div><span className="block text-[10px] font-semibold uppercase tracking-wide text-slate-400">Duration</span><span className="mt-1 block font-bold text-[#C2410C]">{formatLeaveDurationText(req)}</span></div><div><span className="block text-[10px] font-semibold uppercase tracking-wide text-slate-400">Priority</span><span className={`mt-1 inline-flex items-center gap-1 font-semibold ${req.isUrgent ? 'text-amber-700' : 'text-slate-600'}`}>{req.isUrgent && <Flame className="h-3 w-3" />}{req.isUrgent ? 'Urgent' : 'Normal'}{req.startDate === todayIST ? ' · Today' : ''}</span></div><div><span className="block text-[10px] font-semibold uppercase tracking-wide text-slate-400">Submitted</span><span className="mt-1 block text-slate-600">{req.requestedDate || '—'}</span></div></div>
                         {req.durationType === 'HALF_DAY' && <p className="mt-2 text-[11px] font-semibold text-[#C2410C]">{req.session === 'SECOND_HALF' ? 'Second half' : 'First half'}{req.requestedStartTime && req.requestedEndTime ? ` · ${req.requestedStartTime}–${req.requestedEndTime}` : ''}</p>}
-                        <div className="mt-3 flex items-center justify-between border-t border-[#F7EFE5] pt-3">{req.attachmentFileId ? <a href={`/api/v1/leave/${requestId}/attachment/${req.attachmentFileId}`} target="_blank" rel="noopener noreferrer" className="inline-flex max-w-[55%] items-center gap-1 text-[11px font-semibold text-[#C2410C]"><Paperclip className="h-3.5 w-3.5 shrink-0" /><span className="truncate">{req.attachmentName || 'Attachment'}</span><Download className="h-3 w-3 shrink-0" /></a> : <span className="text-[10px] text-slate-400">No attachment</span>}<div className="flex items-center gap-1"><button onClick={() => { setSelectedDetailRequest(req); setDetailModalOpen(true); }} className="inline-flex items-center gap-1 rounded-lg px-2 py-1.5 text-[11px] font-bold text-[#C2410C] hover:bg-[#FFF1E0]"><Eye className="h-3.5 w-3.5" />Details</button>{(req.status === 'Pending' || (req.status === 'Approved' && req.startDate > todayIST)) && <button onClick={() => { setRequestToCancel(req); setCancelModalOpen(true); }} className="rounded-lg border border-rose-200 bg-rose-50 px-2 py-1.5 text-[11px] font-semibold text-rose-700">Cancel</button>}</div></div>
+                        <div className="mt-3 flex items-center justify-between border-t border-[#F7EFE5] pt-3">{req.attachmentFileId ? <a href={`/api/v1/leave/${requestId}/attachment/${req.attachmentFileId}`} target="_blank" rel="noopener noreferrer" className="inline-flex max-w-[55%] items-center gap-1 text-[11px font-semibold text-[#C2410C]"><Paperclip className="h-3.5 w-3.5 shrink-0" /><span className="truncate">{req.attachmentName || 'Attachment'}</span><Download className="h-3 w-3 shrink-0" /></a> : <span className="text-[10px] text-slate-400">No attachment</span>}<div className="flex items-center gap-1"><button onClick={() => { setSelectedDetailRequest(req); setDetailModalOpen(true); }} className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg border border-[#F0E4D6] bg-white px-2.5 py-1.5 text-[11px] font-semibold text-orange-800 transition hover:bg-[#FFF1E0]"><Eye className="h-3.5 w-3.5" />Details</button>{(req.internCancellationNeedsSync || req.status.toLowerCase() === 'pending' || (req.status.toLowerCase() === 'approved' && req.startDate > todayIST)) && <button onClick={() => { setRequestToCancel(req); setCancelModalOpen(true); }} className="whitespace-nowrap rounded-lg border border-rose-200 bg-white px-2.5 py-1.5 text-[11px] font-semibold text-rose-700">Cancel</button>}</div></div>
+                        {leaveWaiverSummary(requestId)}
                       </article>;
                     })}
                   </div>
@@ -711,6 +730,7 @@ export default function EmployeeLeavePage() {
                       Showing <span className="font-bold text-slate-800">{myRequests.length}</span> of{' '}
                       <span className="font-bold text-slate-800">{totalRequestsCount}</span> leave requests
                     </div>
+                    {totalPages > 1 && (
                     <div className="flex items-center gap-2">
                       <button
                         disabled={currentPage <= 1}
@@ -732,6 +752,7 @@ export default function EmployeeLeavePage() {
                         <ChevronRight className="h-4 w-4" />
                       </button>
                     </div>
+                    )}
                   </div>
                 )}
               </div>
@@ -1272,128 +1293,137 @@ export default function EmployeeLeavePage() {
           {detailModalOpen && selectedDetailRequest && (
             <Portal>
               <div className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-xs">
-                <div className="w-full max-w-md rounded-2xl bg-white p-5 shadow-2xl text-xs text-slate-800 space-y-4 animate-fade-in">
-                  <div className="flex items-center justify-between border-b border-[#F0E4D6] pb-3 font-bold text-sm text-slate-900">
+                <div role="dialog" aria-modal="true" aria-labelledby="leave-details-title" className="flex max-h-[calc(100dvh_-_2rem)] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-[#F0E4D6] bg-white text-xs text-slate-800 shadow-2xl animate-fade-in">
+                  <div className="flex shrink-0 items-center justify-between border-b border-[#F0E4D6] bg-[#FFF7ED] px-4 py-3.5 text-sm font-bold text-slate-900 sm:px-5">
                     <div className="flex items-center gap-2">
                       <FileText className="h-4 w-4 text-[#C2410C]" />
-                      <span>Leave Request Details</span>
+                      <h2 id="leave-details-title">Leave Request Details</h2>
                     </div>
                     <button onClick={() => setDetailModalOpen(false)} className="rounded-lg p-1 text-slate-400 hover:text-slate-700 cursor-pointer" aria-label="Close">
                       <X className="h-4 w-4" />
                     </button>
                   </div>
 
-                  <div className="space-y-2.5 rounded-xl bg-slate-50 p-4 text-xs font-medium text-slate-700 border border-[#F0E4D6]">
-                    <div className="flex justify-between border-b border-[#F0E4D6]/60 pb-2">
-                      <span className="text-slate-400">Request ID:</span>
-                      <span className="font-bold text-slate-900 font-mono">{(selectedDetailRequest._id || selectedDetailRequest.id).substring(0, 10)}</span>
-                    </div>
-                    <div className="flex justify-between border-b border-[#F0E4D6]/60 pb-2">
-                      <span className="text-slate-400">Leave Type:</span>
-                      <span className="font-bold text-slate-900">{selectedDetailRequest.leaveType}</span>
-                    </div>
-                    <div className="flex justify-between border-b border-[#F0E4D6]/60 pb-2">
-                      <span className="text-slate-400">Priority Level:</span>
-                      <span>
-                        {selectedDetailRequest.isUrgent ? (
-                          <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-extrabold text-amber-800 border border-amber-300">
-                            <Flame className="h-3 w-3 text-amber-600 fill-amber-500" />
-                            <span>URGENT / EMERGENCY</span>
-                          </span>
-                        ) : (
-                          <span className="text-slate-700 font-semibold">Standard Application</span>
-                        )}
-                      </span>
-                    </div>
-                    <div className="flex justify-between border-b border-[#F0E4D6]/60 pb-2">
-                      <span className="text-slate-400">Duration Type:</span>
-                      <span className="font-bold text-orange-700">
-                        {selectedDetailRequest.durationType === 'HALF_DAY'
-                          ? `Half Day (${selectedDetailRequest.session === 'SECOND_HALF' ? 'Second Half' : 'First Half'})`
-                          : selectedDetailRequest.durationType === 'CUSTOM_HOURS'
-                          ? 'Custom Hours'
-                          : 'Full Day'}
-                      </span>
-                    </div>
-                    <div className="flex justify-between border-b border-[#F0E4D6]/60 pb-2">
-                      <span className="text-slate-400">Date Range:</span>
-                      <span className="font-bold text-slate-900">{selectedDetailRequest.startDate} to {selectedDetailRequest.endDate}</span>
-                    </div>
-                    {selectedDetailRequest.requestedStartTime && selectedDetailRequest.requestedEndTime && (
-                      <div className="flex justify-between border-b border-[#F0E4D6]/60 pb-2">
-                        <span className="text-slate-400">Time Interval:</span>
-                        <span className="font-bold text-orange-600 font-mono">
-                          {selectedDetailRequest.requestedStartTime} → {selectedDetailRequest.requestedEndTime}
+                  <div className="min-h-0 space-y-3.5 overflow-y-auto overscroll-contain px-4 py-4 sm:px-5">
+                    <div className="grid grid-cols-2 gap-x-4 gap-y-3 rounded-xl border border-[#F0E4D6] bg-[#FFFBF7] p-3.5 text-xs font-medium text-slate-700 sm:grid-cols-3">
+                      <div className="min-w-0 space-y-1">
+                        <span className="block text-[11px] text-slate-600">Request ID:</span>
+                        <span className="font-bold text-slate-900 font-mono">{(selectedDetailRequest._id || selectedDetailRequest.id).substring(0, 10)}</span>
+                      </div>
+                      <div className="min-w-0 space-y-1">
+                        <span className="block text-[11px] text-slate-600">Leave Type:</span>
+                        <span className="font-bold text-slate-900">{selectedDetailRequest.leaveType}</span>
+                      </div>
+                      <div className="min-w-0 space-y-1">
+                        <span className="block text-[11px] text-slate-600">Priority Level:</span>
+                        <span>
+                          {selectedDetailRequest.isUrgent ? (
+                            <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-extrabold text-amber-800 border border-amber-300">
+                              <Flame className="h-3 w-3 text-amber-600 fill-amber-500" />
+                              <span>URGENT / EMERGENCY</span>
+                            </span>
+                          ) : (
+                            <span className="text-slate-700 font-semibold">Standard Application</span>
+                          )}
                         </span>
                       </div>
-                    )}
-                    <div className="flex justify-between border-b border-[#F0E4D6]/60 pb-2">
-                      <span className="text-slate-400">Total Duration:</span>
-                      <span className="font-bold text-orange-600">{formatLeaveDurationText(selectedDetailRequest)}</span>
-                    </div>
-                    <div className="flex justify-between gap-3 border-b border-[#F0E4D6]/60 pb-2">
-                      <span className="text-slate-400 shrink-0">Reason:</span>
-                      <span className="font-bold text-slate-900 text-right break-words">{selectedDetailRequest.reason || 'None provided'}</span>
-                    </div>
-                    <div className="flex justify-between gap-3 border-b border-[#F0E4D6]/60 pb-2">
-                      <span className="text-slate-400 shrink-0">Document:</span>
-                      {selectedDetailRequest.attachmentFileId ? (
-                        <a
-                          href={`/api/v1/leave/${selectedDetailRequest._id || selectedDetailRequest.id}/attachment/${selectedDetailRequest.attachmentFileId}`}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1 font-bold text-[#C2410C] hover:underline truncate"
-                        >
-                          <Paperclip className="h-3 w-3 shrink-0" />
-                          <span className="truncate max-w-[180px]">
-                            {selectedDetailRequest.proofType === 'MEDICAL' ? 'Medical slip: ' : selectedDetailRequest.proofType === 'EXAM' ? 'Exam time table: ' : ''}
-                            {selectedDetailRequest.attachmentName || 'Open'}
+                      <div className="min-w-0 space-y-1">
+                        <span className="block text-[11px] text-slate-600">Duration Type:</span>
+                        <span className="font-bold text-orange-700">
+                          {selectedDetailRequest.durationType === 'HALF_DAY'
+                            ? `Half Day (${selectedDetailRequest.session === 'SECOND_HALF' ? 'Second Half' : 'First Half'})`
+                            : selectedDetailRequest.durationType === 'CUSTOM_HOURS'
+                            ? 'Custom Hours'
+                            : 'Full Day'}
+                        </span>
+                      </div>
+                      <div className="min-w-0 space-y-1">
+                        <span className="block text-[11px] text-slate-600">Date Range:</span>
+                        <span className="font-bold text-slate-900">{selectedDetailRequest.startDate} to {selectedDetailRequest.endDate}</span>
+                      </div>
+                      {selectedDetailRequest.requestedStartTime && selectedDetailRequest.requestedEndTime && (
+                        <div className="min-w-0 space-y-1">
+                          <span className="block text-[11px] text-slate-600">Time Interval:</span>
+                          <span className="font-bold text-orange-600 font-mono">
+                            {selectedDetailRequest.requestedStartTime} → {selectedDetailRequest.requestedEndTime}
                           </span>
-                        </a>
-                      ) : (
-                        <span className="text-slate-400 italic">None</span>
+                        </div>
                       )}
+                      <div className="min-w-0 space-y-1">
+                        <span className="block text-[11px] text-slate-600">Total Duration:</span>
+                        <span className="font-bold text-orange-600">{formatLeaveDurationText(selectedDetailRequest)}</span>
+                      </div>
+                      <div className="col-span-full min-w-0 space-y-1 border-t border-[#F0E4D6] pt-2">
+                        <span className="block text-[11px] text-slate-600">Reason:</span>
+                        <span className="block whitespace-pre-wrap break-words font-semibold text-slate-900">{selectedDetailRequest.reason || 'None provided'}</span>
+                      </div>
+                      <div className="col-span-full min-w-0 space-y-1 border-t border-[#F0E4D6] pt-2">
+                        <span className="block text-[11px] text-slate-600">Document:</span>
+                        {selectedDetailRequest.attachmentFileId ? (
+                          <a
+                            href={`/api/v1/leave/${selectedDetailRequest._id || selectedDetailRequest.id}/attachment/${selectedDetailRequest.attachmentFileId}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1 font-bold text-[#C2410C] hover:underline truncate"
+                          >
+                            <Paperclip className="h-3 w-3 shrink-0" />
+                            <span className="truncate max-w-[180px]">
+                              {selectedDetailRequest.proofType === 'MEDICAL' ? 'Medical slip: ' : selectedDetailRequest.proofType === 'EXAM' ? 'Exam time table: ' : ''}
+                              {selectedDetailRequest.attachmentName || 'Open'}
+                            </span>
+                          </a>
+                        ) : (
+                          <span className="text-slate-400 italic">None</span>
+                        )}
+                      </div>
+                      <div className="min-w-0 space-y-1">
+                        <span className="block text-[11px] text-slate-600">Submitted On:</span>
+                        <span className="font-bold text-slate-900">{selectedDetailRequest.requestedDate}</span>
+                      </div>
+                      <div className="min-w-0 space-y-1">
+                        <span className="block text-[11px] text-slate-600">Approver Role:</span>
+                        <span className="font-bold text-slate-800">{selectedDetailRequest.approver || 'Manager / HR'}</span>
+                      </div>
                     </div>
-                    <div className="flex justify-between border-b border-[#F0E4D6]/60 pb-2">
-                      <span className="text-slate-400">Submitted On:</span>
-                      <span className="font-bold text-slate-900">{selectedDetailRequest.requestedDate}</span>
+
+                    {/* Workflow Timeline Indicator */}
+                    <div className="space-y-2 rounded-xl bg-slate-50/70 p-3 border border-[#F0E4D6] text-[11px]">
+                      <span className="font-bold text-slate-500 uppercase tracking-wider block">Approval status</span>
+                      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-slate-600 font-medium">
+                        <span className="text-emerald-600 font-bold">1. Submitted</span>
+                        <span>→</span>
+                        <span className={selectedDetailRequest.status === 'Pending' ? 'text-amber-600 font-bold' : 'text-emerald-600 font-bold'}>2. Manager Review</span>
+                        <span>→</span>
+                        <span
+                          className={
+                            selectedDetailRequest.status === 'Approved'
+                              ? 'text-emerald-600 font-bold'
+                              : selectedDetailRequest.status === 'Rejected'
+                              ? 'text-rose-600 font-bold'
+                              : 'text-slate-400'
+                          }
+                        >
+                          3. {selectedDetailRequest.status}
+                        </span>
+                      </div>
                     </div>
-                    <div className="flex justify-between">
-                      <span className="text-slate-400">Approver Role:</span>
-                      <span className="font-bold text-slate-800">{selectedDetailRequest.approver || 'Manager / HR'}</span>
-                    </div>
+
+                    {selectedDetailRequest.rejectionReason && (
+                      <div className="rounded-xl bg-rose-50 p-3 border border-rose-200 text-rose-800 text-xs">
+                        <span className="font-bold">Rejection Reason:</span>
+                        <p className="mt-0.5">{selectedDetailRequest.rejectionReason}</p>
+                      </div>
+                    )}
+
+                    {waivers.records.some(record => record.kind === 'leave' && record.recordId === (selectedDetailRequest._id || selectedDetailRequest.id)) && (
+                      <section className="rounded-xl border border-[#F0E4D6] bg-[#FFFBF7] p-4">
+                        <h3 className="text-sm font-bold text-slate-900">Internship Extension</h3>
+                        {renderWaiver('leave', selectedDetailRequest._id || selectedDetailRequest.id)}
+                      </section>
+                    )}
+
                   </div>
-
-                  {/* Workflow Timeline Indicator */}
-                  <div className="space-y-2 rounded-xl bg-slate-50/70 p-3 border border-[#F0E4D6] text-[11px]">
-                    <span className="font-bold text-slate-500 uppercase tracking-wider block">Approval Workflow Timeline</span>
-                    <div className="flex items-center justify-between text-slate-600 pt-1 font-medium">
-                      <span className="text-emerald-600 font-bold">1. Submitted</span>
-                      <span>→</span>
-                      <span className={selectedDetailRequest.status === 'Pending' ? 'text-amber-600 font-bold' : 'text-emerald-600 font-bold'}>2. Manager Review</span>
-                      <span>→</span>
-                      <span
-                        className={
-                          selectedDetailRequest.status === 'Approved'
-                            ? 'text-emerald-600 font-bold'
-                            : selectedDetailRequest.status === 'Rejected'
-                            ? 'text-rose-600 font-bold'
-                            : 'text-slate-400'
-                        }
-                      >
-                        3. {selectedDetailRequest.status}
-                      </span>
-                    </div>
-                  </div>
-
-                  {selectedDetailRequest.rejectionReason && (
-                    <div className="rounded-xl bg-rose-50 p-3 border border-rose-200 text-rose-800 text-xs">
-                      <span className="font-bold">Rejection Reason:</span>
-                      <p className="mt-0.5">{selectedDetailRequest.rejectionReason}</p>
-                    </div>
-                  )}
-
-                  <div className="flex justify-end pt-2 border-t border-[#F0E4D6]">
+                  <div className="flex shrink-0 justify-end border-t border-[#F0E4D6] bg-white px-4 py-3 sm:px-5">
                     <button
                       onClick={() => setDetailModalOpen(false)}
                       className="rounded-xl border border-[#F0E4D6] bg-white px-4 py-2 font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer"
@@ -1419,6 +1449,9 @@ export default function EmployeeLeavePage() {
                   <p className="text-slate-600">
                     Are you sure you want to cancel your <span className="font-bold text-slate-900">{requestToCancel.leaveType}</span> request ({requestToCancel.startDate} to{' '}
                     {requestToCancel.endDate})?
+                    {requestToCancel.status === 'Approved' && isIntern && (
+                      <span className="mt-2 block">Your internship extension days will be recalculated after cancellation.</span>
+                    )}
                   </p>
 
                   <div className="flex justify-end gap-2 border-t border-[#F0E4D6] pt-3">

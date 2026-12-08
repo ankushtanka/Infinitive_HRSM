@@ -177,6 +177,11 @@ export function extensionDaysFor(portion: number, perDay: number): number {
   return Math.ceil(portion * perDay - 1e-9);
 }
 
+export function uniqueExtensionRecord(records: { date: string; recordId: string }[], date: string) {
+  const ids = new Set(records.filter(record => record.date === date).map(record => record.recordId));
+  return ids.size === 1 ? [...ids][0] : undefined;
+}
+
 async function approvedCountedLeaves(db: Db, organizationId: string, employeeId: string, month: string) {
   const { first, last } = monthBounds(month);
   const leaves = await db
@@ -201,9 +206,11 @@ export async function applyInternLeaveLimit(db: Db, organizationId: string, empl
   if (!employee || !isInternRecord(employee)) return { extendedDays: 0, changed: false as boolean, newEndDate: undefined as string | undefined };
 
   const leaves = await approvedCountedLeaves(db, organizationId, employeeId, month);
-  const over = overLimitPortions(leaves.flatMap((l: any) => leaveDaysInMonth(l, month)), INTERN_MONTHLY_LEAVE_LIMIT);
+  const leaveDates = leaves.flatMap(leave => leaveDaysInMonth(leave, month).map(day => ({ ...day, recordId: String(leave._id) })));
+  const over = overLimitPortions(leaveDates, INTERN_MONTHLY_LEAVE_LIMIT);
   const desired = Array.from(over.entries()).map(([date, portion]) => ({
     sourceId: date,
+    recordId: uniqueExtensionRecord(leaveDates, date),
     days: extensionDaysFor(portion, INTERN_LEAVE_EXTENSION_DAYS),
     reason:
       portion < 1
@@ -241,6 +248,7 @@ export async function applyInternWfhLimit(db: Db, organizationId: string, employ
   const over = overLimitPortions(uniqueDates.map((date) => ({ date, weight: 1 })), INTERN_MONTHLY_WFH_LIMIT);
   const desired = Array.from(over.keys()).map((date) => ({
     sourceId: date,
+    recordId: uniqueExtensionRecord(wfh.map(row => ({ date: String(row.date), recordId: String(row._id) })), date),
     days: INTERN_WFH_EXTENSION_DAYS,
     reason: `Work From Home on ${date} is over the ${INTERN_MONTHLY_WFH_LIMIT} WFH days allowed in ${month}`,
   }));

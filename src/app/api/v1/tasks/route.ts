@@ -1,5 +1,7 @@
 import { getTaskReportingManager, getUnassignedTaskEmployees, unassignedReviewRoles } from '@/lib/taskReporting';
 import { NextRequest, NextResponse } from 'next/server';
+import { escapeHtml } from '@/lib/email';
+import { sendEmail } from '@/lib/mailer';
 import { ObjectId, type Document } from 'mongodb';
 import { connectToDatabase, deleteFileFromGridFS, getFileStreamFromGridFS } from '@/lib/mongodb';
 import { getAuthContext, checkPermissions } from '@/lib/auth';
@@ -249,8 +251,9 @@ export async function POST(req: NextRequest) {
     createdAt: now,
     updatedAt: now,
   }));
-  await db.collection('daily_tasks').insertMany(docs);
-  await Promise.allSettled(selectedIds.map((employeeId) => createNotification({
+  const { insertedIds } = await db.collection('daily_tasks').insertMany(docs);
+  const actionUrl = '/employee/daily-tasks';
+  const notifications = Promise.allSettled(selectedIds.map((employeeId) => createNotification({
     organizationId: orgId,
     recipientType: 'EMPLOYEE',
     recipientId: employeeId,
@@ -258,8 +261,42 @@ export async function POST(req: NextRequest) {
     category: 'SYSTEM',
     title: 'New Daily Task Assigned',
     message: `${title} (Due: ${dueDate})`,
-    actionUrl: '/employee/daily-tasks',
+    actionUrl,
   })));
+  const emails = (async () => {
+    const recipients = await db.collection('employees').find(
+      { organizationId: orgId, employeeId: { $in: selectedIds } },
+      { projection: { employeeId: 1, email: 1 } },
+    ).toArray();
+    const emailByEmployee = new Map(recipients.map(member => [member.employeeId, member.email]));
+    const deployedHost = process.env.VERCEL_PROJECT_PRODUCTION_URL || process.env.VERCEL_URL;
+    const appUrl = process.env.NEXT_PUBLIC_APP_URL || process.env.NEXTAUTH_URL ||
+      (deployedHost ? `https://${deployedHost}` : 'http://localhost:3000');
+    const taskUrl = new URL(actionUrl, appUrl).href;
+    const assignedBy = auth.name || auth.employeeId || 'Your manager';
+    const subject = 'New Daily Task Assigned';
+
+    await Promise.all(selectedIds.map(async (employeeId, index) => {
+      const email = emailByEmployee.get(employeeId);
+      try {
+        if (typeof email !== 'string' || !/^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/.test(email.trim())) {
+          throw new Error('Registered work email is missing or invalid.');
+        }
+        const delivery = await sendEmail({
+          to: email,
+          subject,
+          text: `You have a new task assigned.\n\nTask: ${title}\nDue date: ${dueDate}\nAssigned by: ${assignedBy}\n\nOpen Daily Tasks: ${taskUrl}`,
+          html: `<h2>${subject}</h2><p>You have a new task assigned.</p><p><strong>Task:</strong> ${escapeHtml(title)}<br><strong>Due date:</strong> ${escapeHtml(dueDate)}<br><strong>Assigned by:</strong> ${escapeHtml(assignedBy)}</p><p><a href="${escapeHtml(taskUrl)}" style="display:inline-block;background:#c2410c;color:#fff;padding:10px 16px;border-radius:8px;text-decoration:none;">Open Daily Tasks</a></p>`,
+        });
+        if (!delivery.success) throw new Error(delivery.error || 'SMTP delivery failed.');
+      } catch (error) {
+        console.error('Task assignment email failed', { organizationId: orgId, employeeId, taskId: insertedIds[index], error });
+      }
+    }));
+  })().catch(error => {
+    console.error('Unable to prepare task assignment emails', { organizationId: orgId, taskIds: Object.values(insertedIds), error });
+  });
+  await Promise.all([notifications, emails]);
   return NextResponse.json({ success: true, data: docs }, { status: 201 });
 }
 

@@ -1,5 +1,7 @@
 'use client';
 
+import type { ReactNode } from 'react';
+
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AlertCircle, AlertTriangle, Building2, CheckCircle2, Home, Loader2, Plus, X, XCircle } from 'lucide-react';
 import { getISTDateString } from '@/lib/dateUtils';
@@ -102,7 +104,7 @@ interface InternMonthUsage {
  * Ask for Work From Home a day (or more) in advance and see your requests.
  * Used on the Attendance and Leave pages. Change `openKey` to open the form from a button elsewhere on the page.
  */
-export function WfhRequestsCard({ openKey = 0 }: { openKey?: number }) {
+export function WfhRequestsCard({ openKey = 0, renderWaiver }: { openKey?: number; renderWaiver?: (recordId: string) => ReactNode }) {
   const [requests, setRequests] = useState<WfhRequestView[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
@@ -456,7 +458,8 @@ export function WfhRequestsCard({ openKey = 0 }: { openKey?: number }) {
                     {r.source === 'CHECK_IN' ? 'Chose Work From Home at check-in' : r.reason}
                   </p>
                   {r.decisionComments && <p className="text-[11px] italic text-slate-500">“{r.decisionComments}”</p>}
-                  {r.extensionDays > 0 && (
+                  {renderWaiver?.(r.id)}
+                  {!renderWaiver && r.extensionDays > 0 && (
                     <p className="text-[11px] font-semibold text-rose-700">Internship extended by {r.extensionDays} days</p>
                   )}
                 </div>

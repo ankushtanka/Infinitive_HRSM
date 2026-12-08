@@ -5,6 +5,7 @@ import { logAuditEvent } from '@/lib/audit';
 import { createNotification } from '@/lib/notifications/notificationService';
 import { ObjectId } from 'mongodb';
 import { applyInternLeaveLimitForRange, isExamLeave } from '@/lib/internMonthlyPolicy';
+import { writeExtensions } from '@/lib/internshipExtension';
 import { isInternRecord } from '@/lib/employmentType';
 import { getISTDateString } from '@/lib/dateUtils';
 import { formatLeaveDurationText, reconcileAttendanceForLeaveRange, checkIsSelfApproval } from '@/lib/leaveUtils';
@@ -152,7 +153,7 @@ export async function PATCH(req: NextRequest, { params }: { params: { id: string
         return NextResponse.json({ success: false, message: 'Forbidden: Employees can only cancel their own leave requests.' }, { status: 403 });
       }
       // An approved leave can be cancelled by the employee only before it starts; after that HR can do it
-      if (currentStatus === 'Approved' && String(leaveDoc.startDate) <= getISTDateString(now)) {
+      if (String(currentStatus).toLowerCase() === 'approved' && String(leaveDoc.startDate) <= getISTDateString(now)) {
         return NextResponse.json(
           { success: false, message: 'This leave has already started. Please ask HR to cancel or change it.' },
           { status: 400 }
@@ -437,12 +438,18 @@ export async function PATCH(req: NextRequest, { params }: { params: { id: string
     // ACTION: CANCEL
     // -------------------------------------------------------------
     if (normalizedStatus === 'Cancelled') {
-      if (currentStatus === 'Cancelled') {
+      const status = String(currentStatus).toLowerCase();
+      const resuming = status === 'cancelled' && leaveDoc.internCancellationNeedsSync === true;
+      if (status === 'cancelled' && !resuming) {
         return NextResponse.json({ success: false, message: 'Leave request is already cancelled.' }, { status: 409 });
       }
 
       // ATOMIC UPDATE PRECONDITION (status MUST match currentStatus)
-      const updateResult = await db.collection('leaves').updateOne(
+      if (!resuming && !['pending', 'approved'].includes(status)) {
+        return NextResponse.json({ success: false, message: 'Only pending or approved leave can be cancelled.' }, { status: 409 });
+      }
+      const needsSync = isInternLeave && (status === 'approved' || resuming);
+      const updateResult = resuming ? null : await db.collection('leaves').updateOne(
         { _id: leaveDoc._id, organizationId: orgId, status: currentStatus },
         {
           $set: {
@@ -450,12 +457,13 @@ export async function PATCH(req: NextRequest, { params }: { params: { id: string
             cancelledBy: auth.name || 'User',
             cancelledAt: now,
             updatedAt: now,
+            ...(needsSync ? { internCancellationNeedsSync: true } : {}),
           },
           $push: { history: historyItem } as any,
         }
       );
 
-      if (updateResult.modifiedCount === 0) {
+      if (updateResult?.modifiedCount === 0) {
         return NextResponse.json(
           { success: false, message: 'Conflict: Leave request status was modified during operation.' },
           { status: 409 }
@@ -463,7 +471,7 @@ export async function PATCH(req: NextRequest, { params }: { params: { id: string
       }
 
       // Restore balances atomically using $inc
-      const balanceDoc: any = skipBalance ? null : await db.collection('leave_balances').findOne({
+      const balanceDoc: any = skipBalance || resuming ? null : await db.collection('leave_balances').findOne({
         organizationId: orgId,
         employeeId: empId,
         year: currentYear,
@@ -474,7 +482,7 @@ export async function PATCH(req: NextRequest, { params }: { params: { id: string
           (k) => k.toLowerCase() === leaveType.toLowerCase()
         ) || leaveType;
 
-        if (currentStatus === 'Pending') {
+        if (status === 'pending') {
           await db.collection('leave_balances').updateOne(
             { _id: balanceDoc._id },
             {
@@ -482,7 +490,7 @@ export async function PATCH(req: NextRequest, { params }: { params: { id: string
               $set: { updatedAt: now },
             }
           );
-        } else if (currentStatus === 'Approved') {
+        } else if (status === 'approved') {
           // Restore used and remaining balances cleanly
           await db.collection('leave_balances').updateOne(
             { _id: balanceDoc._id },
@@ -498,7 +506,7 @@ export async function PATCH(req: NextRequest, { params }: { params: { id: string
       }
 
       // Reconcile attendance on cancellation (restores remaining leaves or physical punches)
-      if (currentStatus === 'Approved') {
+      if (status === 'approved' || resuming) {
         try {
           const orgSettings = await db.collection('organization_settings').findOne({ organizationId: orgId });
           await reconcileAttendanceForLeaveRange({
@@ -515,11 +523,20 @@ export async function PATCH(req: NextRequest, { params }: { params: { id: string
           console.error('Error reconciling attendance on leave cancellation:', attErr);
         }
         // Intern: the extension this leave caused (over the monthly limit) is removed again
-        if (isInternLeave) {
+        if (needsSync) {
           try {
             await applyInternLeaveLimitForRange(db, orgId, empId, leaveDoc.startDate, leaveDoc.endDate, now);
+            await writeExtensions(db, orgId, empId, (extensions, _end, waivers) => {
+              const pending = waivers.find(waiver => waiver.kind === 'leave' && waiver.status === 'Pending' &&
+                waiver.recordId === String(leaveDoc._id));
+              return pending ? { extensions, waivers: waivers.map(waiver => waiver === pending
+                ? { ...waiver, status: 'Withdrawn', reviewedAt: now } : waiver) } : null;
+            }, now);
+            await db.collection('leaves').updateOne({ _id: leaveDoc._id, organizationId: orgId },
+              { $unset: { internCancellationNeedsSync: '' } });
           } catch (extErr) {
             console.error('Intern monthly leave limit re-check failed:', extErr);
+            return NextResponse.json({ success: false, message: 'Leave was cancelled, but its extension update needs a retry. Use Confirm Cancellation again.' }, { status: 503 });
           }
         }
       }
@@ -537,6 +554,8 @@ export async function PATCH(req: NextRequest, { params }: { params: { id: string
         priority: 'NORMAL',
         actionUrl: auth.role === 'EMPLOYEE' ? (leaveDoc.managerId ? '/manager/leave' : '/admin/leave') : '/employee/leave',
         metadata: { leaveId: leaveDoc._id.toString() },
+      }).catch(error => {
+        console.error('Unable to notify about cancelled leave:', error);
       });
 
       await logAuditEvent(req, 'LEAVE_CANCELLED', {

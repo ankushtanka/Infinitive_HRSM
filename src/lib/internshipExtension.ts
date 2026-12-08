@@ -18,6 +18,23 @@ export interface InternshipExtensionEntry {
   previousEndDate: string;
   newEndDate: string;
   createdAt: Date;
+  recordId?: string;
+  waivedDays?: number;
+}
+
+export interface ExtensionWaiver {
+  kind: 'leave' | 'wfh';
+  recordId: string;
+  label: string;
+  reasonId: string;
+  requestedDays: number;
+  status: 'Pending' | 'Approved' | 'Rejected' | 'Withdrawn';
+  requestedAt: Date;
+  approvedDays?: number;
+  reviewNoteId?: string;
+  reviewedBy?: string;
+  reviewedAt?: Date;
+  allocations?: { sourceType: string; sourceId: string; days: number }[];
 }
 
 /** YYYY-MM-DD plus `days` calendar days. */
@@ -30,7 +47,7 @@ export function addDaysToIsoDate(iso: string, days: number): string {
 /** Sum of all recorded extension days. */
 export function totalExtensionDays(extensions: unknown): number {
   if (!Array.isArray(extensions)) return 0;
-  return extensions.reduce((sum: number, e: any) => sum + (Number(e?.days) > 0 ? Number(e.days) : 0), 0);
+  return extensions.reduce((sum: number, e: any) => sum + Math.max(0, (Number(e?.days) || 0) - (Number(e?.waivedDays) || 0)), 0);
 }
 
 export type ExtensionResult =
@@ -58,11 +75,12 @@ function resolveInternshipDates(employee: any): { startDate: string; endDate: st
  * Reads the intern, lets `change` produce the new extensions list and saves it with a version check.
  * Retries when another request changed the extensions in between.
  */
-async function writeExtensions(
+export async function writeExtensions(
   db: Db,
   organizationId: string,
   employeeId: string,
-  change: (existing: InternshipExtensionEntry[], plannedEnd: string) => InternshipExtensionEntry[] | null,
+  change: (existing: InternshipExtensionEntry[], plannedEnd: string, waivers: ExtensionWaiver[]) =>
+    InternshipExtensionEntry[] | { extensions: InternshipExtensionEntry[]; waivers: ExtensionWaiver[] } | null,
   now: Date
 ): Promise<{ ok: true; changed: boolean; newEndDate: string; previousEndDate: string } | { ok: false; reason: NotApplied }> {
   for (let attempt = 0; attempt < 6; attempt++) {
@@ -78,8 +96,21 @@ async function writeExtensions(
     const version = Number(internship.extVersion) || 0;
     const previousEndDate = addDaysToIsoDate(dates.endDate, totalExtensionDays(existing));
 
-    const next = change(existing, dates.endDate);
-    if (!next) return { ok: true, changed: false, newEndDate: previousEndDate, previousEndDate };
+    const savedWaivers: ExtensionWaiver[] = Array.isArray(internship.extensionWaivers) ? internship.extensionWaivers : [];
+    const update = change(existing, dates.endDate, savedWaivers);
+    if (!update) return { ok: true, changed: false, newEndDate: previousEndDate, previousEndDate };
+    const waivers = Array.isArray(update) ? savedWaivers : update.waivers;
+    const entries = Array.isArray(update) ? update : update.extensions;
+    let running = dates.endDate;
+    const next = entries.map(entry => {
+      const waiver = waivers.find(item => item.status === 'Approved' && item.recordId === entry.recordId &&
+        item.kind === (entry.sourceType === 'LEAVE_OVER_MONTHLY_LIMIT' ? 'leave' : 'wfh'));
+      const allocation = waiver?.allocations?.find(item => item.sourceType === entry.sourceType && item.sourceId === entry.sourceId);
+      const waivedDays = Math.min(entry.days, allocation?.days || 0);
+      const previousEndDate = running;
+      running = addDaysToIsoDate(running, entry.days - waivedDays);
+      return { ...entry, waivedDays, previousEndDate, newEndDate: running };
+    });
 
     const total = totalExtensionDays(next);
     const newEndDate = addDaysToIsoDate(dates.endDate, total);
@@ -89,6 +120,7 @@ async function writeExtensions(
       startDate: dates.startDate,
       endDate: dates.endDate,
       extensions: next,
+      ...(waivers.length ? { extensionWaivers: waivers } : {}),
       extVersion: version + 1,
       ...(total > 0 ? { extendedEndDate: newEndDate } : {}),
     };
@@ -128,6 +160,7 @@ export async function extendInternship(
         reason,
         sourceType,
         sourceId,
+        ...(sourceType === 'WFH_REJECTED' ? { recordId: sourceId } : {}),
         previousEndDate: before,
         newEndDate: addDaysToIsoDate(before, days),
         createdAt: now,
@@ -153,7 +186,7 @@ export async function syncInternshipExtensions(
     employeeId: string;
     sourceType: string;
     sourceIdPrefix: string;
-    desired: Array<{ sourceId: string; days: number; reason: string }>;
+    desired: Array<{ sourceId: string; days: number; reason: string; recordId?: string }>;
     now?: Date;
   }
 ): Promise<{ changed: boolean; added: number; removed: number; newEndDate?: string; reason?: NotApplied }> {
@@ -177,7 +210,7 @@ export async function syncInternshipExtensions(
           continue;
         }
         const w = wanted.get(String(e.sourceId));
-        if (w && Number(w.days) === Number(e.days)) {
+        if (w && Number(w.days) === Number(e.days) && w.recordId === e.recordId) {
           kept.push(e);
           wanted.delete(String(e.sourceId));
         } else {
@@ -193,6 +226,7 @@ export async function syncInternshipExtensions(
           reason: w.reason,
           sourceType,
           sourceId: w.sourceId,
+          ...(w.recordId ? { recordId: w.recordId } : {}),
           previousEndDate: running,
           newEndDate: addDaysToIsoDate(running, w.days),
           createdAt: now,

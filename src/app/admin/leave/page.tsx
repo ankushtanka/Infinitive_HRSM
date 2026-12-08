@@ -1,4 +1,6 @@
 'use client';
+
+import { ExtensionWaiverReview } from '@/components/interns/ExtensionWaivers';
 import { Portal } from '@/components/modals/Portal';
 
 import React, { useState, useEffect, useCallback } from 'react';
@@ -327,6 +329,7 @@ export default function AdminLeavePage() {
       pageTitle="Leave Management"
       breadcrumbs={[{ label: 'Leave', href: '/admin/leave' }]}
     >
+      <ExtensionWaiverReview />
       {/* Toast Notification */}
       {toastMessage && (
         <div

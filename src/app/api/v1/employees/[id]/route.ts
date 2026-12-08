@@ -282,10 +282,13 @@ if (
       }
             // Recorded extensions (leave / WFH rules) stay, and the extended end date moves with the planned end date
       const extensions = Array.isArray(existing.internship?.extensions) ? existing.internship.extensions : [];
+      const netExtensionDays = totalExtensionDays(extensions);
       updateDoc.internship = {
         ...checked.value,
+        extVersion: (Number(existing.internship?.extVersion) || 0) + 1,
+        ...(existing.internship?.extensionWaivers ? { extensionWaivers: existing.internship.extensionWaivers } : {}),
         ...(extensions.length > 0
-          ? { extensions, extendedEndDate: addDaysToIsoDate(checked.value.endDate, totalExtensionDays(extensions)) }
+          ? { extensions, ...(netExtensionDays > 0 ? { extendedEndDate: addDaysToIsoDate(checked.value.endDate, netExtensionDays) } : {}) }
           : existing.internship?.extendedEndDate
           ? { extendedEndDate: existing.internship.extendedEndDate }
           : {}),
@@ -360,7 +363,11 @@ if (
     delete updateDoc.otp;
 
     // Update employee record in MongoDB
-    await db.collection('employees').updateOne({ _id: existing._id }, { $set: updateDoc });
+    const internshipVersionMatch = updateDoc.internship ? { 'internship.extVersion': existing.internship?.extVersion ?? null } : {};
+    const employeeUpdate = await db.collection('employees').updateOne({ _id: existing._id, ...internshipVersionMatch }, { $set: updateDoc });
+    if (updateDoc.internship && !employeeUpdate.matchedCount) {
+      return NextResponse.json({ success: false, message: 'Internship details changed while you were editing. Reload and try again.' }, { status: 409 });
+    }
 
     // Synchronize associated record in users collection
     const targetOrgId = existing.organizationId || orgId || 'org-default';
