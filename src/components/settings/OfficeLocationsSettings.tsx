@@ -19,7 +19,7 @@ const newRow = (index: number, name = ''): OfficeRow => ({
   name,
   lat: '',
   lng: '',
-  radiusMeters: '200',
+  radiusMeters: '100',
 });
 
 const inputClass =
@@ -55,7 +55,7 @@ export function OfficeLocationsSettings() {
                 name: String(o.name || ''),
                 lat: String(o.lat ?? ''),
                 lng: String(o.lng ?? ''),
-                radiusMeters: String(o.radiusMeters ?? 200),
+                radiusMeters: String(o.radiusMeters ?? 100),
               }))
             : [newRow(0, 'Udaipur Office')]
         );
@@ -138,7 +138,7 @@ export function OfficeLocationsSettings() {
             <MapPin className="h-4 w-4 text-orange-600" aria-hidden="true" /> Office Locations
           </h3>
           <p className="text-slate-500">
-            When someone checks in as <span className="font-semibold">Office</span>, their location is matched with these offices.
+            When someone checks in as <span className="font-semibold">Office</span>, their location is matched against these offices for check-in and check-out.
           </p>
         </div>
       </div>
@@ -160,10 +160,10 @@ export function OfficeLocationsSettings() {
               className="mt-0.5 h-4 w-4 rounded text-orange-500"
             />
             <span>
-              <span className="block font-bold text-slate-900">Office check-in only inside the office area</span>
+              <span className="block font-bold text-slate-900">Require location for office check-in and check-out</span>
               <span className="block text-slate-500">
-                When on, &quot;Office&quot; check-in is refused if the person is farther than the radius from every office.
-                Work From Home check-in is never blocked by location.
+                When on, &quot;Office&quot; check-in and check-out require a location inside a configured office radius.
+                Work From Home attendance follows its own rules.
               </span>
             </span>
           </label>
@@ -233,7 +233,7 @@ export function OfficeLocationsSettings() {
             })}
             {rows.length === 0 && (
               <p className="rounded-xl border border-dashed border-slate-300 bg-white p-4 text-center text-slate-500">
-                No office added. Office check-in will not check location.
+                No office added. Office check-in and check-out will not check location.
               </p>
             )}
           </div>

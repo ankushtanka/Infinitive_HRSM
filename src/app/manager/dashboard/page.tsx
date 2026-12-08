@@ -319,7 +319,7 @@ export default function ManagerDashboardPage() {
   const handleManagerClock = async (action: 'CLOCK_IN' | 'CLOCK_OUT') => {
     setIsClocking(true);
     try {
-      // Check In asks "Office or Work From Home" and checks the location; Check Out sends the location for the record
+      // Check In asks "Office or Work From Home" and checks the location; Check Out uses the saved work mode to apply the office location rule
       const result = action === 'CLOCK_IN' ? await openCheckInDialog() : await openCheckOutDialog();
       if (!result) return; // dialog closed
       if (result.success) {

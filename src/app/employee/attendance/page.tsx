@@ -249,7 +249,7 @@ export default function EmployeeAttendancePage() {
 
     setIsClocking(true);
     try {
-      // Check In asks "Office or Work From Home" and checks the location; Check Out sends the location for the record
+      // Check In asks "Office or Work From Home" and checks the location; Check Out uses the saved work mode to apply the office location rule
       const result = await openCheckInDialog();
       if (!result) return; // dialog closed
       if (result.success) {

@@ -24,7 +24,7 @@ const DEFAULT_ATTENDANCE_RULES = {
   geofenceEnforce: false,
   officeLat: 0,
   officeLng: 0,
-  geofenceRadiusMeters: 200,
+  geofenceRadiusMeters: 100,
   livePingIntervalSeconds: 30,
 };
 

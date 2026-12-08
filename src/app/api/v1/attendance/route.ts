@@ -520,12 +520,26 @@ export async function POST(req: NextRequest) {
         nowTimeStr
       );
 
-      const outGeo = parseGeo(geo);
+      const attRules = await loadShiftRules(db, orgId);
+      let checkOutGeo: Record<string, any> | null;
+      if (normalizeWorkMode(existingToday.workMode || existingToday.status) === 'OFFICE') {
+        const officeCheck = checkOfficeLocation(attRules, geo, now, 'check out');
+        if (!officeCheck.ok) {
+          return NextResponse.json(
+            { success: false, code: officeCheck.code, message: officeCheck.message },
+            { status: officeCheck.status }
+          );
+        }
+        checkOutGeo = officeCheck.geoDoc;
+      } else {
+        const outGeo = parseGeo(geo);
+        checkOutGeo = outGeo ? { ...outGeo, capturedAt: now } : null;
+      }
       const updateData: Record<string, any> = {
         checkOut: nowTimeStr,
         checkOutTime: now,
         workingHours: hoursWorked,
-        checkOutGeo: outGeo ? { ...outGeo, capturedAt: now } : null,
+        checkOutGeo,
         workSummary,
         updatedAt: now,
       };
@@ -610,7 +624,6 @@ export async function POST(req: NextRequest) {
       await logAuditEvent(req, 'CLOCK_OUT', { employeeId: targetEmpId, details: { ...updateData, checkOutGeo: summarizePunchGeo(updateData.checkOutGeo) } });
 
       try {
-        const attRules = await loadShiftRules(db, orgId);
         const workEndTime = attRules.workEndTime || '06:00 PM';
         const shiftEndMins = parseTimeToMinutes(workEndTime) || 1080;
         const [timePart, modifier] = nowTimeStr.split(' ');

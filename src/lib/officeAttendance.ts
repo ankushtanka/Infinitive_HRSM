@@ -20,8 +20,7 @@ export const DEFAULT_SHIFT_RULES = {
 export const MAX_OFFICES = 10;
 export const MIN_OFFICE_RADIUS_METERS = 50;
 export const MAX_OFFICE_RADIUS_METERS = 2000;
-/** Extra distance allowed for normal GPS error, capped so a poor fix cannot widen the office area much. */
-const MAX_ACCURACY_TOLERANCE_METERS = 100;
+export const DEFAULT_OFFICE_RADIUS_METERS = 100;
 
 export type WorkMode = 'OFFICE' | 'WFH';
 
@@ -72,7 +71,7 @@ function cleanOffice(raw: any, index: number): OfficeLocation | null {
     name,
     lat: Math.round(lat * 1e7) / 1e7,
     lng: Math.round(lng * 1e7) / 1e7,
-    radiusMeters: Number.isFinite(radius) && radius > 0 ? Math.round(radius) : 200,
+    radiusMeters: Number.isFinite(radius) && radius > 0 ? Math.round(radius) : DEFAULT_OFFICE_RADIUS_METERS,
   };
 }
 
@@ -145,11 +144,11 @@ export type OfficeCheckResult =
   | { ok: false; status: number; code: string; message: string };
 
 /**
- * Office check-in location rule.
+ * Office punch location rule.
  * - No office saved, or the rule switched off: never blocks; the location is stored when the browser sent one.
- * - Rule switched on: needs a location within the nearest office's radius (plus a little GPS tolerance).
+ * - Rule switched on: requires a location inside a configured office radius.
  */
-export function checkOfficeLocation(rules: Record<string, any>, rawGeo: unknown, now: Date = new Date()): OfficeCheckResult {
+export function checkOfficeLocation(rules: Record<string, any>, rawGeo: unknown, now: Date = new Date(), punch: 'check in' | 'check out' = 'check in'): OfficeCheckResult {
   const offices = getOfficeLocations(rules);
   const required = isOfficeLocationRequired(rules);
   const geo = parseGeo(rawGeo);
@@ -160,7 +159,7 @@ export function checkOfficeLocation(rules: Record<string, any>, rawGeo: unknown,
         ok: false,
         status: 400,
         code: 'GEO_REQUIRED',
-        message: 'Location access is needed to check in from the office. Allow location for this site and try again.',
+        message: `Location access is needed to ${punch} from the office. Allow location for this site and try again.`,
       };
     }
     return { ok: true, geoDoc: null, office: null };
@@ -174,13 +173,14 @@ export function checkOfficeLocation(rules: Record<string, any>, rawGeo: unknown,
   let nearestDistance = distanceMeters(geo, nearest);
   for (const office of offices.slice(1)) {
     const d = distanceMeters(geo, office);
-    if (d < nearestDistance) {
+    const insideOffice = d <= office.radiusMeters;
+    const insideNearest = nearestDistance <= nearest.radiusMeters;
+    if ((insideOffice && !insideNearest) || (insideOffice === insideNearest && d < nearestDistance)) {
       nearest = office;
       nearestDistance = d;
     }
   }
-  const tolerance = Math.min(geo.accuracy ?? 0, MAX_ACCURACY_TOLERANCE_METERS);
-  const withinOffice = nearestDistance <= nearest.radiusMeters + tolerance;
+  const withinOffice = nearestDistance <= nearest.radiusMeters;
 
   if (required && (geo.accuracy ?? 0) > MAX_ENFORCED_ACCURACY_METERS) {
     return {
@@ -196,7 +196,7 @@ export function checkOfficeLocation(rules: Record<string, any>, rawGeo: unknown,
       ok: false,
       status: 403,
       code: 'OUTSIDE_OFFICE',
-      message: `You are about ${formatDistance(nearestDistance)} from ${nearest.name}. Office check-in works only within ${nearest.radiusMeters} m of the office. If you are working from home, choose Work From Home.`,
+      message: `You are about ${formatDistance(nearestDistance)} from ${nearest.name}. To ${punch}, move within ${nearest.radiusMeters} m of the office and try again.`,
     };
   }
 

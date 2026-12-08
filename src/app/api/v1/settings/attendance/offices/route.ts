@@ -70,7 +70,7 @@ export async function PUT(req: NextRequest) {
           // Older single-office fields, used by the live tracking map
           'attendance.officeLat': first ? first.lat : 0,
           'attendance.officeLng': first ? first.lng : 0,
-          'attendance.geofenceRadiusMeters': first ? first.radiusMeters : 200,
+          'attendance.geofenceRadiusMeters': first ? first.radiusMeters : 100,
           updatedAt: now,
         },
       },
