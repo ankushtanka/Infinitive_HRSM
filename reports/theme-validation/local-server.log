@@ -1,9 +1,0 @@
-  ▲ Next.js 14.2.35
-  - Local:        http://127.0.0.1:3117
-  - Network:      http://127.0.0.1:3117
-
- ✓ Starting...
-[AutoCheckout] Midnight auto-checkout cron job registered (0 0 * * * Asia/Kolkata).
- ✓ Ready in 1810ms
- ⚠ For production Image Optimization with Next.js, the optional 'sharp' package is strongly recommended. Run 'npm i sharp', and Next.js will use it automatically for Image Optimization.
-Read more: https://nextjs.org/docs/messages/sharp-missing-in-production
