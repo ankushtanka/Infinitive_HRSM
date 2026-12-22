@@ -441,7 +441,7 @@ export default function SuperAdminOrganizationsPage() {
         <div>
           <div className="flex items-center gap-2">
             <h2 className="text-xl font-extrabold text-slate-900 sm:text-2xl tracking-tight">Organization Management</h2>
-            <span className="rounded-full bg-[#FFF7ED] border border-[#FED7AA] text-orange-700 font-semibold px-2.5 py-0.5 text-xs">
+            <span className="rounded-full bg-orange-50 border border-orange-200 text-orange-700 font-semibold px-2.5 py-0.5 text-xs">
               Super Admin
             </span>
           </div>
@@ -491,7 +491,7 @@ export default function SuperAdminOrganizationsPage() {
         <div className="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-xs transition-all hover:shadow-md">
           <div className="flex items-center justify-between">
             <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Total Orgs</span>
-            <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#FFF7ED] text-orange-600 border border-[#FED7AA]">
+            <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-orange-50 text-orange-600 border border-orange-200">
               <Building2 className="h-4 w-4" />
             </div>
           </div>
@@ -528,7 +528,7 @@ export default function SuperAdminOrganizationsPage() {
         <div className="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-xs transition-all hover:shadow-md">
           <div className="flex items-center justify-between">
             <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Total Workforce</span>
-            <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#FFF7ED] text-orange-600 border border-[#FED7AA]">
+            <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-orange-50 text-orange-600 border border-orange-200">
               <UserCheck className="h-4 w-4" />
             </div>
           </div>
@@ -539,7 +539,7 @@ export default function SuperAdminOrganizationsPage() {
         <div className="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-xs transition-all hover:shadow-md">
           <div className="flex items-center justify-between">
             <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">System Users</span>
-            <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#FFF7ED] text-orange-600 border border-[#FED7AA]">
+            <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-orange-50 text-orange-600 border border-orange-200">
               <Users className="h-4 w-4" />
             </div>
           </div>
@@ -686,7 +686,7 @@ export default function SuperAdminOrganizationsPage() {
                     <tr key={org.id} className="hover:bg-slate-50/80 transition-colors">
                       <td className="px-4 py-3.5">
                         <div className="flex items-center gap-3">
-                          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#FFF7ED] font-extrabold text-orange-600 border border-[#FED7AA] shrink-0">
+                          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-orange-50 font-extrabold text-orange-600 border border-orange-200 shrink-0">
                             {org.name.substring(0, 2).toUpperCase()}
                           </div>
                           <div>
@@ -697,7 +697,7 @@ export default function SuperAdminOrganizationsPage() {
                       </td>
 
                       <td className="px-4 py-3.5">
-                        <span className="font-extrabold text-orange-600 bg-[#FFF7ED] border border-[#FED7AA] px-2 py-0.5 rounded text-[11px]">
+                        <span className="font-extrabold text-orange-600 bg-orange-50 border border-orange-200 px-2 py-0.5 rounded text-[11px]">
                           {org.code}
                         </span>
                         <p className="text-[10px] text-slate-500 mt-0.5 font-medium">{org.industry}</p>
@@ -1073,7 +1073,7 @@ export default function SuperAdminOrganizationsPage() {
           <div className="w-full max-w-lg rounded-2xl bg-white p-6 shadow-2xl text-xs text-slate-800 space-y-4 animate-scale-in">
             <div className="flex items-center justify-between border-b pb-3">
               <div className="flex items-center gap-3">
-                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#FFF7ED] font-extrabold text-orange-600 text-sm border border-[#FED7AA] shrink-0">
+                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-orange-50 font-extrabold text-orange-600 text-sm border border-orange-200 shrink-0">
                   {selectedOrg.name.substring(0, 2).toUpperCase()}
                 </div>
                 <div>

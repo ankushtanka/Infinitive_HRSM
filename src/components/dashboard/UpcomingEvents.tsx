@@ -104,7 +104,7 @@ export const UpcomingEvents: React.FC = () => {
   const weekDayNames = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'];
 
   return (
-    <div className="relative flex h-full w-full flex-col justify-between rounded-xl border border-[#F0E4D6] bg-white p-5 shadow-xs transition-all hover:shadow-sm">
+    <div className="relative flex h-full w-full flex-col justify-between rounded-xl border border-hrms-border bg-white p-5 shadow-xs transition-all hover:shadow-sm">
       {/* Toast Notification */}
       {toastMessage && (
         <div className="absolute right-6 top-4 z-30 flex items-center gap-2 rounded-xl bg-slate-900 px-3.5 py-2 text-xs text-white shadow-xl animate-fade-in">
@@ -114,7 +114,7 @@ export const UpcomingEvents: React.FC = () => {
       )}
 
       {/* Card Header */}
-      <div className="flex flex-wrap items-center justify-between border-b border-[#F7EFE5] pb-3.5 gap-2">
+      <div className="flex flex-wrap items-center justify-between border-b border-hrms-divider pb-3.5 gap-2">
         <div>
           <h3 className="text-base font-semibold text-[#0F172A]">Holiday Calendar</h3>
           <p className="text-xs text-[#64748B]">
@@ -124,7 +124,7 @@ export const UpcomingEvents: React.FC = () => {
 
         <button
           onClick={() => setIsAddModalOpen(true)}
-          className="flex items-center gap-1 rounded-lg bg-[#F97316] px-3 py-1.5 text-xs font-semibold text-[#0B1220] shadow-xs hover:bg-[#EA580C] active:bg-[#C2410C]"
+          className="flex items-center gap-1 rounded-lg bg-orange-500 px-3 py-1.5 text-xs font-semibold text-hrms-on-primary shadow-xs hover:bg-orange-600 active:bg-orange-700"
           title="Add New Holiday"
         >
           <Plus className="h-3.5 w-3.5" />
@@ -133,7 +133,7 @@ export const UpcomingEvents: React.FC = () => {
       </div>
 
       {/* Month Navigation Control Bar */}
-      <div className="mt-3 flex items-center justify-between rounded-xl bg-[#FFFBF7] p-2 text-xs font-semibold text-[#0F172A] border border-[#F0E4D6]">
+      <div className="mt-3 flex items-center justify-between rounded-xl bg-hrms-bg p-2 text-xs font-semibold text-[#0F172A] border border-hrms-border">
         <button
           onClick={handlePrevMonth}
           className="rounded-lg p-1 text-slate-600 hover:bg-white hover:text-slate-900"
@@ -146,7 +146,7 @@ export const UpcomingEvents: React.FC = () => {
           <span>{format(activeMonthDate, 'MMMM yyyy')}</span>
           <button
             onClick={handleJumpToToday}
-            className="rounded-md bg-[#FFF7ED] px-2 py-0.5 text-[10px] font-bold text-[#C2410C] hover:bg-[#FFEDD5] border border-[#FED7AA]"
+            className="rounded-md bg-orange-50 px-2 py-0.5 text-[10px] font-bold text-orange-700 hover:bg-orange-100 border border-orange-200"
           >
             Today
           </button>
@@ -189,9 +189,9 @@ export const UpcomingEvents: React.FC = () => {
               }}
               className={`relative flex flex-col items-center justify-center rounded-xl p-2.5 transition-all ${
                 cell.isToday
-                  ? 'bg-[#F97316] text-[#0B1220] font-bold shadow-xs'
+                  ? 'bg-orange-500 text-hrms-on-primary font-bold shadow-xs'
                   : cell.isCurrentMonth
-                  ? 'text-[#0F172A] hover:bg-[#FFF7ED]'
+                  ? 'text-[#0F172A] hover:bg-orange-50'
                   : 'text-[#64748B]/40'
               }`}
             >
@@ -199,7 +199,7 @@ export const UpcomingEvents: React.FC = () => {
               {cell.hasEvent && (
                 <span
                   className={`absolute bottom-1 h-1.5 w-1.5 rounded-full ${
-                    cell.isToday ? 'bg-[#0B1220]' : 'bg-[#EA580C] animate-pulse'
+                    cell.isToday ? 'bg-hrms-on-primary' : 'bg-orange-600 animate-pulse'
                   }`}
                 ></span>
               )}
@@ -209,8 +209,8 @@ export const UpcomingEvents: React.FC = () => {
 
         {/* Selected Date Event Popover */}
         {selectedDateEvents && selectedDateEvents.length > 0 && (
-          <div className="mt-4 rounded-xl border border-[#FED7AA] bg-[#FFF7ED] p-3.5 text-xs text-[#0F172A] animate-fade-in">
-            <div className="flex items-center justify-between border-b border-[#FED7AA]/60 pb-2">
+          <div className="mt-4 rounded-xl border border-orange-200 bg-orange-50 p-3.5 text-xs text-[#0F172A] animate-fade-in">
+            <div className="flex items-center justify-between border-b border-orange-200/60 pb-2">
               <span className="font-bold flex items-center gap-1.5">
                 <Sparkles className="h-3.5 w-3.5 text-orange-500" />
                 Scheduled Event ({selectedDateEvents[0].date})

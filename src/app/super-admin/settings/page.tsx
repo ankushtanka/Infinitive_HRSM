@@ -1,4 +1,5 @@
 'use client';
+import Link from 'next/link';
 import { Portal } from '@/components/modals/Portal';
 
 import React, { useState, useEffect, useCallback, useRef } from 'react';
@@ -407,7 +408,7 @@ export default function SuperAdminSettingsPage() {
         <div>
           <div className="flex items-center gap-2">
             <h2 className="text-xl font-extrabold text-slate-900">System Core Configuration</h2>
-            <span className="rounded-full bg-[#FFF7ED] px-2.5 py-0.5 text-[10px] font-extrabold text-orange-700 border border-[#FED7AA]">
+            <span className="rounded-full bg-orange-50 px-2.5 py-0.5 text-[10px] font-extrabold text-orange-700 border border-orange-200">
               Super Admin
             </span>
           </div>
@@ -436,6 +437,11 @@ export default function SuperAdminSettingsPage() {
           </button>
         </div>
       </div>
+
+      <Link href="/super-admin/settings/appearance" className="flex items-center justify-between gap-4 rounded-xl border border-hrms-border bg-white p-4 shadow-sm transition hover:bg-orange-50">
+        <span><span className="block text-sm font-bold text-slate-900">Appearance &amp; Branding</span><span className="mt-1 block text-xs text-slate-500">Five presets, custom brand colours, and a live preview for your organisation.</span></span>
+        <span className="shrink-0 text-xs font-semibold text-orange-700">Customise theme &rarr;</span>
+      </Link>
 
       {/* Notification Banner */}
       {message && (
@@ -488,7 +494,7 @@ export default function SuperAdminSettingsPage() {
             <div className="space-y-1 text-xs">
               <div className="flex items-center gap-2">
                 <h4 className="text-lg font-black text-slate-900">{displayName}</h4>
-                <span className="rounded-full bg-[#FFF7ED] px-2.5 py-0.5 text-[10px] font-extrabold text-orange-700 border border-[#FED7AA]">
+                <span className="rounded-full bg-orange-50 px-2.5 py-0.5 text-[10px] font-extrabold text-orange-700 border border-orange-200">
                   {roleLabel}
                 </span>
               </div>
@@ -599,7 +605,7 @@ export default function SuperAdminSettingsPage() {
           {/* Section 3: General Branding & Regional */}
           <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs space-y-4">
             <div className="flex items-center gap-3 border-b pb-3">
-              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#FFF7ED] text-orange-600 font-bold">
+              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-orange-50 text-orange-600 font-bold">
                 <Globe className="h-5 w-5" />
               </div>
               <div>
@@ -680,7 +686,7 @@ export default function SuperAdminSettingsPage() {
           <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs space-y-4">
             <div className="flex items-center justify-between border-b pb-3">
               <div className="flex items-center gap-3">
-                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#FFF7ED] text-orange-600 font-bold">
+                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-orange-50 text-orange-600 font-bold">
                   <Database className="h-5 w-5" />
                 </div>
                 <div>
@@ -806,7 +812,7 @@ export default function SuperAdminSettingsPage() {
           {/* Section 6: System Defaults */}
           <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs space-y-4">
             <div className="flex items-center gap-3 border-b pb-3">
-              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#FFF7ED] text-orange-600 font-bold">
+              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-orange-50 text-orange-600 font-bold">
                 <Clock className="h-5 w-5" />
               </div>
               <div>

@@ -613,7 +613,7 @@ export default function SuperAdminAuditLogsPage() {
 
                     {/* 5. Module / Category */}
                     <td className="py-3 px-4">
-                      <span className="rounded-md bg-[#FFF7ED] px-2 py-0.5 text-[10px] font-extrabold text-orange-700 uppercase border border-[#FED7AA]">
+                      <span className="rounded-md bg-orange-50 px-2 py-0.5 text-[10px] font-extrabold text-orange-700 uppercase border border-orange-200">
                         {log.category}
                       </span>
                     </td>
@@ -683,7 +683,7 @@ export default function SuperAdminAuditLogsPage() {
       </div>
 
       {/* Audit Retention Info Banner */}
-      <div className="rounded-2xl border border-[#FED7AA] bg-[#FFF7ED]/50 p-3.5 flex items-center justify-between text-xs">
+      <div className="rounded-2xl border border-orange-200 bg-orange-50/50 p-3.5 flex items-center justify-between text-xs">
         <div className="flex items-center gap-2.5">
           <ShieldCheck className="h-5 w-5 text-orange-600 shrink-0" />
           <div>
@@ -691,7 +691,7 @@ export default function SuperAdminAuditLogsPage() {
             <p className="text-slate-500 text-[11px]">Audit logs are cryptographically sealed, time-stamped, and tamper-proof. Write-once, read-only compliance enforced.</p>
           </div>
         </div>
-        <span className="rounded-full bg-[#FFEDD5] px-3 py-1 text-[10px] font-extrabold text-orange-800">
+        <span className="rounded-full bg-orange-100 px-3 py-1 text-[10px] font-extrabold text-orange-800">
           COMPLIANCE COMPLIANT
         </span>
       </div>

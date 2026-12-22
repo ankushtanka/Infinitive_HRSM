@@ -204,10 +204,10 @@ export default function EmployeeDocumentsPage() {
       return <FileText className="h-4 w-4 text-rose-600 shrink-0" />;
     }
     if (mime.includes('image')) {
-      return <FileImage className="h-4 w-4 text-[#C2410C] shrink-0" />;
+      return <FileImage className="h-4 w-4 text-orange-700 shrink-0" />;
     }
     if (mime.includes('word') || mime.includes('document')) {
-      return <FileCode className="h-4 w-4 text-[#C2410C] shrink-0" />;
+      return <FileCode className="h-4 w-4 text-orange-700 shrink-0" />;
     }
     if (cat.includes('employment') || cat.includes('contract')) {
       return <FileCheck className="h-4 w-4 text-emerald-600 shrink-0" />;
@@ -234,12 +234,12 @@ export default function EmployeeDocumentsPage() {
         )}
 
         {/* Top Header & Workspace Bar */}
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between mb-6 pb-2 border-b border-[#F0E4D6]">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between mb-6 pb-2 border-b border-hrms-border">
           <div>
             <div className="flex items-center gap-2.5">
               <h1 className="text-2xl font-black tracking-tight text-slate-900">My Secure HR Documents & Vault</h1>
-              <span className="inline-flex items-center gap-1 rounded-full bg-[#FFF7ED] px-2.5 py-0.5 text-[11px] font-bold text-[#C2410C] border border-[#FED7AA]">
-                <Lock className="h-3.5 w-3.5 text-[#C2410C]" />
+              <span className="inline-flex items-center gap-1 rounded-full bg-orange-50 px-2.5 py-0.5 text-[11px] font-bold text-orange-700 border border-orange-200">
+                <Lock className="h-3.5 w-3.5 text-orange-700" />
                 <span>{activeUser?.employeeId || 'VAULT'}</span>
               </span>
             </div>
@@ -255,9 +255,9 @@ export default function EmployeeDocumentsPage() {
             <button
               onClick={() => fetchDocuments(true)}
               disabled={isLoading || isRefreshing}
-              className="inline-flex items-center gap-2 rounded-xl border border-[#F0E4D6] bg-white px-4 py-2.5 text-xs font-bold text-slate-700 shadow-2xs hover:bg-slate-50 hover:text-slate-900 disabled:opacity-50 transition-all cursor-pointer"
+              className="inline-flex items-center gap-2 rounded-xl border border-hrms-border bg-white px-4 py-2.5 text-xs font-bold text-slate-700 shadow-2xs hover:bg-slate-50 hover:text-slate-900 disabled:opacity-50 transition-all cursor-pointer"
             >
-              <RefreshCw className={`h-3.5 w-3.5 ${isRefreshing || isLoading ? 'animate-spin text-[#C2410C]' : 'text-slate-500'}`} />
+              <RefreshCw className={`h-3.5 w-3.5 ${isRefreshing || isLoading ? 'animate-spin text-orange-700' : 'text-slate-500'}`} />
               <span>{isRefreshing ? 'Refreshing...' : 'Refresh Vault'}</span>
             </button>
           </div>
@@ -297,17 +297,17 @@ export default function EmployeeDocumentsPage() {
             {/* 5 Real Data Summary KPI Cards */}
             <div className="grid grid-cols-2 gap-4 lg:grid-cols-5">
               {/* 1. Total Documents */}
-              <div className="rounded-xl border border-[#F0E4D6] bg-white p-5 shadow-xs flex flex-col justify-between space-y-1.5">
+              <div className="rounded-xl border border-hrms-border bg-white p-5 shadow-xs flex flex-col justify-between space-y-1.5">
                 <div className="flex items-center justify-between text-slate-400">
                   <span className="text-[10px] font-extrabold uppercase tracking-wider text-slate-500">Total Vault Files</span>
-                  <FolderCheck className="h-4 w-4 text-[#C2410C]" />
+                  <FolderCheck className="h-4 w-4 text-orange-700" />
                 </div>
                 <p className="text-2xl font-black text-slate-900 font-mono">{totalCount}</p>
                 <p className="text-[11px] text-slate-400 font-medium">Authorized documents</p>
               </div>
 
               {/* 2. Employment Contracts */}
-              <div className="rounded-xl border border-[#F0E4D6] bg-white p-5 shadow-xs flex flex-col justify-between space-y-1.5">
+              <div className="rounded-xl border border-hrms-border bg-white p-5 shadow-xs flex flex-col justify-between space-y-1.5">
                 <div className="flex items-center justify-between text-slate-400">
                   <span className="text-[10px] font-extrabold uppercase tracking-wider text-slate-500">Employment</span>
                   <FileCheck className="h-4 w-4 text-emerald-600" />
@@ -317,27 +317,27 @@ export default function EmployeeDocumentsPage() {
               </div>
 
               {/* 3. Identity Documents */}
-              <div className="rounded-xl border border-[#F0E4D6] bg-white p-5 shadow-xs flex flex-col justify-between space-y-1.5">
+              <div className="rounded-xl border border-hrms-border bg-white p-5 shadow-xs flex flex-col justify-between space-y-1.5">
                 <div className="flex items-center justify-between text-slate-400">
                   <span className="text-[10px] font-extrabold uppercase tracking-wider text-slate-500">Identity / KYC</span>
-                  <UserCheck className="h-4 w-4 text-[#C2410C]" />
+                  <UserCheck className="h-4 w-4 text-orange-700" />
                 </div>
-                <p className="text-2xl font-black text-[#C2410C] font-mono">{identityCount}</p>
+                <p className="text-2xl font-black text-orange-700 font-mono">{identityCount}</p>
                 <p className="text-[11px] text-slate-400 font-medium">ID & Verification</p>
               </div>
 
               {/* 4. Certificates */}
-              <div className="rounded-xl border border-[#F0E4D6] bg-white p-5 shadow-xs flex flex-col justify-between space-y-1.5">
+              <div className="rounded-xl border border-hrms-border bg-white p-5 shadow-xs flex flex-col justify-between space-y-1.5">
                 <div className="flex items-center justify-between text-slate-400">
                   <span className="text-[10px] font-extrabold uppercase tracking-wider text-slate-500">Certificates</span>
-                  <ShieldCheck className="h-4 w-4 text-[#C2410C]" />
+                  <ShieldCheck className="h-4 w-4 text-orange-700" />
                 </div>
-                <p className="text-2xl font-black text-[#C2410C] font-mono">{certificateCount}</p>
+                <p className="text-2xl font-black text-orange-700 font-mono">{certificateCount}</p>
                 <p className="text-[11px] text-slate-400 font-medium">Training & Education</p>
               </div>
 
               {/* 5. Other Documents */}
-              <div className="rounded-xl border border-[#F0E4D6] bg-white p-5 shadow-xs flex flex-col justify-between space-y-1.5">
+              <div className="rounded-xl border border-hrms-border bg-white p-5 shadow-xs flex flex-col justify-between space-y-1.5">
                 <div className="flex items-center justify-between text-slate-400">
                   <span className="text-[10px] font-extrabold uppercase tracking-wider text-slate-500">Other / Policy</span>
                   <FileText className="h-4 w-4 text-amber-600" />
@@ -348,11 +348,11 @@ export default function EmployeeDocumentsPage() {
             </div>
 
             {/* Document Vault Container */}
-            <div className="rounded-xl border border-[#F0E4D6] bg-white shadow-xs overflow-hidden">
+            <div className="rounded-xl border border-hrms-border bg-white shadow-xs overflow-hidden">
               {/* Filter Controls Bar */}
-              <div className="border-b border-[#F0E4D6] p-4 flex flex-col md:flex-row items-center justify-between gap-3 bg-[#FFFBF7]">
+              <div className="border-b border-hrms-border p-4 flex flex-col md:flex-row items-center justify-between gap-3 bg-hrms-bg">
                 <div className="flex items-center gap-2">
-                  <Folder className="h-4 w-4 text-[#C2410C]" />
+                  <Folder className="h-4 w-4 text-orange-700" />
                   <h3 className="text-xs font-extrabold text-slate-900 uppercase tracking-wider">Document Vault Repository</h3>
                 </div>
 
@@ -368,7 +368,7 @@ export default function EmployeeDocumentsPage() {
                         setSearchQuery(e.target.value);
                         setCurrentPage(1);
                       }}
-                      className="w-full rounded-xl border border-[#F0E4D6] bg-white pl-8 pr-3 py-1.5 text-xs font-medium text-slate-800 placeholder-slate-400 outline-none focus:border-[#F97316] focus:ring-1 focus:ring-[#F97316]"
+                      className="w-full rounded-xl border border-hrms-border bg-white pl-8 pr-3 py-1.5 text-xs font-medium text-slate-800 placeholder-slate-400 outline-none focus:border-orange-500 focus:ring-1 focus:ring-orange-500"
                     />
                   </div>
 
@@ -379,7 +379,7 @@ export default function EmployeeDocumentsPage() {
                       setFilterCategory(e.target.value);
                       setCurrentPage(1);
                     }}
-                    className="rounded-xl border border-[#F0E4D6] bg-white px-3 py-1.5 text-xs font-bold text-slate-700 outline-none cursor-pointer"
+                    className="rounded-xl border border-hrms-border bg-white px-3 py-1.5 text-xs font-bold text-slate-700 outline-none cursor-pointer"
                   >
                     <option value="All">All Categories</option>
                     {categoryOptions.map((cat) => (
@@ -393,7 +393,7 @@ export default function EmployeeDocumentsPage() {
                   {(filterCategory !== 'All' || searchQuery) && (
                     <button
                       onClick={handleResetFilters}
-                      className="inline-flex items-center gap-1 rounded-xl border border-[#F0E4D6] bg-slate-100 px-3 py-1.5 text-xs font-bold text-slate-600 hover:bg-slate-200 transition-colors cursor-pointer"
+                      className="inline-flex items-center gap-1 rounded-xl border border-hrms-border bg-slate-100 px-3 py-1.5 text-xs font-bold text-slate-600 hover:bg-slate-200 transition-colors cursor-pointer"
                     >
                       <RotateCcw className="h-3.5 w-3.5" />
                       <span>Reset</span>
@@ -405,7 +405,7 @@ export default function EmployeeDocumentsPage() {
               {/* Document List View / Empty State */}
               {filteredDocuments.length === 0 ? (
                 <div className="p-12 text-center text-xs text-slate-400 space-y-3">
-                  <div className="relative flex h-16 w-16 items-center justify-center rounded-2xl bg-indigo-50 text-[#C2410C] mx-auto border border-indigo-100">
+                  <div className="relative flex h-16 w-16 items-center justify-center rounded-2xl bg-indigo-50 text-orange-700 mx-auto border border-indigo-100">
                     <Folder className="h-8 w-8 text-indigo-500" />
                   </div>
                   <div className="space-y-1">
@@ -422,7 +422,7 @@ export default function EmployeeDocumentsPage() {
                   {/* Desktop / Tablet Data Table */}
                   <div className="hidden sm:block overflow-x-auto min-h-0 max-h-[580px] overflow-y-auto overscroll-contain pr-1" style={{ scrollbarWidth: 'thin' }}>
                     <table className="w-full text-left text-xs text-slate-600">
-                      <thead className="sticky top-0 z-10 bg-[#FFFBF7] backdrop-blur-xs border-b border-[#F0E4D6] text-slate-700 font-extrabold uppercase tracking-wider text-[10px]">
+                      <thead className="sticky top-0 z-10 bg-hrms-bg backdrop-blur-xs border-b border-hrms-border text-slate-700 font-extrabold uppercase tracking-wider text-[10px]">
                         <tr>
                           <th className="py-3.5 px-4">Document Title & Filename</th>
                           <th className="py-3.5 px-4">Category</th>
@@ -432,9 +432,9 @@ export default function EmployeeDocumentsPage() {
                           <th className="py-3.5 px-4 text-right">Actions</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-[#F0E4D6] font-medium">
+                      <tbody className="divide-y divide-hrms-border font-medium">
                         {paginatedDocuments.map((doc) => (
-                          <tr key={doc.id || doc._id} className="hover:bg-[#FFF7ED]/30 transition-colors">
+                          <tr key={doc.id || doc._id} className="hover:bg-orange-50/30 transition-colors">
                             <td className="py-3.5 px-4 font-bold text-slate-900">
                               <div className="flex items-center gap-2.5">
                                 {getDocumentIcon(doc.mimeType, doc.category)}
@@ -447,7 +447,7 @@ export default function EmployeeDocumentsPage() {
                               </div>
                             </td>
                             <td className="py-3.5 px-4">
-                              <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-[10px] font-bold text-slate-700 border border-[#F0E4D6]">
+                              <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-[10px] font-bold text-slate-700 border border-hrms-border">
                                 {doc.category || 'General'}
                               </span>
                             </td>
@@ -461,15 +461,15 @@ export default function EmployeeDocumentsPage() {
                             <td className="py-3.5 px-4 text-right space-x-2">
                               <button
                                 onClick={() => setSelectedDoc(doc)}
-                                className="inline-flex items-center gap-1.5 rounded-xl border border-[#F0E4D6] bg-white px-3 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-50 transition-colors cursor-pointer"
+                                className="inline-flex items-center gap-1.5 rounded-xl border border-hrms-border bg-white px-3 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-50 transition-colors cursor-pointer"
                               >
-                                <Eye className="h-3.5 w-3.5 text-[#C2410C]" />
+                                <Eye className="h-3.5 w-3.5 text-orange-700" />
                                 <span>Preview</span>
                               </button>
                               <a
                                 href={doc.fileUrl || `/api/v1/documents/${doc.id || doc._id}/file?download=true`}
                                 download
-                                className="inline-flex items-center gap-1.5 rounded-xl bg-[#FFF7ED] border border-[#FED7AA] px-3 py-1.5 text-xs font-bold text-orange-700 hover:bg-[#FFEDD5] transition-colors cursor-pointer"
+                                className="inline-flex items-center gap-1.5 rounded-xl bg-orange-50 border border-orange-200 px-3 py-1.5 text-xs font-bold text-orange-700 hover:bg-orange-100 transition-colors cursor-pointer"
                               >
                                 <Download className="h-3.5 w-3.5" />
                                 <span>Download</span>
@@ -482,9 +482,9 @@ export default function EmployeeDocumentsPage() {
                   </div>
 
                   {/* Mobile Card View (< 640px) */}
-                  <div className="block sm:hidden divide-y divide-[#F0E4D6] p-3 space-y-3">
+                  <div className="block sm:hidden divide-y divide-hrms-border p-3 space-y-3">
                     {paginatedDocuments.map((doc) => (
-                      <div key={doc.id || doc._id} className="rounded-xl border border-[#F0E4D6] bg-white p-4 space-y-3">
+                      <div key={doc.id || doc._id} className="rounded-xl border border-hrms-border bg-white p-4 space-y-3">
                         <div className="flex items-start justify-between gap-2">
                           <div className="flex items-center gap-2">
                             {getDocumentIcon(doc.mimeType, doc.category)}
@@ -493,7 +493,7 @@ export default function EmployeeDocumentsPage() {
                               <span className="text-[10px] font-mono text-slate-400">{doc.originalFileName || doc.fileName}</span>
                             </div>
                           </div>
-                          <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[9px] font-bold text-slate-700 border border-[#F0E4D6] shrink-0">
+                          <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[9px] font-bold text-slate-700 border border-hrms-border shrink-0">
                             {doc.category || 'General'}
                           </span>
                         </div>
@@ -506,9 +506,9 @@ export default function EmployeeDocumentsPage() {
                         <div className="grid grid-cols-2 gap-2 pt-1">
                           <button
                             onClick={() => setSelectedDoc(doc)}
-                            className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-[#F0E4D6] bg-slate-50 py-2 text-xs font-bold text-slate-700 hover:bg-slate-100"
+                            className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-hrms-border bg-slate-50 py-2 text-xs font-bold text-slate-700 hover:bg-slate-100"
                           >
-                            <Eye className="h-3.5 w-3.5 text-[#C2410C]" />
+                            <Eye className="h-3.5 w-3.5 text-orange-700" />
                             <span>Preview</span>
                           </button>
                           <a
@@ -528,7 +528,7 @@ export default function EmployeeDocumentsPage() {
 
               {/* Pagination Footer */}
               {filteredDocuments.length > 0 && (
-                <div className="flex flex-col sm:flex-row items-center justify-between gap-3 border-t border-[#F0E4D6] bg-[#FFFBF7] px-4 py-3 text-xs text-slate-500">
+                <div className="flex flex-col sm:flex-row items-center justify-between gap-3 border-t border-hrms-border bg-hrms-bg px-4 py-3 text-xs text-slate-500">
                   <div>
                     Showing <span className="font-bold text-slate-800">{paginatedDocuments.length}</span> of{' '}
                     <span className="font-bold text-slate-800">{filteredDocuments.length}</span> vault records
@@ -537,7 +537,7 @@ export default function EmployeeDocumentsPage() {
                     <button
                       disabled={currentPage <= 1}
                       onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
-                      className="inline-flex items-center gap-1 rounded-xl border border-[#F0E4D6] bg-white px-3 py-1.5 font-bold text-slate-700 disabled:opacity-40 transition-colors cursor-pointer"
+                      className="inline-flex items-center gap-1 rounded-xl border border-hrms-border bg-white px-3 py-1.5 font-bold text-slate-700 disabled:opacity-40 transition-colors cursor-pointer"
                     >
                       <ChevronLeft className="h-4 w-4" />
                       <span>Previous</span>
@@ -548,7 +548,7 @@ export default function EmployeeDocumentsPage() {
                     <button
                       disabled={currentPage >= totalPages}
                       onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
-                      className="inline-flex items-center gap-1 rounded-xl border border-[#F0E4D6] bg-white px-3 py-1.5 font-bold text-slate-700 disabled:opacity-40 transition-colors cursor-pointer"
+                      className="inline-flex items-center gap-1 rounded-xl border border-hrms-border bg-white px-3 py-1.5 font-bold text-slate-700 disabled:opacity-40 transition-colors cursor-pointer"
                     >
                       <span>Next</span>
                       <ChevronRight className="h-4 w-4" />
@@ -564,9 +564,9 @@ export default function EmployeeDocumentsPage() {
         {selectedDoc && (
           <Portal>
         <div className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-xs">
-            <div className="w-full max-w-2xl rounded-2xl bg-white p-6 shadow-2xl space-y-4 animate-fade-in text-xs max-h-[90vh] overflow-y-auto border border-[#F0E4D6]">
+            <div className="w-full max-w-2xl rounded-2xl bg-white p-6 shadow-2xl space-y-4 animate-fade-in text-xs max-h-[90vh] overflow-y-auto border border-hrms-border">
               {/* Modal Top Bar */}
-              <div className="flex items-center justify-between border-b border-[#F0E4D6] pb-3">
+              <div className="flex items-center justify-between border-b border-hrms-border pb-3">
                 <div className="flex items-center gap-2.5">
                   {getDocumentIcon(selectedDoc.mimeType, selectedDoc.category)}
                   <div>
@@ -583,7 +583,7 @@ export default function EmployeeDocumentsPage() {
               </div>
 
               {/* Metadata Details Grid */}
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 rounded-xl bg-slate-50/80 p-4 border border-[#F0E4D6] font-medium">
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 rounded-xl bg-slate-50/80 p-4 border border-hrms-border font-medium">
                 <div>
                   <span className="text-[10px] text-slate-400 uppercase tracking-wider block font-bold">Category</span>
                   <span className="font-bold text-slate-900 mt-0.5 block">{selectedDoc.category || 'General'}</span>
@@ -603,7 +603,7 @@ export default function EmployeeDocumentsPage() {
               </div>
 
               {/* Document File Inline Preview Player */}
-              <div className="rounded-xl border border-[#F0E4D6] bg-slate-900 overflow-hidden min-h-[250px] flex items-center justify-center relative">
+              <div className="rounded-xl border border-hrms-border bg-slate-900 overflow-hidden min-h-[250px] flex items-center justify-center relative">
                 {selectedDoc.mimeType?.includes('pdf') || selectedDoc.fileName?.endsWith('.pdf') ? (
                   <iframe
                     src={selectedDoc.fileUrl || `/api/v1/documents/${selectedDoc.id || selectedDoc._id}/file`}
@@ -629,7 +629,7 @@ export default function EmployeeDocumentsPage() {
               </div>
 
               {/* Modal Actions Footer */}
-              <div className="flex justify-end gap-2.5 pt-3 border-t border-[#F0E4D6]">
+              <div className="flex justify-end gap-2.5 pt-3 border-t border-hrms-border">
                 <a
                   href={selectedDoc.fileUrl || `/api/v1/documents/${selectedDoc.id || selectedDoc._id}/file?download=true`}
                   download
@@ -640,7 +640,7 @@ export default function EmployeeDocumentsPage() {
                 </a>
                 <button
                   onClick={() => setSelectedDoc(null)}
-                  className="rounded-xl border border-[#F0E4D6] bg-white px-4 py-2.5 text-xs font-bold text-slate-700 hover:bg-slate-50 transition-colors cursor-pointer"
+                  className="rounded-xl border border-hrms-border bg-white px-4 py-2.5 text-xs font-bold text-slate-700 hover:bg-slate-50 transition-colors cursor-pointer"
                 >
                   Close
                 </button>

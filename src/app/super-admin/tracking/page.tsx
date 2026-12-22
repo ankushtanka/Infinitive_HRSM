@@ -100,7 +100,7 @@ export default function SuperAdminTrackingPage() {
             key={t.key}
             onClick={() => setTab(t.key)}
             className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-bold cursor-pointer ${
-              tab === t.key ? 'bg-orange-500 text-white shadow-xs' : 'bg-white text-slate-600 border border-slate-200 hover:bg-[#FFF7ED] hover:text-orange-600'
+              tab === t.key ? 'bg-orange-500 text-white shadow-xs' : 'bg-white text-slate-600 border border-slate-200 hover:bg-orange-50 hover:text-orange-600'
             }`}
           >
             {t.icon} {t.label}

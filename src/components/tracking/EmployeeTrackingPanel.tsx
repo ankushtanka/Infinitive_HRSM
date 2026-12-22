@@ -13,7 +13,7 @@ export function EmployeeTrackingPanel({ checkedIn }: { checkedIn: boolean }) {
   if (t.status === 'loading' || (t.status === 'disabled' && !t.message && !t.policy?.exempted)) return null;
   if (t.status === 'disabled' && t.policy?.exempted) {
     return (
-      <div className="flex items-center gap-2 rounded-xl border border-[#F0E4D6] bg-[#FFFBF7] p-4 text-xs text-slate-600">
+      <div className="flex items-center gap-2 rounded-xl border border-hrms-border bg-hrms-bg p-4 text-xs text-slate-600">
         <Lock className="h-4 w-4" /> You are exempted from live location tracking.
       </div>
     );
@@ -32,7 +32,7 @@ export function EmployeeTrackingPanel({ checkedIn }: { checkedIn: boolean }) {
           ? 'border-emerald-200 bg-emerald-50/60'
           : t.status === 'denied' || t.status === 'error'
           ? 'border-amber-200 bg-amber-50/70'
-          : 'border-[#F0E4D6] bg-white'
+          : 'border-hrms-border bg-white'
       }`}
     >
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -91,7 +91,7 @@ export function EmployeeTrackingPanel({ checkedIn }: { checkedIn: boolean }) {
             <button
               onClick={() => t.start(consent)}
               disabled={!checkedIn || !consent}
-              className="inline-flex items-center gap-2 rounded-xl bg-[#F97316] px-4 py-2 font-bold text-[#081220] hover:bg-[#EA580C] disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
+              className="inline-flex items-center gap-2 rounded-xl bg-orange-500 px-4 py-2 font-bold text-[#081220] hover:bg-orange-600 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
             >
               <Play className="h-3.5 w-3.5" /> Start tracking
             </button>
@@ -107,7 +107,7 @@ export function EmployeeTrackingPanel({ checkedIn }: { checkedIn: boolean }) {
             type="checkbox"
             checked={consent}
             onChange={(e) => setConsent(e.target.checked)}
-            className="mt-0.5 h-4 w-4 rounded text-[#F97316]"
+            className="mt-0.5 h-4 w-4 rounded text-orange-500"
           />
           <span className="text-[11px] leading-relaxed text-slate-600">
             <span className="flex items-center gap-1 font-bold text-slate-800">

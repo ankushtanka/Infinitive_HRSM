@@ -99,7 +99,7 @@ export default function TeamMemberProfileModal({
       <div className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/55 p-3 backdrop-blur-sm animate-fade-in sm:p-5">
       <div className="relative flex max-h-[92vh] w-full max-w-3xl flex-col overflow-hidden rounded-3xl border border-orange-100 bg-white shadow-[0_24px_80px_-24px_rgba(15,23,42,0.45)]">
         {/* Banner and Header */}
-        <div className="relative overflow-hidden bg-gradient-to-br from-[#C2410C] via-[#EA580C] to-[#F97316] px-5 py-6 text-white sm:px-7 sm:py-7">
+        <div className="relative overflow-hidden bg-gradient-to-br from-orange-700 via-orange-600 to-orange-500 px-5 py-6 text-white sm:px-7 sm:py-7">
           <div className="pointer-events-none absolute -right-12 -top-20 h-56 w-56 rounded-full border-[28px] border-white/10" />
           <button
             onClick={onClose}
@@ -142,7 +142,7 @@ export default function TeamMemberProfileModal({
           <div className="rounded-2xl border border-orange-100 bg-gradient-to-br from-[#FFFAF5] to-white p-4 sm:p-5">
             <div className="flex items-center justify-between mb-3">
               <span className="text-xs font-bold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
-                <CalendarCheck className="h-4 w-4 text-[#EA580C]" />
+                <CalendarCheck className="h-4 w-4 text-orange-600" />
                 Today&apos;s Attendance Status (IST)
               </span>
               <span
@@ -245,7 +245,7 @@ export default function TeamMemberProfileModal({
               }}
               className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-xs font-bold text-slate-700 hover:bg-slate-50 shadow-2xs transition-colors cursor-pointer"
             >
-              <CalendarCheck className="h-3.5 w-3.5 text-[#EA580C]" />
+              <CalendarCheck className="h-3.5 w-3.5 text-orange-600" />
               <span>Manage Attendance</span>
             </button>
             <button
@@ -255,14 +255,14 @@ export default function TeamMemberProfileModal({
               }}
               className="inline-flex items-center gap-1.5 rounded-xl border border-orange-200 bg-white px-3.5 py-2.5 text-xs font-bold text-slate-700 shadow-sm transition-colors hover:bg-orange-50 cursor-pointer"
             >
-              <Send className="h-3.5 w-3.5 text-[#EA580C]" />
+              <Send className="h-3.5 w-3.5 text-orange-600" />
               <span>Request Leave</span>
             </button>
           </div>
 
           <button
             onClick={onClose}
-            className="rounded-xl px-4 py-2.5 text-xs font-bold text-slate-500 transition-colors hover:bg-orange-50 hover:text-[#C2410C]"
+            className="rounded-xl px-4 py-2.5 text-xs font-bold text-slate-500 transition-colors hover:bg-orange-50 hover:text-orange-700"
           >
             Close
           </button>

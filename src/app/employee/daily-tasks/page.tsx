@@ -454,7 +454,7 @@ function EmployeeDailyTasks() {
                         <p className="mt-1 text-[10px] text-slate-400">Due: {task.dueDate} · Assigned by {task.assignedByName || 'Manager'}</p>
                       </div>
                       <div className="flex flex-wrap items-center gap-2">
-                        <select aria-label={`Status for ${task.title}`} disabled={savingStatuses[taskId]} value={toApiStatus(task.status)} onChange={(event) => handleStatusChange(taskId, toUiStatus(event.target.value))} className="rounded-full border border-orange-200 bg-[#FFFBF7] px-3 py-2 text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-orange-500/30"><option value="To Do">To Do</option><option value="In Progress">In Progress</option><option value="Done">Done</option></select>
+                        <select aria-label={`Status for ${task.title}`} disabled={savingStatuses[taskId]} value={toApiStatus(task.status)} onChange={(event) => handleStatusChange(taskId, toUiStatus(event.target.value))} className="rounded-full border border-orange-200 bg-hrms-bg px-3 py-2 text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-orange-500/30"><option value="To Do">To Do</option><option value="In Progress">In Progress</option><option value="Done">Done</option></select>
                         {reviewLabel && <span role="status" className="text-xs font-semibold text-orange-800">{reviewLabel}</span>}
                         <button
                           type="button"

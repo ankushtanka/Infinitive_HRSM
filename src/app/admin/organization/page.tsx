@@ -272,7 +272,7 @@ export default function OrganizationPage() {
           {/* Department Cards Grid */}
           {filteredDepartments.length === 0 ? (
             <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-12 text-center text-xs text-slate-500">
-              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#FFF7ED] text-orange-500 mx-auto border border-[#FED7AA]/60">
+              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-orange-50 text-orange-500 mx-auto border border-orange-200/60">
                 <Building2 className="h-6 w-6" />
               </div>
               <h4 className="mt-3 text-sm font-bold text-slate-800">No departments match your query</h4>
@@ -290,7 +290,7 @@ export default function OrganizationPage() {
                   <div>
                     <div className="flex items-start justify-between gap-3">
                       <div className="flex items-center gap-2.5">
-                        <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#FFF7ED] text-orange-600 font-extrabold text-xs border border-[#FED7AA]/60 shrink-0">
+                        <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-orange-50 text-orange-600 font-extrabold text-xs border border-orange-200/60 shrink-0">
                           {dept.code}
                         </div>
                         <div>
@@ -393,7 +393,7 @@ export default function OrganizationPage() {
           {/* Designations Table */}
           {filteredDesignations.length === 0 ? (
             <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-12 text-center text-xs text-slate-500">
-              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#FFF7ED] text-orange-500 mx-auto border border-[#FED7AA]/60">
+              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-orange-50 text-orange-500 mx-auto border border-orange-200/60">
                 <Layers className="h-6 w-6" />
               </div>
               <h4 className="mt-3 text-sm font-bold text-slate-800">No designations found</h4>
@@ -422,7 +422,7 @@ export default function OrganizationPage() {
                       <td className="px-4 py-3 font-mono font-bold text-slate-600">{des.code}</td>
                       <td className="px-4 py-3 text-slate-700 font-medium">{des.department}</td>
                       <td className="px-4 py-3">
-                        <span className="rounded bg-[#FFF7ED] px-2 py-0.5 text-[10px] font-extrabold text-orange-700 border border-[#FED7AA] font-mono">
+                        <span className="rounded bg-orange-50 px-2 py-0.5 text-[10px] font-extrabold text-orange-700 border border-orange-200 font-mono">
                           {des.level || 'L3'}
                         </span>
                       </td>

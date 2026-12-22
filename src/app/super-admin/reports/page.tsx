@@ -532,14 +532,14 @@ export default function SuperAdminReportsPage() {
 
             {/* Dynamic Executive Insights Section */}
             {data?.executiveInsights && data.executiveInsights.length > 0 && (
-              <div className="rounded-2xl border border-[#FED7AA] bg-[#FFF7ED] p-5 shadow-xs">
-                <div className="flex items-center gap-2 border-b border-[#FED7AA] pb-3 mb-3">
+              <div className="rounded-2xl border border-orange-200 bg-orange-50 p-5 shadow-xs">
+                <div className="flex items-center gap-2 border-b border-orange-200 pb-3 mb-3">
                   <Zap className="h-4 w-4 text-orange-600" />
                   <h3 className="text-xs font-extrabold text-orange-950 uppercase">Executive Intelligence Insights</h3>
                 </div>
                 <div className="grid grid-cols-1 gap-2.5 md:grid-cols-2 text-xs font-semibold text-slate-700">
                   {(data?.executiveInsights || []).map((insight, idx) => (
-                    <div key={idx} className="flex items-start gap-2 bg-white/80 p-2.5 rounded-xl border border-[#FED7AA]/50">
+                    <div key={idx} className="flex items-start gap-2 bg-white/80 p-2.5 rounded-xl border border-orange-200/50">
                       <span className="h-1.5 w-1.5 rounded-full bg-orange-500 mt-1.5 shrink-0" />
                       <span>{insight}</span>
                     </div>
@@ -686,7 +686,7 @@ export default function SuperAdminReportsPage() {
                     </span>
                   </div>
 
-                  <div className="rounded-xl border border-[#FED7AA] bg-[#FFF7ED]/50 p-4">
+                  <div className="rounded-xl border border-orange-200 bg-orange-50/50 p-4">
                     <span className="text-[10px] font-extrabold text-orange-800 uppercase block">On Leave</span>
                     <span className="text-2xl font-black text-orange-700">{data?.attendanceStats.onLeaveCount ?? 0}</span>
                     <span className="text-[10px] text-orange-600 block font-mono font-bold mt-0.5">Approved</span>
@@ -723,7 +723,7 @@ export default function SuperAdminReportsPage() {
                   </div>
                 </div>
 
-                <div className="rounded-xl bg-[#FFF7ED] p-3.5 border border-[#FED7AA] text-xs flex items-center justify-between font-extrabold">
+                <div className="rounded-xl bg-orange-50 p-3.5 border border-orange-200 text-xs flex items-center justify-between font-extrabold">
                   <span className="text-orange-950">Leave Request Approval Rate:</span>
                   <span className="text-base text-orange-700 font-black">{data?.leaveStats.approvalRate ?? 0}%</span>
                 </div>

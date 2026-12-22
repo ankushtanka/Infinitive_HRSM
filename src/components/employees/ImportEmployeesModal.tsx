@@ -190,7 +190,7 @@ EMP2003,Sunil,Dutt,sunil.dutt@company.com,Sales & Business Dev,Account Manager,2
         onClick={(e) => e.stopPropagation()}
       >
         {/* Modal Header */}
-        <div className="shrink-0 flex items-center justify-between border-b border-[#FED7AA]/60 bg-white p-4 text-slate-900">
+        <div className="shrink-0 flex items-center justify-between border-b border-orange-200/60 bg-white p-4 text-slate-900">
           <div className="flex items-center gap-2">
             <FileSpreadsheet className="h-5 w-5 text-orange-500" />
             <h3 id="import-employees-modal-title" className="text-base font-bold text-slate-900">Import Employee Master Data (CSV)</h3>
@@ -264,7 +264,7 @@ EMP2003,Sunil,Dutt,sunil.dutt@company.com,Sales & Business Dev,Account Manager,2
           {isParsed && parsedRecords.length > 0 && (
             <div className="max-h-60 overflow-y-auto rounded-xl border border-slate-200">
               <table className="w-full text-left text-[11px]">
-                <thead className="sticky top-0 bg-[#FFF7ED] text-slate-800 font-bold border-b border-[#FED7AA]">
+                <thead className="sticky top-0 bg-orange-50 text-slate-800 font-bold border-b border-orange-200">
                   <tr>
                     <th className="p-2">Status</th>
                     <th className="p-2">Employee ID</th>
@@ -302,7 +302,7 @@ EMP2003,Sunil,Dutt,sunil.dutt@company.com,Sales & Business Dev,Account Manager,2
         </div>
 
         {/* Modal Footer (Pinned / Shrink-0) */}
-        <div className="shrink-0 flex items-center justify-between border-t border-[#FED7AA]/50 bg-white p-3.5 sm:p-4 shadow-xs">
+        <div className="shrink-0 flex items-center justify-between border-t border-orange-200/50 bg-white p-3.5 sm:p-4 shadow-xs">
           <span className="text-slate-500 text-[11px] hidden sm:inline">Only valid records will be imported into the EMS Data Store.</span>
           <div className="flex items-center gap-2 justify-end w-full sm:w-auto">
             <button

@@ -4,7 +4,6 @@ import { useBodyScrollLock } from '@/hooks/useBodyScrollLock';
 
 
 import React, { useState } from 'react';
-import { useRouter } from 'next/navigation';
 import { LogOut, X, AlertTriangle, RefreshCw } from 'lucide-react';
 import { useAuthStore } from '@/store/authStore';
 
@@ -16,7 +15,6 @@ interface LogoutConfirmModalProps {
 export const LogoutConfirmModal: React.FC<LogoutConfirmModalProps> = ({ isOpen, onClose }) => {
   useBodyScrollLock(isOpen);
 
-  const router = useRouter();
   const { logout } = useAuthStore();
   const [isLoggingOut, setIsLoggingOut] = useState(false);
 
@@ -27,9 +25,9 @@ export const LogoutConfirmModal: React.FC<LogoutConfirmModalProps> = ({ isOpen, 
     try {
       await logout();
       onClose();
-      // Replace history state so back button cannot navigate back into protected pages
-      window.history.pushState(null, '', '/super-admin/dashboard');
-      router.replace('/super-admin/dashboard');
+      // Start a fresh unauthenticated app shell so stale client-side auth syncs
+      // cannot redirect a signed-out user back into a protected workspace.
+      window.location.replace('/login');
     } catch {
       setIsLoggingOut(false);
       onClose();
@@ -39,13 +37,13 @@ export const LogoutConfirmModal: React.FC<LogoutConfirmModalProps> = ({ isOpen, 
   return (
     <Portal>
       <div className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-900/60 p-4 backdrop-blur-xs">
-      <div className="w-full max-w-sm rounded-2xl bg-white p-6 shadow-2xl space-y-4 text-xs text-slate-800 animate-fade-in">
-        <div className="flex items-center justify-between border-b pb-3 font-bold text-sm text-slate-900">
+      <div role="dialog" aria-modal="true" aria-labelledby="logout-dialog-title" className="w-full max-w-sm rounded-2xl border border-hrms-border bg-white p-6 shadow-2xl space-y-4 text-xs text-slate-800 animate-fade-in">
+        <div className="flex items-center justify-between border-b border-hrms-border pb-3 font-bold text-sm text-slate-900">
           <div className="flex items-center gap-2">
-            <LogOut className="h-5 w-5 text-rose-600" />
-            <span>Confirm Sign Out</span>
+            <LogOut className="h-5 w-5" style={{ color: 'var(--brand-link, var(--primary))' }} />
+            <span id="logout-dialog-title">Confirm Sign Out</span>
           </div>
-          <button onClick={onClose} disabled={isLoggingOut} className="rounded-lg p-1 text-slate-400 hover:text-slate-700">
+          <button aria-label="Close sign-out confirmation" onClick={onClose} disabled={isLoggingOut} className="rounded-lg p-1 text-slate-400 hover:text-slate-700">
             <X className="h-4 w-4" />
           </button>
         </div>
@@ -65,7 +63,7 @@ export const LogoutConfirmModal: React.FC<LogoutConfirmModalProps> = ({ isOpen, 
             type="button"
             onClick={onClose}
             disabled={isLoggingOut}
-            className="rounded-xl border border-slate-200 px-4 py-2 font-semibold text-slate-600 hover:bg-slate-50 disabled:opacity-50"
+            className="rounded-xl border border-hrms-border px-4 py-2 font-semibold text-slate-600 hover:bg-orange-50 disabled:opacity-50"
           >
             Cancel
           </button>
@@ -73,7 +71,7 @@ export const LogoutConfirmModal: React.FC<LogoutConfirmModalProps> = ({ isOpen, 
             type="button"
             onClick={handleConfirmLogout}
             disabled={isLoggingOut}
-            className="flex items-center gap-2 rounded-xl bg-rose-600 px-5 py-2 font-bold text-white shadow-md hover:bg-rose-700 disabled:opacity-50"
+            className="theme-primary-button flex items-center gap-2 rounded-xl px-5 py-2 font-bold shadow-md disabled:opacity-50"
           >
             {isLoggingOut ? (
               <>

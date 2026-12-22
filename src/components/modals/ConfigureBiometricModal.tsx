@@ -191,7 +191,7 @@ export const ConfigureBiometricModal: React.FC<ConfigureBiometricModalProps> = (
         </div>
 
         {/* Security Alert */}
-        <div className="rounded-xl border border-[#FED7AA] bg-[#FFF7ED] p-3 text-xs text-slate-800 flex items-start gap-2">
+        <div className="rounded-xl border border-orange-200 bg-orange-50 p-3 text-xs text-slate-800 flex items-start gap-2">
           <ShieldAlert className="h-4 w-4 shrink-0 text-orange-500 mt-0.5" />
           <span>
             The local connector authenticates via HTTPS API Key. Biometric passwords are never exposed to the client.
@@ -217,7 +217,7 @@ export const ConfigureBiometricModal: React.FC<ConfigureBiometricModalProps> = (
         )}
 
         {syncOutcome && (
-          <div className="rounded-xl border border-[#FED7AA] bg-[#FFF7ED] p-3 text-xs text-slate-900 space-y-1">
+          <div className="rounded-xl border border-orange-200 bg-orange-50 p-3 text-xs text-slate-900 space-y-1">
             <p className="font-bold flex items-center gap-1">
               <CheckCircle2 className="h-4 w-4 text-orange-500" />
               Sync Outcome: {syncOutcome.message}
@@ -395,7 +395,7 @@ export const ConfigureBiometricModal: React.FC<ConfigureBiometricModalProps> = (
                 type="button"
                 onClick={handleSyncNow}
                 disabled={isSyncing}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-[#FED7AA] bg-[#FFF7ED] px-3 py-1.5 text-xs font-semibold text-orange-800 hover:bg-[#FFEDD5] disabled:opacity-50"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-orange-200 bg-orange-50 px-3 py-1.5 text-xs font-semibold text-orange-800 hover:bg-orange-100 disabled:opacity-50"
               >
                 <RefreshCw className={`h-3.5 w-3.5 ${isSyncing ? 'animate-spin' : ''}`} />
                 Sync Now
@@ -405,7 +405,7 @@ export const ConfigureBiometricModal: React.FC<ConfigureBiometricModalProps> = (
                 type="button"
                 onClick={handleTestConnection}
                 disabled={isTesting}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-[#FED7AA] bg-[#FFF7ED] px-3 py-1.5 text-xs font-semibold text-orange-800 hover:bg-[#FFEDD5] disabled:opacity-50"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-orange-200 bg-orange-50 px-3 py-1.5 text-xs font-semibold text-orange-800 hover:bg-orange-100 disabled:opacity-50"
               >
                 {isTesting ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Play className="h-3.5 w-3.5" />}
                 Test Connection

@@ -46,8 +46,8 @@ export function TodaysTasksCard({ refreshKey = 0 }: { refreshKey?: number }) {
 
   const done = tasks.filter((t) => t.status === 'Done').length;
   return (
-    <section className="overflow-hidden rounded-2xl border border-[#F0E4D6] bg-white shadow-xs">
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#F0E4D6] bg-[#FFFBF7] px-5 py-4">
+    <section className="overflow-hidden rounded-2xl border border-hrms-border bg-white shadow-xs">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-hrms-border bg-hrms-bg px-5 py-4">
         <h3 className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-slate-900">
           <ClipboardList className="h-4 w-4 text-orange-600" />Today&apos;s Assigned Tasks
         </h3>
@@ -58,7 +58,7 @@ export function TodaysTasksCard({ refreshKey = 0 }: { refreshKey?: number }) {
       {tasks.length === 0 ? (
         <div className="px-6 py-10 text-center text-sm text-slate-500">No tasks assigned yet. Manager ke assign kiye tasks yahan dikhenge.</div>
       ) : (
-        <div className="divide-y divide-[#F0E4D6]">
+        <div className="divide-y divide-hrms-border">
           {tasks.map((task) => (
             <div key={String(task._id)} className="flex flex-col justify-between gap-3 px-5 py-3.5 sm:flex-row sm:items-center">
               <div className="min-w-0 space-y-1">

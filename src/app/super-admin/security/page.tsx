@@ -422,7 +422,7 @@ export default function SuperAdminSecurityPage() {
         <div className="rounded-2xl border border-slate-200 bg-white p-3.5 shadow-xs">
           <p className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Database Security</p>
           <div className="mt-1 flex items-baseline justify-between">
-            <span className="text-xs font-extrabold text-orange-700 bg-[#FFF7ED] px-2 py-1 rounded">AES-256</span>
+            <span className="text-xs font-extrabold text-orange-700 bg-orange-50 px-2 py-1 rounded">AES-256</span>
             <Database className="h-4 w-4 text-orange-500" />
           </div>
         </div>
@@ -782,12 +782,12 @@ export default function SuperAdminSecurityPage() {
               </div>
             ) : diagnosticResults ? (
               <div className="space-y-4 text-xs">
-                <div className="flex items-center justify-between rounded-xl bg-[#FFF7ED] p-4 border border-[#FED7AA]">
+                <div className="flex items-center justify-between rounded-xl bg-orange-50 p-4 border border-orange-200">
                   <div>
                     <p className="text-orange-700 font-bold">Overall Health Score Index</p>
                     <p className="text-3xl font-black text-orange-950">{diagnosticResults.healthScore} / 100</p>
                   </div>
-                  <span className="rounded-full bg-[#FFEDD5] px-3 py-1 font-black text-orange-800 text-xs">
+                  <span className="rounded-full bg-orange-100 px-3 py-1 font-black text-orange-800 text-xs">
                     {diagnosticResults.summaryStatus}
                   </span>
                 </div>

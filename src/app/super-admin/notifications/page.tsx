@@ -381,7 +381,7 @@ export default function SuperAdminNotificationsPage() {
       );
     }
     return (
-      <span className="inline-flex items-center gap-1 rounded-full bg-[#FFF7ED] px-2 py-0.5 text-[10px] font-black text-orange-700 border border-[#FED7AA]">
+      <span className="inline-flex items-center gap-1 rounded-full bg-orange-50 px-2 py-0.5 text-[10px] font-black text-orange-700 border border-orange-200">
         <Info className="h-3 w-3 text-orange-600" /> INFO
       </span>
     );
@@ -465,7 +465,7 @@ export default function SuperAdminNotificationsPage() {
 
         {/* Retention Policy Banner */}
         {retentionDays !== null && (
-          <div className="flex items-center justify-between rounded-xl bg-[#FFF7ED]/50 p-3 border border-[#FED7AA] text-xs">
+          <div className="flex items-center justify-between rounded-xl bg-orange-50/50 p-3 border border-orange-200 text-xs">
             <div className="flex items-center gap-2 text-orange-950 font-semibold">
               <Info className="h-4 w-4 text-orange-600 shrink-0" />
               <span>
@@ -656,9 +656,9 @@ export default function SuperAdminNotificationsPage() {
 
         {/* Bulk Action Toolbar Bar (Appears when items selected) */}
         {selectedIds.length > 0 && (
-          <div className="flex items-center justify-between rounded-2xl bg-[#7C2D12] p-4 text-white shadow-xl animate-in fade-in slide-in-from-top-2">
+          <div className="flex items-center justify-between rounded-2xl bg-orange-900 p-4 text-white shadow-xl animate-in fade-in slide-in-from-top-2">
             <div className="flex items-center gap-3">
-              <span className="rounded-lg bg-[#9A3412] px-3 py-1 text-xs font-black">
+              <span className="rounded-lg bg-orange-800 px-3 py-1 text-xs font-black">
                 {selectedIds.length} SELECTED
               </span>
               <span className="text-xs text-orange-200 hidden sm:inline-block">
@@ -679,7 +679,7 @@ export default function SuperAdminNotificationsPage() {
               <button
                 onClick={() => handleBulkAction('markUnread')}
                 disabled={isBulkExecuting}
-                className="flex items-center gap-1 rounded-xl bg-[#9A3412] hover:bg-orange-500 px-3 py-1.5 text-xs font-bold text-white disabled:opacity-50"
+                className="flex items-center gap-1 rounded-xl bg-orange-800 hover:bg-orange-500 px-3 py-1.5 text-xs font-bold text-white disabled:opacity-50"
               >
                 <Clock className="h-3.5 w-3.5" />
                 <span>Mark Unread</span>
@@ -696,7 +696,7 @@ export default function SuperAdminNotificationsPage() {
 
               <button
                 onClick={() => setSelectedIds([])}
-                className="rounded-xl p-1 text-orange-200 hover:text-white hover:bg-[#9A3412]"
+                className="rounded-xl p-1 text-orange-200 hover:text-white hover:bg-orange-800"
               >
                 <X className="h-5 w-5" />
               </button>
@@ -738,7 +738,7 @@ export default function SuperAdminNotificationsPage() {
         ) : notifications.length === 0 ? (
           /* Empty State */
           <div className="rounded-2xl border border-slate-200 bg-white p-16 text-center shadow-xs">
-            <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-[#FFF7ED] border border-[#FED7AA] text-orange-600">
+            <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-orange-50 border border-orange-200 text-orange-600">
               <Sparkles className="h-8 w-8" />
             </div>
             <h3 className="mt-4 text-base font-extrabold text-slate-900">You&apos;re All Caught Up</h3>
@@ -782,9 +782,9 @@ export default function SuperAdminNotificationsPage() {
                   onClick={() => setDetailItem(item)}
                   className={`group relative flex flex-col sm:flex-row sm:items-center sm:justify-between rounded-2xl border p-4 shadow-xs transition-all cursor-pointer ${
                     !item.isRead
-                      ? 'border-[#FED7AA] bg-[#FFF7ED]/30 hover:border-[#FDBA74]'
+                      ? 'border-orange-200 bg-orange-50/30 hover:border-orange-300'
                       : 'border-slate-200 bg-white hover:border-slate-300 hover:shadow-md'
-                  } ${isSelected ? 'ring-2 ring-orange-500 bg-[#FFF7ED]/50' : ''}`}
+                  } ${isSelected ? 'ring-2 ring-orange-500 bg-orange-50/50' : ''}`}
                 >
                   <div className="flex items-start gap-3.5">
                     {/* Checkbox */}

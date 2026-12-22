@@ -22,13 +22,13 @@ export const StatCard: React.FC<StatCardProps> = ({ metric }) => {
   const IconComponent = iconMap[metric.iconName] || Users;
 
   return (
-    <div className="group relative overflow-hidden rounded-xl border border-[#F0E4D6] bg-white p-[18px] shadow-xs transition-all duration-200 hover:border-[#FED7AA] hover:shadow-sm">
+    <div className="group relative overflow-hidden rounded-xl border border-hrms-border bg-white p-[18px] shadow-xs transition-all duration-200 hover:border-orange-200 hover:shadow-sm">
       {/* Top Row: Title & Light Peach Icon Chip */}
       <div className="flex items-center justify-between">
         <span className="text-[13px] font-medium text-[#64748B] truncate">
           {metric.title}
         </span>
-        <div className="flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-lg bg-[#FFF7ED] text-[#C2410C] border border-[#FED7AA]/60 shadow-2xs transition-transform group-hover:scale-105">
+        <div className="flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-lg bg-orange-50 text-orange-700 border border-orange-200/60 shadow-2xs transition-transform group-hover:scale-105">
           <IconComponent className="h-[17px] w-[17px]" />
         </div>
       </div>

@@ -147,13 +147,13 @@ export default function EmployeeHelpdeskPage() {
       case 'Open':
         return (
           <span className="inline-flex items-center gap-1 rounded-full bg-blue-50 px-2.5 py-0.5 text-[11px] font-extrabold text-blue-700 border border-blue-200">
-            <Clock className="h-3 w-3 text-[#EA580C]" />
+            <Clock className="h-3 w-3 text-orange-600" />
             Open
           </span>
         );
       case 'Assigned':
         return (
-          <span className="inline-flex items-center gap-1 rounded-full bg-purple-50 px-2.5 py-0.5 text-[11px] font-extrabold text-purple-700 border border-[#FED7AA]">
+          <span className="inline-flex items-center gap-1 rounded-full bg-purple-50 px-2.5 py-0.5 text-[11px] font-extrabold text-purple-700 border border-orange-200">
             <User className="h-3 w-3 text-purple-600" />
             Assigned
           </span>
@@ -181,7 +181,7 @@ export default function EmployeeHelpdeskPage() {
         );
       default:
         return (
-          <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-bold text-slate-700 border border-[#F0E4D6]">
+          <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-bold text-slate-700 border border-hrms-border">
             {status}
           </span>
         );
@@ -204,13 +204,13 @@ export default function EmployeeHelpdeskPage() {
         );
       case 'Medium':
         return (
-          <span className="inline-flex items-center rounded-md bg-[#FFF7ED] px-2 py-0.5 text-[10px] font-bold text-[#C2410C] border border-[#FED7AA]">
+          <span className="inline-flex items-center rounded-md bg-orange-50 px-2 py-0.5 text-[10px] font-bold text-orange-700 border border-orange-200">
             Medium
           </span>
         );
       default:
         return (
-          <span className="inline-flex items-center rounded-md bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-slate-700 border border-[#F0E4D6]">
+          <span className="inline-flex items-center rounded-md bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-slate-700 border border-hrms-border">
             Low
           </span>
         );
@@ -243,12 +243,12 @@ export default function EmployeeHelpdeskPage() {
           )}
 
           {/* PAGE HEADER & USER CONTEXT BADGE */}
-          <div className="flex flex-col gap-4 rounded-xl border border-[#F0E4D6] bg-white p-5 sm:p-6 shadow-xs lg:flex-row lg:items-center lg:justify-between">
+          <div className="flex flex-col gap-4 rounded-xl border border-hrms-border bg-white p-5 sm:p-6 shadow-xs lg:flex-row lg:items-center lg:justify-between">
             <div className="space-y-1.5">
               <div className="flex flex-wrap items-center gap-2.5">
                 <h1 className="text-2xl font-extrabold text-slate-900 tracking-tight">My HR Support Requests</h1>
-                <span className="inline-flex items-center gap-1 rounded-full bg-[#FFF7ED] px-2.5 py-0.5 text-[11px] font-bold text-[#C2410C] border border-[#FED7AA]">
-                  <ShieldCheck className="h-3.5 w-3.5 text-[#C2410C]" />
+                <span className="inline-flex items-center gap-1 rounded-full bg-orange-50 px-2.5 py-0.5 text-[11px] font-bold text-orange-700 border border-orange-200">
+                  <ShieldCheck className="h-3.5 w-3.5 text-orange-700" />
                   Employee HR Portal
                 </span>
               </div>
@@ -258,12 +258,12 @@ export default function EmployeeHelpdeskPage() {
 
               {/* Employee Identity Context Pill */}
               <div className="flex flex-wrap items-center gap-3 pt-2 text-xs text-slate-600 font-medium">
-                <div className="flex items-center gap-1.5 rounded-lg bg-[#FFFBF7] px-3 py-1 border border-[#F0E4D6]">
+                <div className="flex items-center gap-1.5 rounded-lg bg-hrms-bg px-3 py-1 border border-hrms-border">
                   <User className="h-3.5 w-3.5 text-slate-400" />
                   <span className="font-bold text-slate-800">{employeeName}</span>
                   <span className="text-[10px] text-slate-400 font-mono">({employeeId})</span>
                 </div>
-                <div className="flex items-center gap-1.5 rounded-lg bg-[#FFFBF7] px-3 py-1 border border-[#F0E4D6]">
+                <div className="flex items-center gap-1.5 rounded-lg bg-hrms-bg px-3 py-1 border border-hrms-border">
                   <Building2 className="h-3.5 w-3.5 text-slate-400" />
                   <span>{designation}</span>
                   <span className="text-slate-300">•</span>
@@ -276,16 +276,16 @@ export default function EmployeeHelpdeskPage() {
               <button
                 onClick={() => fetchTicketsFromApi(true)}
                 disabled={isRefreshing || isLoading}
-                className="inline-flex items-center gap-2 rounded-xl border border-[#F0E4D6] bg-white px-3.5 py-2.5 text-xs font-semibold text-slate-700 shadow-2xs hover:bg-[#FFFBF7] hover:text-slate-900 transition-all cursor-pointer disabled:opacity-50"
+                className="inline-flex items-center gap-2 rounded-xl border border-hrms-border bg-white px-3.5 py-2.5 text-xs font-semibold text-slate-700 shadow-2xs hover:bg-hrms-bg hover:text-slate-900 transition-all cursor-pointer disabled:opacity-50"
                 title="Refresh support tickets"
               >
-                <RefreshCw className={`h-3.5 w-3.5 ${isRefreshing ? 'animate-spin text-[#C2410C]' : ''}`} />
+                <RefreshCw className={`h-3.5 w-3.5 ${isRefreshing ? 'animate-spin text-orange-700' : ''}`} />
                 <span>{isRefreshing ? 'Refreshing...' : 'Refresh'}</span>
               </button>
 
               <button
                 onClick={() => setIsCreateModalOpen(true)}
-                className="inline-flex items-center gap-2 rounded-xl bg-[#F97316] px-4 py-2.5 text-xs font-bold text-[#081220] shadow-sm hover:bg-[#EA580C] transition-all cursor-pointer"
+                className="inline-flex items-center gap-2 rounded-xl bg-orange-500 px-4 py-2.5 text-xs font-bold text-[#081220] shadow-sm hover:bg-orange-600 transition-all cursor-pointer"
               >
                 <Plus className="h-4 w-4" />
                 <span>New Support Request</span>
@@ -322,13 +322,13 @@ export default function EmployeeHelpdeskPage() {
               }}
               className={`cursor-pointer rounded-xl border p-4 shadow-2xs transition-all hover:shadow-md ${
                 selectedStatus === 'Open'
-                  ? 'border-[#F97316] bg-[#FFF7ED] ring-2 ring-orange-500/20'
-                  : 'border-[#F0E4D6] bg-white hover:border-slate-300'
+                  ? 'border-orange-500 bg-orange-50 ring-2 ring-orange-500/20'
+                  : 'border-hrms-border bg-white hover:border-slate-300'
               }`}
             >
               <div className="flex items-center justify-between text-slate-500">
-                <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#C2410C]">Open Tickets</span>
-                <Clock className="h-4 w-4 text-[#EA580C]" />
+                <span className="text-[11px] font-extrabold uppercase tracking-wider text-orange-700">Open Tickets</span>
+                <Clock className="h-4 w-4 text-orange-600" />
               </div>
               <div className="mt-2.5">
                 {isLoading ? (
@@ -349,7 +349,7 @@ export default function EmployeeHelpdeskPage() {
               className={`cursor-pointer rounded-xl border p-4 shadow-2xs transition-all hover:shadow-md ${
                 selectedStatus === 'In Progress'
                   ? 'border-amber-500 bg-amber-50/60 ring-2 ring-amber-500/20'
-                  : 'border-[#F0E4D6] bg-white hover:border-slate-300'
+                  : 'border-hrms-border bg-white hover:border-slate-300'
               }`}
             >
               <div className="flex items-center justify-between text-slate-500">
@@ -377,7 +377,7 @@ export default function EmployeeHelpdeskPage() {
               className={`cursor-pointer rounded-xl border p-4 shadow-2xs transition-all hover:shadow-md ${
                 selectedStatus === 'Resolved'
                   ? 'border-emerald-500 bg-emerald-50/60 ring-2 ring-emerald-500/20'
-                  : 'border-[#F0E4D6] bg-white hover:border-slate-300'
+                  : 'border-hrms-border bg-white hover:border-slate-300'
               }`}
             >
               <div className="flex items-center justify-between text-slate-500">
@@ -403,7 +403,7 @@ export default function EmployeeHelpdeskPage() {
               className={`cursor-pointer rounded-xl border p-4 shadow-2xs transition-all hover:shadow-md ${
                 selectedStatus === 'Closed'
                   ? 'border-slate-400 bg-slate-100 ring-2 ring-slate-400/20'
-                  : 'border-[#F0E4D6] bg-white hover:border-slate-300'
+                  : 'border-hrms-border bg-white hover:border-slate-300'
               }`}
             >
               <div className="flex items-center justify-between text-slate-500">
@@ -429,11 +429,11 @@ export default function EmployeeHelpdeskPage() {
               className={`cursor-pointer rounded-xl border p-4 shadow-2xs transition-all hover:shadow-md ${
                 selectedStatus === 'All'
                   ? 'border-indigo-500 bg-indigo-50/60 ring-2 ring-indigo-500/20'
-                  : 'border-[#F0E4D6] bg-white hover:border-slate-300'
+                  : 'border-hrms-border bg-white hover:border-slate-300'
               }`}
             >
               <div className="flex items-center justify-between text-slate-500">
-                <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#C2410C]">Total Created</span>
+                <span className="text-[11px] font-extrabold uppercase tracking-wider text-orange-700">Total Created</span>
                 <HelpCircle className="h-4 w-4 text-indigo-500" />
               </div>
               <div className="mt-2.5">
@@ -448,7 +448,7 @@ export default function EmployeeHelpdeskPage() {
           </div>
 
           {/* SEARCH & FILTER TOOLBAR */}
-          <div className="rounded-xl border border-[#F0E4D6] bg-white p-4 shadow-xs space-y-3">
+          <div className="rounded-xl border border-hrms-border bg-white p-4 shadow-xs space-y-3">
             <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
               {/* Search Bar */}
               <div className="relative flex-1">
@@ -461,7 +461,7 @@ export default function EmployeeHelpdeskPage() {
                     setSearchQuery(e.target.value);
                     setCurrentPage(1);
                   }}
-                  className="w-full rounded-xl border border-[#F0E4D6] bg-[#FFFBF7] pl-10 pr-8 py-2 text-xs font-medium text-slate-800 placeholder-slate-400 focus:bg-white focus:border-[#F97316] focus:outline-hidden focus:ring-1 focus:ring-[#F97316] transition-all"
+                  className="w-full rounded-xl border border-hrms-border bg-hrms-bg pl-10 pr-8 py-2 text-xs font-medium text-slate-800 placeholder-slate-400 focus:bg-white focus:border-orange-500 focus:outline-hidden focus:ring-1 focus:ring-orange-500 transition-all"
                 />
                 {searchQuery && (
                   <button
@@ -485,7 +485,7 @@ export default function EmployeeHelpdeskPage() {
                     setSelectedStatus(e.target.value);
                     setCurrentPage(1);
                   }}
-                  className="rounded-xl border border-[#F0E4D6] bg-[#FFFBF7] px-3 py-2 text-xs font-semibold text-slate-700 focus:border-[#F97316] focus:outline-hidden focus:ring-1 focus:ring-[#F97316] transition-all cursor-pointer"
+                  className="rounded-xl border border-hrms-border bg-hrms-bg px-3 py-2 text-xs font-semibold text-slate-700 focus:border-orange-500 focus:outline-hidden focus:ring-1 focus:ring-orange-500 transition-all cursor-pointer"
                 >
                   <option value="All">All Statuses</option>
                   <option value="Open">Open</option>
@@ -502,7 +502,7 @@ export default function EmployeeHelpdeskPage() {
                     setSelectedRequestType(e.target.value);
                     setCurrentPage(1);
                   }}
-                  className="rounded-xl border border-[#F0E4D6] bg-[#FFFBF7] px-3 py-2 text-xs font-semibold text-slate-700 focus:border-[#F97316] focus:outline-hidden focus:ring-1 focus:ring-[#F97316] transition-all cursor-pointer"
+                  className="rounded-xl border border-hrms-border bg-hrms-bg px-3 py-2 text-xs font-semibold text-slate-700 focus:border-orange-500 focus:outline-hidden focus:ring-1 focus:ring-orange-500 transition-all cursor-pointer"
                 >
                   <option value="All">All Request Types</option>
                   <option value="Salary Issue">Salary Issue</option>
@@ -522,7 +522,7 @@ export default function EmployeeHelpdeskPage() {
                     setSelectedPriority(e.target.value);
                     setCurrentPage(1);
                   }}
-                  className="rounded-xl border border-[#F0E4D6] bg-[#FFFBF7] px-3 py-2 text-xs font-semibold text-slate-700 focus:border-[#F97316] focus:outline-hidden focus:ring-1 focus:ring-[#F97316] transition-all cursor-pointer"
+                  className="rounded-xl border border-hrms-border bg-hrms-bg px-3 py-2 text-xs font-semibold text-slate-700 focus:border-orange-500 focus:outline-hidden focus:ring-1 focus:ring-orange-500 transition-all cursor-pointer"
                 >
                   <option value="All">All Priorities</option>
                   <option value="Low">Low</option>
@@ -535,7 +535,7 @@ export default function EmployeeHelpdeskPage() {
                 {isFiltered && (
                   <button
                     onClick={handleResetFilters}
-                    className="inline-flex items-center gap-1.5 rounded-xl border border-[#F0E4D6] bg-white px-3 py-2 text-xs font-semibold text-slate-600 hover:bg-[#FFFBF7] hover:text-slate-900 transition-all cursor-pointer shadow-2xs"
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-hrms-border bg-white px-3 py-2 text-xs font-semibold text-slate-600 hover:bg-hrms-bg hover:text-slate-900 transition-all cursor-pointer shadow-2xs"
                   >
                     <RotateCcw className="h-3.5 w-3.5 text-slate-400" />
                     <span>Reset</span>
@@ -546,7 +546,7 @@ export default function EmployeeHelpdeskPage() {
 
             {/* Active Filter Count Badge */}
             {isFiltered && (
-              <div className="mt-3 flex items-center justify-between border-t border-[#F0E4D6] pt-2 text-[11px] text-slate-500">
+              <div className="mt-3 flex items-center justify-between border-t border-hrms-border pt-2 text-[11px] text-slate-500">
                 <span>
                   Showing <strong className="text-slate-800">{totalFilteredCount}</strong> matching support requests
                 </span>
@@ -555,10 +555,10 @@ export default function EmployeeHelpdeskPage() {
           </div>
 
           {/* MAIN CONTENT: TICKET LIST TABLE & MOBILE CARDS */}
-          <div className="rounded-xl border border-[#F0E4D6] bg-white shadow-xs overflow-hidden">
-            <div className="border-b border-[#F0E4D6] bg-[#FFFBF7] px-5 py-3.5 flex items-center justify-between">
+          <div className="rounded-xl border border-hrms-border bg-white shadow-xs overflow-hidden">
+            <div className="border-b border-hrms-border bg-hrms-bg px-5 py-3.5 flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <HelpCircle className="h-4 w-4 text-[#C2410C]" />
+                <HelpCircle className="h-4 w-4 text-orange-700" />
                 <h2 className="text-sm font-extrabold text-slate-800">Support Ticket Log</h2>
               </div>
               <span className="text-xs text-slate-500 font-semibold">
@@ -570,7 +570,7 @@ export default function EmployeeHelpdeskPage() {
               /* SKELETON LOADER FOR TABLE */
               <div className="p-6 space-y-4">
                 {[1, 2, 3, 4].map((idx) => (
-                  <div key={idx} className="animate-pulse flex items-center justify-between border-b border-[#F0E4D6] pb-4">
+                  <div key={idx} className="animate-pulse flex items-center justify-between border-b border-hrms-border pb-4">
                     <div className="space-y-2">
                       <div className="h-4 w-32 bg-slate-200 rounded-md"></div>
                       <div className="h-3 w-56 bg-slate-100 rounded-md"></div>
@@ -605,7 +605,7 @@ export default function EmployeeHelpdeskPage() {
                 ) : (
                   <button
                     onClick={() => setIsCreateModalOpen(true)}
-                    className="mt-4 inline-flex items-center gap-2 rounded-xl bg-[#F97316] px-4 py-2 text-xs font-bold text-[#081220] shadow-sm hover:bg-[#EA580C] transition-all cursor-pointer"
+                    className="mt-4 inline-flex items-center gap-2 rounded-xl bg-orange-500 px-4 py-2 text-xs font-bold text-[#081220] shadow-sm hover:bg-orange-600 transition-all cursor-pointer"
                   >
                     <Plus className="h-4 w-4" />
                     <span>New Support Request</span>
@@ -617,7 +617,7 @@ export default function EmployeeHelpdeskPage() {
                 {/* DESKTOP TABLE VIEW (>= 640px) */}
                 <div className="hidden sm:block overflow-x-auto min-h-0 max-h-[580px] overflow-y-auto overscroll-contain pr-1" style={{ scrollbarWidth: 'thin' }}>
                   <table className="w-full text-left text-xs text-slate-600">
-                    <thead className="sticky top-0 z-10 bg-[#FFFBF7] backdrop-blur-xs border-b border-[#F0E4D6] text-slate-700 font-extrabold uppercase tracking-wider text-[11px]">
+                    <thead className="sticky top-0 z-10 bg-hrms-bg backdrop-blur-xs border-b border-hrms-border text-slate-700 font-extrabold uppercase tracking-wider text-[11px]">
                       <tr>
                         <th className="py-3.5 px-4">Ticket ID</th>
                         <th className="py-3.5 px-4">Subject & Description</th>
@@ -629,21 +629,21 @@ export default function EmployeeHelpdeskPage() {
                         <th className="py-3.5 px-5 text-right">Action</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-[#F0E4D6] font-medium">
+                    <tbody className="divide-y divide-hrms-border font-medium">
                       {tickets.map((t) => {
                         const tckNo = t.ticketNo || (t as any).ticketNumber || `HR-${t.id.slice(-6).toUpperCase()}`;
                         const reqType = t.requestType || t.category || 'General HR Query';
                         const assigneeName = t.assignedToName || t.assignee || 'Unassigned';
 
                         return (
-                          <tr key={t.id} className="hover:bg-[#FFF7ED]/30 transition-colors">
-                            <td className="py-3.5 px-4 font-mono font-bold text-[#C2410C]">{tckNo}</td>
+                          <tr key={t.id} className="hover:bg-orange-50/30 transition-colors">
+                            <td className="py-3.5 px-4 font-mono font-bold text-orange-700">{tckNo}</td>
                             <td className="py-3.5 px-4 max-w-xs">
                               <div className="font-bold text-slate-900 truncate">{t.subject}</div>
                               <div className="text-[11px] text-slate-400 truncate">{t.description}</div>
                             </td>
                             <td className="py-3.5 px-4">
-                              <span className="inline-flex items-center rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-bold text-slate-700 border border-[#F0E4D6]">
+                              <span className="inline-flex items-center rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-bold text-slate-700 border border-hrms-border">
                                 {reqType}
                               </span>
                             </td>
@@ -651,7 +651,7 @@ export default function EmployeeHelpdeskPage() {
                             <td className="py-3.5 px-4">
                               {assigneeName !== 'Unassigned' ? (
                                 <div className="flex items-center gap-1.5 text-slate-800 font-bold">
-                                  <div className="h-5 w-5 rounded-full bg-[#FFF7ED] text-[#C2410C] border border-[#FED7AA] flex items-center justify-center text-[10px] font-black">
+                                  <div className="h-5 w-5 rounded-full bg-orange-50 text-orange-700 border border-orange-200 flex items-center justify-center text-[10px] font-black">
                                     {assigneeName.charAt(0).toUpperCase()}
                                   </div>
                                   <span className="truncate max-w-[120px]">{assigneeName}</span>
@@ -667,9 +667,9 @@ export default function EmployeeHelpdeskPage() {
                             <td className="py-3.5 px-5 text-right">
                               <button
                                 onClick={() => setActiveDetailTicketId(t.id)}
-                                className="inline-flex items-center gap-1 rounded-lg border border-[#F0E4D6] bg-white px-3 py-1.5 text-xs font-bold text-slate-700 hover:bg-indigo-50 hover:text-[#C2410C] hover:border-indigo-200 transition-all cursor-pointer shadow-2xs"
+                                className="inline-flex items-center gap-1 rounded-lg border border-hrms-border bg-white px-3 py-1.5 text-xs font-bold text-slate-700 hover:bg-indigo-50 hover:text-orange-700 hover:border-indigo-200 transition-all cursor-pointer shadow-2xs"
                               >
-                                <Eye className="h-3.5 w-3.5 text-slate-400 group-hover:text-[#C2410C]" />
+                                <Eye className="h-3.5 w-3.5 text-slate-400 group-hover:text-orange-700" />
                                 <span>View Details</span>
                               </button>
                             </td>
@@ -681,7 +681,7 @@ export default function EmployeeHelpdeskPage() {
                 </div>
 
                 {/* MOBILE CARD VIEW (< 640px) */}
-                <div className="block sm:hidden divide-y divide-[#F0E4D6]">
+                <div className="block sm:hidden divide-y divide-hrms-border">
                   {tickets.map((t) => {
                     const tckNo = t.ticketNo || (t as any).ticketNumber || `HR-${t.id.slice(-6).toUpperCase()}`;
                     const reqType = t.requestType || t.category || 'General HR Query';
@@ -691,20 +691,20 @@ export default function EmployeeHelpdeskPage() {
                       <div key={t.id} className="p-4 space-y-3">
                         <div className="flex items-start justify-between">
                           <div>
-                            <span className="font-mono font-extrabold text-xs text-[#C2410C] block">{tckNo}</span>
+                            <span className="font-mono font-extrabold text-xs text-orange-700 block">{tckNo}</span>
                             <h3 className="font-extrabold text-sm text-slate-900 mt-0.5">{t.subject}</h3>
                           </div>
                           <div>{getStatusBadge(t.status)}</div>
                         </div>
 
                         <div className="flex flex-wrap items-center gap-2 text-xs">
-                          <span className="rounded-md bg-slate-100 px-2 py-0.5 text-[10px] font-bold text-slate-700 border border-[#F0E4D6]">
+                          <span className="rounded-md bg-slate-100 px-2 py-0.5 text-[10px] font-bold text-slate-700 border border-hrms-border">
                             {reqType}
                           </span>
                           {getPriorityBadge(t.priority)}
                         </div>
 
-                        <p className="text-xs text-slate-600 line-clamp-2 italic bg-[#FFFBF7] p-2 rounded-lg border border-[#F0E4D6]">
+                        <p className="text-xs text-slate-600 line-clamp-2 italic bg-hrms-bg p-2 rounded-lg border border-hrms-border">
                           {t.description}
                         </p>
 
@@ -727,7 +727,7 @@ export default function EmployeeHelpdeskPage() {
 
                 {/* PAGINATION BAR */}
                 {totalPages > 1 && (
-                  <div className="flex items-center justify-between border-t border-[#F0E4D6] px-5 py-3 text-xs text-slate-500 bg-[#FFFBF7]">
+                  <div className="flex items-center justify-between border-t border-hrms-border px-5 py-3 text-xs text-slate-500 bg-hrms-bg">
                     <span>
                       Page <strong className="text-slate-800">{currentPage}</strong> of{' '}
                       <strong className="text-slate-800">{totalPages}</strong>
@@ -736,7 +736,7 @@ export default function EmployeeHelpdeskPage() {
                       <button
                         onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
                         disabled={currentPage === 1}
-                        className="inline-flex items-center gap-1 rounded-lg border border-[#F0E4D6] bg-white px-2.5 py-1 text-xs font-bold text-slate-700 hover:bg-[#FFFBF7] disabled:opacity-40 transition-colors cursor-pointer"
+                        className="inline-flex items-center gap-1 rounded-lg border border-hrms-border bg-white px-2.5 py-1 text-xs font-bold text-slate-700 hover:bg-hrms-bg disabled:opacity-40 transition-colors cursor-pointer"
                       >
                         <ChevronLeft className="h-3.5 w-3.5" />
                         <span>Previous</span>
@@ -744,7 +744,7 @@ export default function EmployeeHelpdeskPage() {
                       <button
                         onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
                         disabled={currentPage === totalPages}
-                        className="inline-flex items-center gap-1 rounded-lg border border-[#F0E4D6] bg-white px-2.5 py-1 text-xs font-bold text-slate-700 hover:bg-[#FFFBF7] disabled:opacity-40 transition-colors cursor-pointer"
+                        className="inline-flex items-center gap-1 rounded-lg border border-hrms-border bg-white px-2.5 py-1 text-xs font-bold text-slate-700 hover:bg-hrms-bg disabled:opacity-40 transition-colors cursor-pointer"
                       >
                         <span>Next</span>
                         <ChevronRight className="h-3.5 w-3.5" />

@@ -69,7 +69,7 @@ export const ApprovePayrollModal: React.FC<ApprovePayrollModalProps> = ({
               {errorMsg}
             </div>
           )}
-          <div className="rounded-xl border border-[#FED7AA] bg-[#FFF7ED]/50 p-3 text-slate-900 space-y-1.5 text-xs">
+          <div className="rounded-xl border border-orange-200 bg-orange-50/50 p-3 text-slate-900 space-y-1.5 text-xs">
             <p className="font-bold">Are you sure you want to approve payroll for {record.employeeName}?</p>
             <div className="grid grid-cols-2 gap-2 text-[11px] pt-1">
               <div>

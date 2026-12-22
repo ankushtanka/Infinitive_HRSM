@@ -85,11 +85,11 @@
   background: transparent;
 }
 .hrms-scrollbar::-webkit-scrollbar-thumb {
-  background: #FED7AA;
+  background: var(--primary-pale-border);
   border-radius: 9999px;
 }
 .hrms-scrollbar::-webkit-scrollbar-thumb:hover {
-  background: #FDBA74;
+  background: var(--chart-light);
 }
 
 /* Micro-animations */
@@ -274,7 +274,7 @@ body.ems-scroll-locked [role='dialog'] .overflow-y-auto,
 .admin-theme button[class*="text-indigo-600"],
 .admin-theme a[class*="text-blue-600"],
 .admin-theme button[class*="text-blue-600"] {
-  color: var(--primary-hover) !important;
+  color: var(--brand-link, var(--primary-hover)) !important;
 }
 .admin-theme a[class*="text-indigo-600"]:hover,
 .admin-theme button[class*="text-indigo-600"]:hover,
@@ -287,8 +287,8 @@ body.ems-scroll-locked [role='dialog'] .overflow-y-auto,
 .admin-theme input:focus,
 .admin-theme select:focus,
 .admin-theme textarea:focus {
-  border-color: var(--primary) !important;
-  box-shadow: 0 0 0 2px rgba(249, 115, 22, 0.2) !important;
+  border-color: var(--brand-link, var(--primary)) !important;
+  box-shadow: 0 0 0 2px rgb(var(--brand-500, 249 115 22) / 0.2) !important;
   outline: none !important;
 }
 
@@ -306,4 +306,89 @@ body.ems-scroll-locked [role='dialog'] .overflow-y-auto,
 .admin-theme td,
 .admin-theme th {
   font-variant-numeric: tabular-nums;
+}
+
+/* Organisation theme: shared actions also work in body-mounted dialogs. */
+.theme-primary-button {
+  background: var(--primary) !important;
+  color: var(--on-primary) !important;
+}
+[data-org-theme] :is(button, a, input, select, textarea):focus-visible {
+  outline: 2px solid var(--brand-link, var(--primary));
+  outline-offset: 2px;
+}
+.theme-primary-button:hover:not(:disabled) {
+  background: var(--primary-hover) !important;
+  color: var(--on-primary-hover, var(--on-primary)) !important;
+}
+.theme-primary-button:active:not(:disabled) {
+  background: var(--primary-pressed) !important;
+  color: var(--on-primary-pressed, var(--on-primary)) !important;
+}
+[data-org-theme] body { background-color: var(--page-bg); }
+[data-org-theme] ::selection { background: var(--primary); color: var(--on-primary); }
+[data-org-theme] :is(button, a)[class~="bg-indigo-600"],
+[data-org-theme] :is(button, a)[class~="bg-blue-600"],
+[data-org-theme] :is(button, a)[class~="bg-purple-600"] {
+  background-color: var(--primary) !important;
+  color: var(--on-primary) !important;
+}
+[data-org-theme] :is(button, a)[class~="bg-indigo-600"]:hover,
+[data-org-theme] :is(button, a)[class~="bg-blue-600"]:hover,
+[data-org-theme] :is(button, a)[class~="bg-purple-600"]:hover {
+  background-color: var(--primary-hover) !important;
+  color: var(--on-primary-hover) !important;
+}
+[data-org-theme] :is(button, a)[class~="bg-indigo-600"]:active,
+[data-org-theme] :is(button, a)[class~="bg-blue-600"]:active,
+[data-org-theme] :is(button, a)[class~="bg-purple-600"]:active {
+  background-color: var(--primary-pressed) !important;
+  color: var(--on-primary-pressed) !important;
+}
+
+[data-org-theme] [class~="bg-orange-400"],
+[data-org-theme] [class~="bg-orange-400"] :is(span, svg) { color: var(--on-brand-400) !important; }
+[data-org-theme] [class~="hover:bg-orange-400"]:hover,
+[data-org-theme] [class~="hover:bg-orange-400"]:hover :is(span, svg) { color: var(--on-brand-400) !important; }
+[data-org-theme] [class~="active:bg-orange-400"]:active,
+[data-org-theme] [class~="active:bg-orange-400"]:active :is(span, svg) { color: var(--on-brand-400) !important; }
+
+[data-org-theme] [class~="bg-orange-500"],
+[data-org-theme] [class~="bg-orange-500"] :is(span, svg) { color: var(--on-brand-500) !important; }
+[data-org-theme] [class~="hover:bg-orange-500"]:hover,
+[data-org-theme] [class~="hover:bg-orange-500"]:hover :is(span, svg) { color: var(--on-brand-500) !important; }
+[data-org-theme] [class~="active:bg-orange-500"]:active,
+[data-org-theme] [class~="active:bg-orange-500"]:active :is(span, svg) { color: var(--on-brand-500) !important; }
+
+[data-org-theme] [class~="bg-orange-600"],
+[data-org-theme] [class~="bg-orange-600"] :is(span, svg) { color: var(--on-brand-600) !important; }
+[data-org-theme] [class~="hover:bg-orange-600"]:hover,
+[data-org-theme] [class~="hover:bg-orange-600"]:hover :is(span, svg) { color: var(--on-brand-600) !important; }
+[data-org-theme] [class~="active:bg-orange-600"]:active,
+[data-org-theme] [class~="active:bg-orange-600"]:active :is(span, svg) { color: var(--on-brand-600) !important; }
+
+[data-org-theme] [class~="bg-orange-700"],
+[data-org-theme] [class~="bg-orange-700"] :is(span, svg) { color: var(--on-brand-700) !important; }
+[data-org-theme] [class~="hover:bg-orange-700"]:hover,
+[data-org-theme] [class~="hover:bg-orange-700"]:hover :is(span, svg) { color: var(--on-brand-700) !important; }
+[data-org-theme] [class~="active:bg-orange-700"]:active,
+[data-org-theme] [class~="active:bg-orange-700"]:active :is(span, svg) { color: var(--on-brand-700) !important; }
+
+[data-org-theme] [class~="bg-orange-800"],
+[data-org-theme] [class~="bg-orange-800"] :is(span, svg) { color: var(--on-brand-800) !important; }
+[data-org-theme] [class~="hover:bg-orange-800"]:hover,
+[data-org-theme] [class~="hover:bg-orange-800"]:hover :is(span, svg) { color: var(--on-brand-800) !important; }
+[data-org-theme] [class~="active:bg-orange-800"]:active,
+[data-org-theme] [class~="active:bg-orange-800"]:active :is(span, svg) { color: var(--on-brand-800) !important; }
+
+[data-org-theme] [class~="bg-orange-900"],
+[data-org-theme] [class~="bg-orange-900"] :is(span, svg) { color: var(--on-brand-900) !important; }
+[data-org-theme] [class~="hover:bg-orange-900"]:hover,
+[data-org-theme] [class~="hover:bg-orange-900"]:hover :is(span, svg) { color: var(--on-brand-900) !important; }
+[data-org-theme] [class~="active:bg-orange-900"]:active,
+[data-org-theme] [class~="active:bg-orange-900"]:active :is(span, svg) { color: var(--on-brand-900) !important; }
+
+/* Very light custom brand colours still need readable labels on white surfaces. */
+[data-org-theme="custom"] :is([class~="text-orange-400"], [class~="text-orange-500"], [class~="text-orange-600"], [class~="text-orange-700"]) {
+  color: var(--brand-link);
 }

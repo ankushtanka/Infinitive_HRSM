@@ -265,12 +265,12 @@ export const AssignSalaryModal: React.FC<AssignSalaryModalProps> = ({
           </div>
 
           {/* Quick Gross Salary Auto-Breakdown */}
-          <div className="rounded-xl border border-[#FED7AA]/80 bg-[#FFF7ED]/50 p-3 space-y-2.5">
+          <div className="rounded-xl border border-orange-200/80 bg-orange-50/50 p-3 space-y-2.5">
             <div className="flex items-center justify-between">
               <label className="font-bold text-slate-900 text-xs">
                 Quick Gross Salary Auto-Breakdown (₹)
               </label>
-              <span className="text-[10px] text-orange-700 font-semibold bg-white/80 px-2 py-0.5 rounded-md border border-[#FED7AA]">
+              <span className="text-[10px] text-orange-700 font-semibold bg-white/80 px-2 py-0.5 rounded-md border border-orange-200">
                 Formula: Basic 50% | HRA 30% of Basic | Conveyance ₹2,353 | Special Allowance Remainder
               </span>
             </div>
@@ -283,7 +283,7 @@ export const AssignSalaryModal: React.FC<AssignSalaryModalProps> = ({
                 placeholder="Enter Monthly Gross (e.g. 25000)"
                 value={grossInput}
                 onChange={(e) => handleGrossSalaryChange(Number(e.target.value))}
-                className="w-1/2 rounded-xl border border-[#FED7AA] p-2 text-xs font-semibold bg-white focus:border-orange-500"
+                className="w-1/2 rounded-xl border border-orange-200 p-2 text-xs font-semibold bg-white focus:border-orange-500"
               />
               <div className="flex gap-1.5 flex-wrap">
                 <button
@@ -292,7 +292,7 @@ export const AssignSalaryModal: React.FC<AssignSalaryModalProps> = ({
                   className={`px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all ${
                     grossInput === 25000
                       ? 'bg-orange-500 text-white shadow-xs'
-                      : 'bg-white border border-[#FED7AA] text-orange-800 hover:bg-[#FFF7ED]'
+                      : 'bg-white border border-orange-200 text-orange-800 hover:bg-orange-50'
                   }`}
                 >
                   ₹25,000 (Standard)
@@ -300,7 +300,7 @@ export const AssignSalaryModal: React.FC<AssignSalaryModalProps> = ({
                 <button
                   type="button"
                   onClick={() => handleGrossSalaryChange(30000)}
-                  className="px-2 py-1.5 rounded-lg text-xs font-medium bg-white border border-[#FED7AA] text-orange-700 hover:bg-[#FFF7ED]"
+                  className="px-2 py-1.5 rounded-lg text-xs font-medium bg-white border border-orange-200 text-orange-700 hover:bg-orange-50"
                 >
                   ₹30,000
                 </button>
@@ -308,9 +308,9 @@ export const AssignSalaryModal: React.FC<AssignSalaryModalProps> = ({
             </div>
 
             {/* Visual Breakdown Table for User Verification */}
-            <div className="mt-2 overflow-x-auto min-h-0 max-h-[260px] overflow-y-auto overscroll-contain pr-1 rounded-lg border border-[#FED7AA]/80 bg-white" style={{ scrollbarWidth: 'thin' }}>
+            <div className="mt-2 overflow-x-auto min-h-0 max-h-[260px] overflow-y-auto overscroll-contain pr-1 rounded-lg border border-orange-200/80 bg-white" style={{ scrollbarWidth: 'thin' }}>
               <table className="w-full text-[11px] text-slate-800">
-                <thead className="sticky top-0 z-10 bg-[#FFF7ED] backdrop-blur-xs font-bold text-slate-900 border-b border-[#FED7AA]">
+                <thead className="sticky top-0 z-10 bg-orange-50 backdrop-blur-xs font-bold text-slate-900 border-b border-orange-200">
                   <tr>
                     <th className="text-left px-2 py-1">Salary Component</th>
                     <th className="text-right px-2 py-1">Monthly Amount</th>

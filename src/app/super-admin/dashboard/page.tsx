@@ -217,7 +217,7 @@ export default function SuperAdminDashboardPage() {
             <h2 className="text-xl font-extrabold text-slate-900 sm:text-2xl tracking-tight">
               Welcome back, {displayName}!
             </h2>
-            <span className="rounded-full bg-[#FFF7ED] border border-[#FED7AA] text-orange-700 font-semibold px-2.5 py-0.5 text-xs">
+            <span className="rounded-full bg-orange-50 border border-orange-200 text-orange-700 font-semibold px-2.5 py-0.5 text-xs">
               {roleLabel}
             </span>
           </div>
@@ -237,7 +237,7 @@ export default function SuperAdminDashboardPage() {
                 className={`rounded-lg px-2.5 py-1 transition-all ${
                   dateRange === r
                     ? 'bg-orange-500 text-white shadow-xs'
-                    : 'text-slate-600 hover:text-slate-900 hover:bg-[#FFF7ED]'
+                    : 'text-slate-600 hover:text-slate-900 hover:bg-orange-50'
                 }`}
               >
                 {r}
@@ -309,7 +309,7 @@ export default function SuperAdminDashboardPage() {
             <div className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs transition-all hover:shadow-md">
               <div className="flex items-center justify-between">
                 <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Organizations</span>
-                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#FFF7ED] text-orange-600 border border-[#FED7AA]">
+                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-orange-50 text-orange-600 border border-orange-200">
                   <Building2 className="h-4.5 w-4.5" />
                 </div>
               </div>
@@ -325,7 +325,7 @@ export default function SuperAdminDashboardPage() {
             <div className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs transition-all hover:shadow-md">
               <div className="flex items-center justify-between">
                 <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">System Users</span>
-                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#FFF7ED] text-orange-600 border border-[#FED7AA]">
+                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-orange-50 text-orange-600 border border-orange-200">
                   <Users className="h-4.5 w-4.5" />
                 </div>
               </div>
@@ -341,13 +341,13 @@ export default function SuperAdminDashboardPage() {
             <div className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-xs transition-all hover:shadow-md">
               <div className="flex items-center justify-between">
                 <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Total Workforce</span>
-                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#FFF7ED] text-orange-600 border border-[#FED7AA]">
+                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-orange-50 text-orange-600 border border-orange-200">
                   <UserCheck className="h-4.5 w-4.5" />
                 </div>
               </div>
               <p className="mt-3 text-2xl font-extrabold text-slate-900">{stats.kpis.totalWorkforce}</p>
               <div className="mt-2 flex items-center gap-1">
-                <span className="rounded-full bg-[#FFF7ED] px-2 py-0.5 text-[10px] font-bold text-orange-700 border border-[#FED7AA]">
+                <span className="rounded-full bg-orange-50 px-2 py-0.5 text-[10px] font-bold text-orange-700 border border-orange-200">
                   Global Directory
                 </span>
               </div>
@@ -415,7 +415,7 @@ export default function SuperAdminDashboardPage() {
               <h3 className="text-sm font-extrabold text-slate-900">Organization Growth</h3>
               <p className="text-[11px] text-slate-500">Cumulative tenant additions over selected window ({dateRange})</p>
             </div>
-            <div className="flex items-center gap-1 rounded-xl bg-[#FFF7ED] px-2.5 py-1 text-xs font-bold text-orange-700 border border-[#FED7AA]">
+            <div className="flex items-center gap-1 rounded-xl bg-orange-50 px-2.5 py-1 text-xs font-bold text-orange-700 border border-orange-200">
               <TrendingUp className="h-3.5 w-3.5 text-orange-600" />
               <span>Real DB Metrics</span>
             </div>
@@ -704,7 +704,7 @@ export default function SuperAdminDashboardPage() {
               <div className="flex items-center gap-2">
                 <h3 className="text-sm font-extrabold text-slate-900">Recent System Activity Audit Stream</h3>
                 {(stats.recentAuditLogs || []).length > 0 && (
-                  <span className="inline-flex items-center rounded-full bg-[#FFF7ED] px-2 py-0.5 text-[10px] font-semibold text-orange-700 border border-[#FED7AA]">
+                  <span className="inline-flex items-center rounded-full bg-orange-50 px-2 py-0.5 text-[10px] font-semibold text-orange-700 border border-orange-200">
                     {stats.recentAuditLogs.length}
                   </span>
                 )}
@@ -737,7 +737,7 @@ export default function SuperAdminDashboardPage() {
               {(stats.recentAuditLogs || []).map((log) => (
                 <div key={log.id} className="flex items-center justify-between py-2.5 hover:bg-slate-50/80 px-2 rounded-xl transition-colors">
                   <div className="flex items-center gap-3">
-                    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#FFF7ED] text-orange-600 font-bold text-[10px] border border-[#FED7AA]">
+                    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-orange-50 text-orange-600 font-bold text-[10px] border border-orange-200">
                       LOG
                     </div>
                     <div>
@@ -770,7 +770,7 @@ export default function SuperAdminDashboardPage() {
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5 text-xs">
           <Link
             href="/super-admin/organizations"
-            className="flex flex-col justify-between rounded-xl border border-slate-200/80 bg-slate-50/60 p-4 hover:border-orange-400 hover:bg-[#FFF7ED]/50 hover:shadow-xs transition-all group"
+            className="flex flex-col justify-between rounded-xl border border-slate-200/80 bg-slate-50/60 p-4 hover:border-orange-400 hover:bg-orange-50/50 hover:shadow-xs transition-all group"
           >
             <div className="space-y-1">
               <div className="flex items-center justify-between font-bold text-slate-900">
@@ -787,7 +787,7 @@ export default function SuperAdminDashboardPage() {
 
           <Link
             href="/super-admin/users"
-            className="flex flex-col justify-between rounded-xl border border-slate-200/80 bg-slate-50/60 p-4 hover:border-orange-400 hover:bg-[#FFF7ED]/50 hover:shadow-xs transition-all group"
+            className="flex flex-col justify-between rounded-xl border border-slate-200/80 bg-slate-50/60 p-4 hover:border-orange-400 hover:bg-orange-50/50 hover:shadow-xs transition-all group"
           >
             <div className="space-y-1">
               <div className="flex items-center justify-between font-bold text-slate-900">
@@ -804,7 +804,7 @@ export default function SuperAdminDashboardPage() {
 
           <Link
             href="/super-admin/security"
-            className="flex flex-col justify-between rounded-xl border border-slate-200/80 bg-slate-50/60 p-4 hover:border-orange-400 hover:bg-[#FFF7ED]/50 hover:shadow-xs transition-all group"
+            className="flex flex-col justify-between rounded-xl border border-slate-200/80 bg-slate-50/60 p-4 hover:border-orange-400 hover:bg-orange-50/50 hover:shadow-xs transition-all group"
           >
             <div className="space-y-1">
               <div className="flex items-center justify-between font-bold text-slate-900">
@@ -821,7 +821,7 @@ export default function SuperAdminDashboardPage() {
 
           <Link
             href="/super-admin/reports"
-            className="flex flex-col justify-between rounded-xl border border-slate-200/80 bg-slate-50/60 p-4 hover:border-orange-400 hover:bg-[#FFF7ED]/50 hover:shadow-xs transition-all group"
+            className="flex flex-col justify-between rounded-xl border border-slate-200/80 bg-slate-50/60 p-4 hover:border-orange-400 hover:bg-orange-50/50 hover:shadow-xs transition-all group"
           >
             <div className="space-y-1">
               <div className="flex items-center justify-between font-bold text-slate-900">
@@ -838,7 +838,7 @@ export default function SuperAdminDashboardPage() {
 
           <Link
             href="/super-admin/settings"
-            className="flex flex-col justify-between rounded-xl border border-slate-200/80 bg-slate-50/60 p-4 hover:border-orange-400 hover:bg-[#FFF7ED]/50 hover:shadow-xs transition-all group"
+            className="flex flex-col justify-between rounded-xl border border-slate-200/80 bg-slate-50/60 p-4 hover:border-orange-400 hover:bg-orange-50/50 hover:shadow-xs transition-all group"
           >
             <div className="space-y-1">
               <div className="flex items-center justify-between font-bold text-slate-900">

@@ -7,6 +7,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
+    "test:theme": "node --test scripts/test-organization-theme.cjs",
+    "test:theme:browser": "node scripts/check-theme-browser.cjs",
     "seed:assets": "node scripts/seed-assets.js"
   },
   "dependencies": {

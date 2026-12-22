@@ -141,7 +141,7 @@ export default function RecruitmentPage() {
         <div className="flex items-center gap-2">
           <Link
             href="/admin/recruitment/offers"
-            className="flex items-center justify-center gap-1.5 rounded-xl border border-[#FED7AA] bg-[#FFF7ED] px-4 py-2 text-xs font-bold text-orange-700 hover:bg-[#FFEDD5] transition shadow-xs"
+            className="flex items-center justify-center gap-1.5 rounded-xl border border-orange-200 bg-orange-50 px-4 py-2 text-xs font-bold text-orange-700 hover:bg-orange-100 transition shadow-xs"
           >
             <FileText className="h-4 w-4 text-orange-500" />
             <span>Offer Letters ({offerCount})</span>
@@ -170,7 +170,7 @@ export default function RecruitmentPage() {
       <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm text-xs">
         <h4 className="font-bold text-slate-900 mb-3">Candidate Recruitment Pipeline</h4>
         <div className="flex flex-wrap items-center gap-2 font-semibold text-slate-600">
-          <span className="rounded-lg bg-[#FFF7ED] text-orange-700 px-3 py-1.5 border border-[#FED7AA]">
+          <span className="rounded-lg bg-orange-50 text-orange-700 px-3 py-1.5 border border-orange-200">
             Applied ({appliedCount})
           </span>
           <span>→</span>
@@ -178,11 +178,11 @@ export default function RecruitmentPage() {
             Screening ({screeningCount})
           </span>
           <span>→</span>
-          <span className="rounded-lg bg-[#FFF7ED] text-orange-700 px-3 py-1.5 border border-[#FED7AA]">
+          <span className="rounded-lg bg-orange-50 text-orange-700 px-3 py-1.5 border border-orange-200">
             Interview ({interviewCount})
           </span>
           <span>→</span>
-          <span className="rounded-lg bg-[#FFF7ED] text-orange-700 px-3 py-1.5 border border-[#FED7AA]">
+          <span className="rounded-lg bg-orange-50 text-orange-700 px-3 py-1.5 border border-orange-200">
             Technical Round ({techRoundCount})
           </span>
           <span>→</span>
@@ -266,7 +266,7 @@ export default function RecruitmentPage() {
         ) : (
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {filteredJobs.map((job) => (
-              <div key={job.id} className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm hover:border-[#FED7AA] transition flex flex-col justify-between">
+              <div key={job.id} className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm hover:border-orange-200 transition flex flex-col justify-between">
                 <div>
                   <div className="flex items-start justify-between">
                     <div>
@@ -381,7 +381,7 @@ export default function RecruitmentPage() {
                     <td className="px-4 py-3.5 text-slate-500">{cand.email}</td>
                     <td className="px-4 py-3.5 text-slate-500 font-mono">{cand.phone || 'N/A'}</td>
                     <td className="px-4 py-3.5">
-                      <span className="rounded-md bg-[#FFF7ED] px-2 py-1 text-orange-700 border border-[#FED7AA]/40 font-medium text-[10px]">
+                      <span className="rounded-md bg-orange-50 px-2 py-1 text-orange-700 border border-orange-200/40 font-medium text-[10px]">
                         {cand.stage}
                       </span>
                     </td>

@@ -274,7 +274,7 @@ export default function ExperienceLettersAdminPage() {
               <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
                 Total Letters
               </span>
-              <div className="rounded-xl bg-[#FFF7ED] p-2 text-orange-500 border border-[#FED7AA]/60">
+              <div className="rounded-xl bg-orange-50 p-2 text-orange-500 border border-orange-200/60">
                 <FileText className="h-4 w-4" />
               </div>
             </div>
@@ -401,7 +401,7 @@ export default function ExperienceLettersAdminPage() {
             </div>
           ) : letters.length === 0 ? (
             <div className="p-16 text-center space-y-3">
-              <div className="h-12 w-12 rounded-2xl bg-[#FFF7ED] text-orange-500 mx-auto flex items-center justify-center border border-[#FED7AA]/60">
+              <div className="h-12 w-12 rounded-2xl bg-orange-50 text-orange-500 mx-auto flex items-center justify-center border border-orange-200/60">
                 <FileText className="h-6 w-6" />
               </div>
               <p className="text-sm font-extrabold text-slate-900">No experience letters found</p>
@@ -439,7 +439,7 @@ export default function ExperienceLettersAdminPage() {
                       {/* Employee */}
                       <td className="py-3.5 px-4">
                         <div className="flex items-center gap-3">
-                          <div className="h-8 w-8 rounded-full bg-orange-100 text-orange-700 font-bold flex items-center justify-center text-xs shrink-0 uppercase border border-[#FED7AA]">
+                          <div className="h-8 w-8 rounded-full bg-orange-100 text-orange-700 font-bold flex items-center justify-center text-xs shrink-0 uppercase border border-orange-200">
                             {letter.employeeName?.[0] || 'E'}
                           </div>
                           <div>
@@ -509,7 +509,7 @@ export default function ExperienceLettersAdminPage() {
                           </span>
                           {letter.emailSent && (
                             <span
-                              className="inline-flex items-center gap-1 text-[10px] font-semibold text-orange-700 bg-[#FFF7ED] border border-[#FED7AA]/60 rounded-md px-1.5 py-0.5"
+                              className="inline-flex items-center gap-1 text-[10px] font-semibold text-orange-700 bg-orange-50 border border-orange-200/60 rounded-md px-1.5 py-0.5"
                               title={`Emailed to ${letter.emailSentTo || letter.employeeEmail || ''} on ${
                                 letter.emailSentAt ? new Date(letter.emailSentAt).toLocaleDateString() : ''
                               }`}

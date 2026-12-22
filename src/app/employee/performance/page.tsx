@@ -326,8 +326,8 @@ export default function EmployeePerformancePage() {
       );
     }
     return (
-      <span className="inline-flex items-center gap-1 rounded-full bg-[#FFF7ED] px-2.5 py-0.5 text-[10px] font-bold text-[#C2410C] border border-[#FED7AA]">
-        <Sparkles className="h-3 w-3 text-[#C2410C]" />
+      <span className="inline-flex items-center gap-1 rounded-full bg-orange-50 px-2.5 py-0.5 text-[10px] font-bold text-orange-700 border border-orange-200">
+        <Sparkles className="h-3 w-3 text-orange-700" />
         <span>{statusStr || 'Reviewed'}</span>
       </span>
     );
@@ -353,12 +353,12 @@ export default function EmployeePerformancePage() {
           )}
 
           {/* PAGE HEADER & USER CONTEXT BADGE */}
-          <div className="flex flex-col gap-4 rounded-xl border border-[#F0E4D6] bg-white p-5 sm:p-6 shadow-xs lg:flex-row lg:items-center lg:justify-between">
+          <div className="flex flex-col gap-4 rounded-xl border border-hrms-border bg-white p-5 sm:p-6 shadow-xs lg:flex-row lg:items-center lg:justify-between">
             <div className="space-y-1.5">
               <div className="flex flex-wrap items-center gap-2.5">
                 <h1 className="text-2xl font-extrabold text-slate-900 tracking-tight">My Performance</h1>
-                <span className="inline-flex items-center gap-1 rounded-full bg-[#FFF7ED] px-2.5 py-0.5 text-[11px] font-bold text-[#C2410C] border border-[#FED7AA]">
-                  <ShieldCheck className="h-3.5 w-3.5 text-[#C2410C]" />
+                <span className="inline-flex items-center gap-1 rounded-full bg-orange-50 px-2.5 py-0.5 text-[11px] font-bold text-orange-700 border border-orange-200">
+                  <ShieldCheck className="h-3.5 w-3.5 text-orange-700" />
                   Official Employee Portal
                 </span>
               </div>
@@ -368,12 +368,12 @@ export default function EmployeePerformancePage() {
 
               {/* Employee Context Pill */}
               <div className="flex flex-wrap items-center gap-3 pt-2 text-xs text-slate-600 font-medium">
-                <div className="flex items-center gap-1.5 rounded-lg bg-slate-50 px-3 py-1 border border-[#F0E4D6]">
+                <div className="flex items-center gap-1.5 rounded-lg bg-slate-50 px-3 py-1 border border-hrms-border">
                   <User className="h-3.5 w-3.5 text-slate-400" />
                   <span className="font-bold text-slate-800">{employeeName}</span>
                   <span className="text-[10px] text-slate-400 font-mono">({employeeId})</span>
                 </div>
-                <div className="flex items-center gap-1.5 rounded-lg bg-slate-50 px-3 py-1 border border-[#F0E4D6]">
+                <div className="flex items-center gap-1.5 rounded-lg bg-slate-50 px-3 py-1 border border-hrms-border">
                   <Building2 className="h-3.5 w-3.5 text-slate-400" />
                   <span>{designation}</span>
                   <span className="text-slate-300">•</span>
@@ -417,11 +417,11 @@ export default function EmployeePerformancePage() {
           {/* PERFORMANCE SUMMARY KPI CARDS */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             {/* Card 1: Performance Rating / Score */}
-            <div className="rounded-xl border border-[#F0E4D6] bg-white p-5 shadow-xs transition-all hover:shadow-md">
+            <div className="rounded-xl border border-hrms-border bg-white p-5 shadow-xs transition-all hover:shadow-md">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-bold uppercase tracking-wider text-slate-500">Current Rating / Score</span>
-                <div className="rounded-xl bg-[#FFF7ED] p-2 text-[#C2410C] border border-[#FED7AA]">
-                  <Star className="h-5 w-5 fill-orange-100 text-[#EA580C]" />
+                <div className="rounded-xl bg-orange-50 p-2 text-orange-700 border border-orange-200">
+                  <Star className="h-5 w-5 fill-orange-100 text-orange-600" />
                 </div>
               </div>
               <div className="mt-3">
@@ -437,7 +437,7 @@ export default function EmployeePerformancePage() {
             </div>
 
             {/* Card 2: Latest Review Status */}
-            <div className="rounded-xl border border-[#F0E4D6] bg-white p-5 shadow-xs transition-all hover:shadow-md">
+            <div className="rounded-xl border border-hrms-border bg-white p-5 shadow-xs transition-all hover:shadow-md">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-bold uppercase tracking-wider text-slate-500">Latest Review Status</span>
                 <div className="rounded-xl bg-emerald-50 p-2 text-emerald-600 border border-emerald-100">
@@ -457,7 +457,7 @@ export default function EmployeePerformancePage() {
             </div>
 
             {/* Card 3: Assigned Goals & OKRs */}
-            <div className="rounded-xl border border-[#F0E4D6] bg-white p-5 shadow-xs transition-all hover:shadow-md">
+            <div className="rounded-xl border border-hrms-border bg-white p-5 shadow-xs transition-all hover:shadow-md">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-bold uppercase tracking-wider text-slate-500">Assigned Goals / OKRs</span>
                 <div className="rounded-xl bg-amber-50 p-2 text-amber-600 border border-amber-100">
@@ -478,10 +478,10 @@ export default function EmployeePerformancePage() {
             </div>
 
             {/* Card 4: Last Review Date */}
-            <div className="rounded-xl border border-[#F0E4D6] bg-white p-5 shadow-xs transition-all hover:shadow-md">
+            <div className="rounded-xl border border-hrms-border bg-white p-5 shadow-xs transition-all hover:shadow-md">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-bold uppercase tracking-wider text-slate-500">Last Review Date</span>
-                <div className="rounded-xl bg-slate-100 p-2 text-slate-600 border border-[#F0E4D6]">
+                <div className="rounded-xl bg-slate-100 p-2 text-slate-600 border border-hrms-border">
                   <Calendar className="h-5 w-5" />
                 </div>
               </div>
@@ -499,7 +499,7 @@ export default function EmployeePerformancePage() {
           </div>
 
           {/* SEARCH & FILTER CONTROLS */}
-          <div className="rounded-xl border border-[#F0E4D6] bg-white p-4 shadow-xs">
+          <div className="rounded-xl border border-hrms-border bg-white p-4 shadow-xs">
             <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
               {/* Search Bar */}
               <div className="relative flex-1">
@@ -512,7 +512,7 @@ export default function EmployeePerformancePage() {
                     setSearchQuery(e.target.value);
                     setCurrentPage(1);
                   }}
-                  className="w-full rounded-xl border border-[#F0E4D6] bg-[#FFFBF7] pl-10 pr-4 py-2 text-xs font-medium text-slate-800 placeholder-slate-400 focus:bg-white focus:border-[#F97316] focus:outline-hidden focus:ring-1 focus:ring-[#F97316] transition-all"
+                  className="w-full rounded-xl border border-hrms-border bg-hrms-bg pl-10 pr-4 py-2 text-xs font-medium text-slate-800 placeholder-slate-400 focus:bg-white focus:border-orange-500 focus:outline-hidden focus:ring-1 focus:ring-orange-500 transition-all"
                 />
                 {searchQuery && (
                   <button
@@ -533,7 +533,7 @@ export default function EmployeePerformancePage() {
                     setFilterPeriod(e.target.value);
                     setCurrentPage(1);
                   }}
-                  className="rounded-xl border border-[#F0E4D6] bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-700 focus:border-[#F97316] focus:outline-hidden focus:ring-1 focus:ring-[#F97316] transition-all cursor-pointer"
+                  className="rounded-xl border border-hrms-border bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-700 focus:border-orange-500 focus:outline-hidden focus:ring-1 focus:ring-orange-500 transition-all cursor-pointer"
                 >
                   <option value="All">All Cycles</option>
                   {periodOptions.map((p) => (
@@ -550,7 +550,7 @@ export default function EmployeePerformancePage() {
                     setFilterStatus(e.target.value);
                     setCurrentPage(1);
                   }}
-                  className="rounded-xl border border-[#F0E4D6] bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-700 focus:border-[#F97316] focus:outline-hidden focus:ring-1 focus:ring-[#F97316] transition-all cursor-pointer"
+                  className="rounded-xl border border-hrms-border bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-700 focus:border-orange-500 focus:outline-hidden focus:ring-1 focus:ring-orange-500 transition-all cursor-pointer"
                 >
                   <option value="All">All Statuses</option>
                   {statusOptions.map((s) => (
@@ -564,7 +564,7 @@ export default function EmployeePerformancePage() {
                 {isFiltered && (
                   <button
                     onClick={resetFilters}
-                    className="inline-flex items-center gap-1.5 rounded-xl border border-[#F0E4D6] bg-white px-3 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition-all cursor-pointer shadow-2xs"
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-hrms-border bg-white px-3 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition-all cursor-pointer shadow-2xs"
                   >
                     <RotateCcw className="h-3.5 w-3.5 text-slate-400" />
                     <span>Reset</span>
@@ -575,7 +575,7 @@ export default function EmployeePerformancePage() {
 
             {/* Active Filter Count Badge */}
             {isFiltered && (
-              <div className="mt-3 flex items-center justify-between border-t border-[#F0E4D6] pt-2 text-[11px] text-slate-500">
+              <div className="mt-3 flex items-center justify-between border-t border-hrms-border pt-2 text-[11px] text-slate-500">
                 <span>
                   Showing <strong className="text-slate-800">{filteredReviews.length}</strong> of{' '}
                   <strong className="text-slate-800">{reviews.length}</strong> performance reviews
@@ -585,10 +585,10 @@ export default function EmployeePerformancePage() {
           </div>
 
           {/* MAIN CONTENT: REVIEWS TABLE & MOBILE CARDS */}
-          <div className="rounded-xl border border-[#F0E4D6] bg-white shadow-xs overflow-hidden">
-            <div className="border-b border-[#F0E4D6] bg-[#FFFBF7] px-5 py-3.5 flex items-center justify-between">
+          <div className="rounded-xl border border-hrms-border bg-white shadow-xs overflow-hidden">
+            <div className="border-b border-hrms-border bg-hrms-bg px-5 py-3.5 flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <TrendingUp className="h-4 w-4 text-[#C2410C]" />
+                <TrendingUp className="h-4 w-4 text-orange-700" />
                 <h2 className="text-sm font-extrabold text-slate-800">Performance Review History</h2>
               </div>
               <span className="text-xs text-slate-500 font-semibold">
@@ -600,7 +600,7 @@ export default function EmployeePerformancePage() {
               /* SKELETON LOADER */
               <div className="p-6 space-y-4">
                 {[1, 2, 3, 4].map((idx) => (
-                  <div key={idx} className="animate-pulse flex items-center justify-between border-b border-[#F0E4D6] pb-4">
+                  <div key={idx} className="animate-pulse flex items-center justify-between border-b border-hrms-border pb-4">
                     <div className="space-y-2">
                       <div className="h-4 w-32 bg-slate-200 rounded-md"></div>
                       <div className="h-3 w-48 bg-slate-100 rounded-md"></div>
@@ -642,7 +642,7 @@ export default function EmployeePerformancePage() {
                 {/* DESKTOP TABLE VIEW (>= 640px) */}
                 <div className="hidden sm:block overflow-x-auto min-h-0 max-h-[580px] overflow-y-auto overscroll-contain pr-1" style={{ scrollbarWidth: 'thin' }}>
                   <table className="w-full text-left text-xs text-slate-600">
-                    <thead className="sticky top-0 z-10 bg-[#FFFBF7] backdrop-blur-xs border-b border-[#F0E4D6] text-slate-700 font-extrabold uppercase tracking-wider text-[11px]">
+                    <thead className="sticky top-0 z-10 bg-hrms-bg backdrop-blur-xs border-b border-hrms-border text-slate-700 font-extrabold uppercase tracking-wider text-[11px]">
                       <tr>
                         <th className="py-3.5 px-5">Cycle / Period</th>
                         <th className="py-3.5 px-4">Rating / Score</th>
@@ -653,7 +653,7 @@ export default function EmployeePerformancePage() {
                         <th className="py-3.5 px-5 text-right">Action</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-[#F0E4D6] font-medium">
+                    <tbody className="divide-y divide-hrms-border font-medium">
                       {paginatedReviews.map((rev) => {
                         const cycleName = rev.reviewPeriod || rev.cycle || 'Performance Review';
                         const scoreDisplay =
@@ -667,7 +667,7 @@ export default function EmployeePerformancePage() {
                         const feedbackPreview = rev.feedback || rev.managerNotes || 'No summary feedback attached.';
 
                         return (
-                          <tr key={rev._id || rev.id || Math.random().toString()} className="hover:bg-[#FFF7ED]/30 transition-colors">
+                          <tr key={rev._id || rev.id || Math.random().toString()} className="hover:bg-orange-50/30 transition-colors">
                             <td className="py-3.5 px-5 font-bold text-slate-900">{cycleName}</td>
                             <td className="py-3.5 px-4">
                               <div className="flex items-center gap-1 text-amber-600 font-bold">
@@ -689,9 +689,9 @@ export default function EmployeePerformancePage() {
                             <td className="py-3.5 px-5 text-right">
                               <button
                                 onClick={() => setSelectedReview(rev)}
-                                className="inline-flex items-center gap-1 rounded-lg border border-[#F0E4D6] bg-white px-3 py-1.5 text-xs font-bold text-slate-700 hover:bg-[#FFF7ED] hover:text-[#C2410C] hover:border-[#FED7AA] transition-all cursor-pointer shadow-2xs"
+                                className="inline-flex items-center gap-1 rounded-lg border border-hrms-border bg-white px-3 py-1.5 text-xs font-bold text-slate-700 hover:bg-orange-50 hover:text-orange-700 hover:border-orange-200 transition-all cursor-pointer shadow-2xs"
                               >
-                                <Eye className="h-3.5 w-3.5 text-slate-400 group-hover:text-[#C2410C]" />
+                                <Eye className="h-3.5 w-3.5 text-slate-400 group-hover:text-orange-700" />
                                 <span>View Details</span>
                               </button>
                             </td>
@@ -703,7 +703,7 @@ export default function EmployeePerformancePage() {
                 </div>
 
                 {/* MOBILE CARD VIEW (< 640px) */}
-                <div className="block sm:hidden divide-y divide-[#F0E4D6]">
+                <div className="block sm:hidden divide-y divide-hrms-border">
                   {paginatedReviews.map((rev) => {
                     const cycleName = rev.reviewPeriod || rev.cycle || 'Performance Review';
                     const scoreDisplay =
@@ -725,7 +725,7 @@ export default function EmployeePerformancePage() {
                           <div>{getStatusBadge(rev.status)}</div>
                         </div>
 
-                        <div className="flex items-center justify-between rounded-xl bg-slate-50 p-2.5 border border-[#F0E4D6] text-xs">
+                        <div className="flex items-center justify-between rounded-xl bg-slate-50 p-2.5 border border-hrms-border text-xs">
                           <span className="text-slate-500 font-medium">Rating / Score:</span>
                           <div className="flex items-center gap-1 text-amber-600 font-extrabold">
                             <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-500" />
@@ -733,7 +733,7 @@ export default function EmployeePerformancePage() {
                           </div>
                         </div>
 
-                        <p className="text-xs text-slate-600 line-clamp-2 italic bg-[#FFFBF7] p-2 rounded-lg border border-[#F0E4D6]">
+                        <p className="text-xs text-slate-600 line-clamp-2 italic bg-hrms-bg p-2 rounded-lg border border-hrms-border">
                           &quot;{feedbackPreview}&quot;
                         </p>
 
@@ -754,7 +754,7 @@ export default function EmployeePerformancePage() {
 
                 {/* PAGINATION BAR */}
                 {totalPages > 1 && (
-                  <div className="flex items-center justify-between border-t border-[#F0E4D6] px-5 py-3 text-xs text-slate-500 bg-[#FFFBF7]">
+                  <div className="flex items-center justify-between border-t border-hrms-border px-5 py-3 text-xs text-slate-500 bg-hrms-bg">
                     <span>
                       Page <strong className="text-slate-800">{currentPage}</strong> of{' '}
                       <strong className="text-slate-800">{totalPages}</strong>
@@ -763,7 +763,7 @@ export default function EmployeePerformancePage() {
                       <button
                         onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
                         disabled={currentPage === 1}
-                        className="inline-flex items-center gap-1 rounded-lg border border-[#F0E4D6] bg-white px-2.5 py-1 text-xs font-bold text-slate-700 hover:bg-slate-50 disabled:opacity-40 transition-colors cursor-pointer"
+                        className="inline-flex items-center gap-1 rounded-lg border border-hrms-border bg-white px-2.5 py-1 text-xs font-bold text-slate-700 hover:bg-slate-50 disabled:opacity-40 transition-colors cursor-pointer"
                       >
                         <ChevronLeft className="h-3.5 w-3.5" />
                         <span>Previous</span>
@@ -771,7 +771,7 @@ export default function EmployeePerformancePage() {
                       <button
                         onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
                         disabled={currentPage === totalPages}
-                        className="inline-flex items-center gap-1 rounded-lg border border-[#F0E4D6] bg-white px-2.5 py-1 text-xs font-bold text-slate-700 hover:bg-slate-50 disabled:opacity-40 transition-colors cursor-pointer"
+                        className="inline-flex items-center gap-1 rounded-lg border border-hrms-border bg-white px-2.5 py-1 text-xs font-bold text-slate-700 hover:bg-slate-50 disabled:opacity-40 transition-colors cursor-pointer"
                       >
                         <span>Next</span>
                         <ChevronRight className="h-3.5 w-3.5" />
@@ -785,7 +785,7 @@ export default function EmployeePerformancePage() {
 
           {/* ASSIGNED GOALS & OKRS SECTION (Rendered if real goals exist) */}
           {!isLoading && allExtractedGoals.length > 0 && (
-            <div className="rounded-xl border border-[#F0E4D6] bg-white p-5 shadow-xs space-y-4">
+            <div className="rounded-xl border border-hrms-border bg-white p-5 shadow-xs space-y-4">
               <div className="flex items-center gap-2">
                 <Target className="h-4.5 w-4.5 text-amber-600" />
                 <h2 className="text-sm font-extrabold text-slate-900">Assigned Performance Goals & OKRs</h2>
@@ -798,7 +798,7 @@ export default function EmployeePerformancePage() {
                   const goalStatus = g.status || 'In Progress';
 
                   return (
-                    <div key={idx} className="rounded-xl border border-[#F0E4D6] bg-[#FFFBF7] p-4 space-y-2.5">
+                    <div key={idx} className="rounded-xl border border-hrms-border bg-hrms-bg p-4 space-y-2.5">
                       <div className="flex items-start justify-between gap-2">
                         <div>
                           <span className="text-xs font-bold text-slate-900 block">{g.title}</span>
@@ -815,11 +815,11 @@ export default function EmployeePerformancePage() {
                       <div className="space-y-1 pt-1">
                         <div className="flex justify-between text-[11px] font-semibold text-slate-600">
                           <span>Target: {g.target || 'Met Objectives'}</span>
-                          <span className="font-mono text-[#C2410C]">{pct}%</span>
+                          <span className="font-mono text-orange-700">{pct}%</span>
                         </div>
                         <div className="h-2 w-full rounded-full bg-slate-200 overflow-hidden">
                           <div
-                            className="h-full rounded-full bg-[#F97316] transition-all duration-500"
+                            className="h-full rounded-full bg-orange-500 transition-all duration-500"
                             style={{ width: `${Math.min(100, Math.max(0, pct))}%` }}
                           ></div>
                         </div>
@@ -835,9 +835,9 @@ export default function EmployeePerformancePage() {
           {selectedReview && (
             <Portal>
         <div className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/70 p-4 backdrop-blur-xs animate-fade-in">
-              <div className="relative max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-xl border border-[#F0E4D6] bg-white p-6 shadow-2xl space-y-6">
+              <div className="relative max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-xl border border-hrms-border bg-white p-6 shadow-2xl space-y-6">
                 {/* Modal Header */}
-                <div className="flex items-start justify-between border-b border-[#F0E4D6] pb-4">
+                <div className="flex items-start justify-between border-b border-hrms-border pb-4">
                   <div className="space-y-1">
                     <div className="flex items-center gap-2">
                       <h3 className="text-lg font-extrabold text-slate-900">
@@ -859,7 +859,7 @@ export default function EmployeePerformancePage() {
                 </div>
 
                 {/* Score & Rating Callout Box */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 rounded-xl bg-slate-50 p-4 border border-[#F0E4D6]">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 rounded-xl bg-slate-50 p-4 border border-hrms-border">
                   <div>
                     <span className="text-xs font-bold uppercase tracking-wider text-slate-500 block">Performance Rating</span>
                     <div className="flex items-center gap-1.5 text-amber-600 font-extrabold text-xl mt-1">
@@ -878,10 +878,10 @@ export default function EmployeePerformancePage() {
                 {/* Manager Feedback Section */}
                 <div className="space-y-2">
                   <div className="flex items-center gap-2">
-                    <FileText className="h-4 w-4 text-[#C2410C]" />
+                    <FileText className="h-4 w-4 text-orange-700" />
                     <h4 className="text-xs font-extrabold uppercase tracking-wider text-slate-700">Manager Evaluation & Feedback</h4>
                   </div>
-                  <div className="rounded-xl bg-slate-50/80 p-4 border border-[#F0E4D6] text-xs text-slate-700 leading-relaxed font-medium">
+                  <div className="rounded-xl bg-slate-50/80 p-4 border border-hrms-border text-xs text-slate-700 leading-relaxed font-medium">
                     {selectedReview.feedback || selectedReview.managerNotes || 'No manager feedback remarks recorded for this evaluation cycle.'}
                   </div>
                 </div>
@@ -911,7 +911,7 @@ export default function EmployeePerformancePage() {
                         const titleStr = typeof g === 'object' && g.title ? g.title : String(g);
                         const statusStr = typeof g === 'object' && g.status ? g.status : 'Assigned';
                         return (
-                          <div key={gIdx} className="flex items-center justify-between rounded-lg border border-[#F0E4D6] bg-slate-50 px-3.5 py-2 text-xs font-medium">
+                          <div key={gIdx} className="flex items-center justify-between rounded-lg border border-hrms-border bg-slate-50 px-3.5 py-2 text-xs font-medium">
                             <span className="text-slate-800 font-semibold">{titleStr}</span>
                             <span className="rounded-full bg-slate-200/80 px-2 py-0.5 text-[10px] font-bold text-slate-700">
                               {statusStr}
@@ -924,7 +924,7 @@ export default function EmployeePerformancePage() {
                 )}
 
                 {/* Modal Footer */}
-                <div className="flex items-center justify-between border-t border-[#F0E4D6] pt-4 text-xs text-slate-500">
+                <div className="flex items-center justify-between border-t border-hrms-border pt-4 text-xs text-slate-500">
                   <div className="flex items-center gap-1.5 text-[11px] font-semibold text-slate-400">
                     <Lock className="h-3.5 w-3.5 text-slate-400" />
                     <span>Read-Only Official Evaluation Record</span>

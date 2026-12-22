@@ -34,9 +34,9 @@ export default function PerformancePage() {
       case 'Completed':
         return 'bg-emerald-50 text-emerald-700 border-emerald-200';
       case 'Manager Review':
-        return 'bg-[#FFF7ED] text-orange-700 border border-[#FED7AA]';
+        return 'bg-orange-50 text-orange-700 border border-orange-200';
       case 'Self Review':
-        return 'bg-[#FFF7ED] text-orange-700 border border-[#FED7AA]';
+        return 'bg-orange-50 text-orange-700 border border-orange-200';
       case 'Goal Setting':
       default:
         return 'bg-amber-50 text-amber-700 border-amber-200';

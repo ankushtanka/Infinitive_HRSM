@@ -107,7 +107,7 @@ export function OrgTrackingPolicy({ organizationId }: { organizationId?: string 
               type="button"
               onClick={() => toggleRole('allowedViewerRoles', role)}
               className={`rounded-full border px-3 py-1 text-xs font-semibold cursor-pointer ${
-                policy.allowedViewerRoles.includes(role) ? 'border-orange-400 bg-[#FFF7ED] text-orange-700' : 'border-slate-200 bg-white text-slate-500'
+                policy.allowedViewerRoles.includes(role) ? 'border-orange-400 bg-orange-50 text-orange-700' : 'border-slate-200 bg-white text-slate-500'
               }`}
             >
               {ROLE_LABEL[role]}
@@ -126,7 +126,7 @@ export function OrgTrackingPolicy({ organizationId }: { organizationId?: string 
               type="button"
               onClick={() => toggleRole('historyRoles', role)}
               className={`rounded-full border px-3 py-1 text-xs font-semibold cursor-pointer ${
-                policy.historyRoles.includes(role) ? 'border-orange-400 bg-[#FFF7ED] text-orange-700' : 'border-slate-200 bg-white text-slate-500'
+                policy.historyRoles.includes(role) ? 'border-orange-400 bg-orange-50 text-orange-700' : 'border-slate-200 bg-white text-slate-500'
               }`}
             >
               {ROLE_LABEL[role]}

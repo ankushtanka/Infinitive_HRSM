@@ -243,7 +243,7 @@ export function AttendanceVerification({
                 key={v}
                 onClick={() => setFilter(filter === v ? 'ALL' : v)}
                 className={`rounded-xl border p-3 text-left cursor-pointer ${
-                  filter === v ? 'border-orange-400 bg-[#FFF7ED]/50 ring-1 ring-orange-300' : 'border-slate-200 bg-white hover:bg-slate-50'
+                  filter === v ? 'border-orange-400 bg-orange-50/50 ring-1 ring-orange-300' : 'border-slate-200 bg-white hover:bg-slate-50'
                 }`}
               >
                 <div className="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-slate-500">
@@ -313,7 +313,7 @@ export function AttendanceVerification({
                         {r.tracking.points > 0 && (
                           <button
                             onClick={() => onViewTrail(r.employeeId, dayData!.date)}
-                            className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-2.5 py-1 text-[11px] font-semibold text-orange-700 hover:bg-[#FFF7ED] cursor-pointer"
+                            className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-2.5 py-1 text-[11px] font-semibold text-orange-700 hover:bg-orange-50 cursor-pointer"
                           >
                             <Route className="h-3.5 w-3.5" /> View trail
                           </button>

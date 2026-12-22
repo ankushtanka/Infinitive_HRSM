@@ -101,7 +101,7 @@ function LoginFormContent() {
   };
 
   return (
-    <div className="min-h-screen w-full bg-[#FFFCF8] font-sans text-slate-900 lg:h-[100svh] lg:min-h-[680px]">
+    <div className="min-h-screen w-full bg-hrms-bg font-sans text-slate-900 lg:h-[100svh] lg:min-h-[680px]">
       <div className="grid min-h-screen grid-cols-1 lg:h-full lg:min-h-0 lg:grid-cols-[52%_48%]">
         <aside className="relative hidden min-h-screen overflow-hidden lg:flex lg:min-h-0 lg:flex-col lg:justify-between">
           <Image src="/login-team.jpg" alt="Colleagues working together in a bright office" fill priority sizes="52vw" className="object-cover object-center" />
@@ -254,7 +254,7 @@ function LoginFormContent() {
             <button
               type="submit"
               disabled={isLoading}
-              className="group flex w-full items-center justify-center gap-2 rounded-full bg-gradient-to-r from-orange-500 to-orange-600 py-4 text-sm font-extrabold text-slate-950 shadow-lg shadow-orange-600/20 transition hover:-translate-y-0.5 hover:from-orange-600 hover:to-orange-700 hover:shadow-xl disabled:translate-y-0 disabled:opacity-60 cursor-pointer"
+              className="theme-primary-button group flex w-full items-center justify-center gap-2 rounded-full py-4 text-sm font-extrabold shadow-lg shadow-orange-600/20 transition hover:-translate-y-0.5 hover:shadow-xl disabled:translate-y-0 disabled:opacity-60 cursor-pointer"
             >
               {isLoading ? (
                 <>
@@ -293,7 +293,7 @@ function LoginFormContent() {
             <button
               type="submit"
               disabled={isLoading}
-              className="flex w-full items-center justify-center gap-2 rounded-full bg-gradient-to-r from-orange-500 to-orange-600 py-4 text-sm font-extrabold text-slate-950 shadow-lg shadow-orange-600/20 transition hover:-translate-y-0.5 hover:from-orange-600 hover:to-orange-700 hover:shadow-xl disabled:translate-y-0 disabled:opacity-60 cursor-pointer"
+              className="theme-primary-button flex w-full items-center justify-center gap-2 rounded-full py-4 text-sm font-extrabold shadow-lg shadow-orange-600/20 transition hover:-translate-y-0.5 hover:shadow-xl disabled:translate-y-0 disabled:opacity-60 cursor-pointer"
             >
               {isLoading ? (
                 <>
@@ -343,7 +343,7 @@ export default function LoginPage() {
   return (
     <Suspense
       fallback={
-        <div className="flex min-h-screen w-full items-center justify-center bg-[#FFFCF8] font-sans text-slate-900">
+        <div className="flex min-h-screen w-full items-center justify-center bg-hrms-bg font-sans text-slate-900">
           <div className="flex flex-col items-center gap-3">
             <div className="h-10 w-10 animate-spin rounded-full border-4 border-orange-500 border-t-transparent" />
             <p className="text-xs font-semibold text-slate-500">Loading sign-in portal...</p>

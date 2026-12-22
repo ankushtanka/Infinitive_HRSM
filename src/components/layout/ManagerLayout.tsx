@@ -65,7 +65,7 @@ export const ManagerLayout: React.FC<ManagerLayoutProps> = ({
 
   return (
     <AuthGuard allowedRoles={allowedRoles}>
-      <div className="flex h-screen w-full overflow-hidden bg-[#FFFBF7] font-sans text-[#0F172A] antialiased admin-theme">
+      <div className="flex h-screen w-full overflow-hidden bg-hrms-bg font-sans text-[#0F172A] antialiased admin-theme">
         {/* Shared Manager Sidebar */}
         <ManagerSidebar
           isOpen={isSidebarOpen}
@@ -82,21 +82,21 @@ export const ManagerLayout: React.FC<ManagerLayoutProps> = ({
 
           {/* Breadcrumb Sub-bar (rendered only when explicitly passed or requested) */}
           {shouldRenderBreadcrumbs && hasExplicitBreadcrumbs && (
-            <div className="flex items-center gap-2 border-b border-[#F0E4D6] bg-white px-4 sm:px-6 py-2 text-xs text-[#64748B] shadow-2xs">
+            <div className="flex items-center gap-2 border-b border-hrms-border bg-white px-4 sm:px-6 py-2 text-xs text-[#64748B] shadow-2xs">
               <Link
                 href="/manager/dashboard"
-                className="flex items-center gap-1 hover:text-[#EA580C] font-medium transition-colors"
+                className="flex items-center gap-1 hover:text-orange-600 font-medium transition-colors"
               >
-                <Home className="h-3.5 w-3.5 text-[#C2410C]" />
+                <Home className="h-3.5 w-3.5 text-orange-700" />
                 <span>Manager</span>
               </Link>
               {breadcrumbs.map((bc, idx) => (
                 <React.Fragment key={idx}>
-                  <ChevronRight className="h-3 w-3 text-[#FED7AA] shrink-0" />
+                  <ChevronRight className="h-3 w-3 text-orange-200 shrink-0" />
                   {bc.href ? (
                     <Link
                       href={bc.href}
-                      className="hover:text-[#EA580C] font-medium transition-colors"
+                      className="hover:text-orange-600 font-medium transition-colors"
                     >
                       {bc.label}
                     </Link>

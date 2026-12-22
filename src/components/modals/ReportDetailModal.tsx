@@ -131,7 +131,7 @@ export const ReportDetailModal: React.FC<ReportDetailModalProps> = ({
       <div className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4 animate-in fade-in duration-200">
       <div className="w-full max-w-6xl bg-white rounded-2xl shadow-2xl border border-slate-100 overflow-hidden flex flex-col max-h-[92vh]">
         {/* Modal Header */}
-        <div className="flex items-center justify-between px-6 py-4 bg-white border-b border-[#FED7AA]/60 text-slate-900">
+        <div className="flex items-center justify-between px-6 py-4 bg-white border-b border-orange-200/60 text-slate-900">
           <div className="flex items-center gap-3">
             <div className="p-2 bg-orange-50 rounded-xl border border-orange-200 text-orange-500">
               <BarChart3 className="w-5 h-5 text-orange-500" />
@@ -242,7 +242,7 @@ export const ReportDetailModal: React.FC<ReportDetailModalProps> = ({
           ) : (
             <div className="border border-slate-200 rounded-xl overflow-x-auto min-h-0 max-h-[500px] overflow-y-auto overscroll-contain pr-1" style={{ scrollbarWidth: 'thin' }}>
               <table className="w-full text-left text-xs">
-                <thead className="sticky top-0 z-10 bg-[#FFF7ED] text-slate-800 font-bold border-b border-[#FED7AA] uppercase text-[10px] tracking-wider">
+                <thead className="sticky top-0 z-10 bg-orange-50 text-slate-800 font-bold border-b border-orange-200 uppercase text-[10px] tracking-wider">
                   <tr>
                     {headers.map((h, i) => (
                       <th key={i} className="px-4 py-3 border-b border-slate-800">
@@ -255,7 +255,7 @@ export const ReportDetailModal: React.FC<ReportDetailModalProps> = ({
                   {paginatedData.map((rowObj, idx) => {
                     const vals = getRowValues(rowObj);
                     return (
-                      <tr key={idx} className="hover:bg-[#FFF7ED]/40 transition-colors">
+                      <tr key={idx} className="hover:bg-orange-50/40 transition-colors">
                         {vals.map((v: any, cellIdx: number) => (
                           <td key={cellIdx} className="px-4 py-3 text-slate-800 font-medium whitespace-nowrap">
                             {v === null || v === undefined ? '-' : String(v)}

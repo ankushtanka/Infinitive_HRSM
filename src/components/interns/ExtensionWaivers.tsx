@@ -35,7 +35,7 @@ export function useExtensionWaivers(enabled: boolean, review = false) {
   return { records, error, loading, refresh };
 }
 
-const inputClass = 'w-full rounded-lg border border-[#F0E4D6] bg-white p-2 text-xs';
+const inputClass = 'w-full rounded-lg border border-hrms-border bg-white p-2 text-xs';
 const buttonClass = 'rounded-lg bg-orange-700 px-3 py-2 text-xs font-semibold text-white disabled:opacity-50';
 
 function WaiverForm({ record, review = false, onSaved, onCancel }: {
@@ -75,7 +75,7 @@ function WaiverForm({ record, review = false, onSaved, onCancel }: {
   }
 
   return <form onSubmit={submit} className={review
-    ? 'space-y-2 rounded-lg border border-[#F0E4D6] bg-[#FFFBF7] p-3 text-left text-xs'
+    ? 'space-y-2 rounded-lg border border-hrms-border bg-hrms-bg p-3 text-left text-xs'
     : 'space-y-3 text-left'}>
     {review && max > 0 && <label className="block space-y-1">
       <span>Extension days to waive (up to {max})</span>
@@ -91,7 +91,7 @@ function WaiverForm({ record, review = false, onSaved, onCancel }: {
     </label>
     {!review && <p id={noteHintId} className="text-xs leading-5 text-slate-600">Share only the details HR needs to review the request. A medical diagnosis is unnecessary.</p>}
     {error && <p role="alert" className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-800">{error}</p>}
-    <div className={review ? 'flex flex-wrap gap-2' : 'flex flex-wrap justify-end gap-2 border-t border-[#F0E4D6] pt-4'}>
+    <div className={review ? 'flex flex-wrap gap-2' : 'flex flex-wrap justify-end gap-2 border-t border-hrms-border pt-4'}>
       {onCancel && <button type="button" onClick={onCancel} disabled={busy}
         className="min-h-11 rounded-xl border border-[#E8DBCD] bg-white px-4 text-sm font-semibold text-slate-700 transition hover:bg-orange-50 disabled:opacity-50">
         Cancel
@@ -130,8 +130,8 @@ export function ExtensionWaiverRecord({ record, onSaved }: { record?: WaiverReco
         Request Extension Waiver <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
       </button>
       {requestOpen && <dialog ref={dialogRef} aria-labelledby={titleId} onClose={() => setRequestOpen(false)}
-        className="m-auto max-h-[calc(100dvh_-_2rem)] w-[calc(100%_-_2rem)] max-w-lg overflow-y-auto rounded-3xl border border-[#F0E4D6] bg-white p-0 text-slate-800 shadow-2xl backdrop:bg-slate-950/50">
-        <header className="flex items-start justify-between gap-3 border-b border-[#F0E4D6] bg-[#FFF7ED] px-5 py-4 sm:px-6 sm:py-5">
+        className="m-auto max-h-[calc(100dvh_-_2rem)] w-[calc(100%_-_2rem)] max-w-lg overflow-y-auto rounded-3xl border border-hrms-border bg-white p-0 text-slate-800 shadow-2xl backdrop:bg-slate-950/50">
+        <header className="flex items-start justify-between gap-3 border-b border-hrms-border bg-orange-50 px-5 py-4 sm:px-6 sm:py-5">
           <div className="flex min-w-0 items-start gap-3">
             <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-orange-200 bg-white text-orange-800">
               <FileCheck2 className="h-5 w-5" aria-hidden="true" />
@@ -147,7 +147,7 @@ export function ExtensionWaiverRecord({ record, onSaved }: { record?: WaiverReco
           </button>
         </header>
         <div className="space-y-5 px-5 py-5 sm:px-6">
-          <dl className="grid gap-3 rounded-2xl border border-[#F0E4D6] bg-[#FFFCF8] px-4 py-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
+          <dl className="grid gap-3 rounded-2xl border border-hrms-border bg-[#FFFCF8] px-4 py-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
             <div className="min-w-0">
               <dt className="flex items-center gap-1.5 text-xs font-medium text-slate-600">
                 <CalendarDays className="h-3.5 w-3.5 text-orange-800" aria-hidden="true" />
@@ -155,7 +155,7 @@ export function ExtensionWaiverRecord({ record, onSaved }: { record?: WaiverReco
               </dt>
               <dd className="mt-1 break-words text-sm font-semibold leading-5 text-slate-900">{record.label}</dd>
             </div>
-            <div className="border-t border-[#F0E4D6] pt-3 sm:border-l sm:border-t-0 sm:pl-4 sm:pt-0">
+            <div className="border-t border-hrms-border pt-3 sm:border-l sm:border-t-0 sm:pl-4 sm:pt-0">
               <dt className="text-xs font-medium text-slate-600">Extension added</dt>
               <dd className="mt-1 text-sm font-extrabold text-orange-800">+{record.extensionDays} {record.extensionDays === 1 ? 'day' : 'days'}</dd>
             </div>
@@ -172,7 +172,7 @@ export function ExtensionWaiverRecord({ record, onSaved }: { record?: WaiverReco
 
 export function ExtensionWaiverReview() {
   const { records, error, loading, refresh } = useExtensionWaivers(true, true);
-  return <section className="mt-4 space-y-3 rounded-xl border border-[#F0E4D6] bg-white p-4">
+  return <section className="mt-4 space-y-3 rounded-xl border border-hrms-border bg-white p-4">
     <div className="flex items-center justify-between">
       <h2 className="text-sm font-bold text-slate-900">Intern Extension Waivers</h2>
       <button type="button" onClick={refresh} className="text-xs font-semibold text-orange-800">Refresh</button>
@@ -180,7 +180,7 @@ export function ExtensionWaiverReview() {
     {loading && <p role="status" className="text-xs text-slate-600">Loading waiver requests…</p>}
     {error && <p role="alert" className="text-xs text-rose-700">{error}</p>}
     {!loading && !error && records.length === 0 && <p className="text-xs text-slate-600">No pending extension waivers.</p>}
-    {records.map(record => <article key={`${record.employeeId}:${record.kind}:${record.recordId}`} className="space-y-2 rounded-lg border border-[#F0E4D6] p-3 text-xs">
+    {records.map(record => <article key={`${record.employeeId}:${record.kind}:${record.recordId}`} className="space-y-2 rounded-lg border border-hrms-border p-3 text-xs">
       <h3 className="font-bold text-slate-900">{record.employeeName} · {record.label}</h3>
       <p className="text-slate-600">{record.waiver?.requestedDays} days requested · {record.extensionDays} currently eligible</p>
       <p className="whitespace-pre-wrap break-words text-slate-700">{record.waiver?.reason}</p>

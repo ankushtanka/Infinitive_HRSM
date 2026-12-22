@@ -52,8 +52,8 @@ interface AuditLog {
 }
 
 const ROLES = [
-  { key: 'SUPER_ADMIN', label: 'Super Admin', color: 'bg-[#FFF7ED] text-orange-700 border-[#FED7AA]' },
-  { key: 'ADMIN', label: 'Admin (Tenant)', color: 'bg-[#FFEDD5] text-[#9A3412] border-[#FED7AA]' },
+  { key: 'SUPER_ADMIN', label: 'Super Admin', color: 'bg-orange-50 text-orange-700 border-orange-200' },
+  { key: 'ADMIN', label: 'Admin (Tenant)', color: 'bg-orange-100 text-orange-800 border-orange-200' },
   { key: 'HR', label: 'HR Admin', color: 'bg-blue-100 text-blue-800 border-blue-200' },
   { key: 'MANAGER', label: 'Manager', color: 'bg-teal-100 text-teal-800 border-teal-200' },
   { key: 'EMPLOYEE', label: 'Employee', color: 'bg-slate-100 text-slate-700 border-slate-200' },
@@ -342,7 +342,7 @@ export default function SuperAdminRolesPage() {
         <div>
           <div className="flex flex-wrap items-center gap-2">
             <h2 className="text-xl font-extrabold text-slate-900 tracking-tight">Roles & Module Permission Matrix</h2>
-            <span className="rounded-md bg-[#FFF7ED] px-2 py-0.5 text-[10px] font-bold text-orange-700 border border-[#FED7AA]">
+            <span className="rounded-md bg-orange-50 px-2 py-0.5 text-[10px] font-bold text-orange-700 border border-orange-200">
               POLICY VERSION v{version}
             </span>
             {isDirty && (
@@ -406,7 +406,7 @@ export default function SuperAdminRolesPage() {
         <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-2xs">
           <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider block">Total Roles</span>
           <p className="mt-1 text-2xl font-extrabold text-slate-900">{kpis.totalRoles}</p>
-          <span className="mt-1 inline-block text-[10px] font-semibold text-orange-600 bg-[#FFF7ED] px-2 py-0.5 rounded">
+          <span className="mt-1 inline-block text-[10px] font-semibold text-orange-600 bg-orange-50 px-2 py-0.5 rounded">
             SUPER_ADMIN to EMPLOYEE
           </span>
         </div>
@@ -430,7 +430,7 @@ export default function SuperAdminRolesPage() {
         <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-2xs">
           <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider block">Read & Write</span>
           <p className="mt-1 text-2xl font-extrabold text-orange-600">{kpis.readWriteCount}</p>
-          <span className="mt-1 inline-block text-[10px] font-semibold text-orange-600 bg-[#FFF7ED] px-2 py-0.5 rounded">
+          <span className="mt-1 inline-block text-[10px] font-semibold text-orange-600 bg-orange-50 px-2 py-0.5 rounded">
             Operational
           </span>
         </div>
@@ -468,7 +468,7 @@ export default function SuperAdminRolesPage() {
 
       {/* 3. Role Tier Summary Cards */}
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5 text-xs">
-        <div className="rounded-2xl border border-[#FED7AA] bg-[#FFF7ED]/50 p-3 shadow-2xs">
+        <div className="rounded-2xl border border-orange-200 bg-orange-50/50 p-3 shadow-2xs">
           <div className="flex items-center justify-between">
             <span className="font-extrabold text-orange-950">SUPER ADMIN</span>
             <span className="rounded bg-orange-500 px-1.5 py-0.5 text-[9px] font-bold text-white">LOCKED</span>
@@ -476,10 +476,10 @@ export default function SuperAdminRolesPage() {
           <p className="mt-1 text-[11px] text-orange-700">System-wide platform root access & policy governance.</p>
         </div>
 
-        <div className="rounded-2xl border border-[#FED7AA] bg-[#FFF7ED]/50 p-3 shadow-2xs">
+        <div className="rounded-2xl border border-orange-200 bg-orange-50/50 p-3 shadow-2xs">
           <div className="flex items-center justify-between">
-            <span className="font-extrabold text-[#7C2D12]">ADMIN</span>
-            <span className="rounded bg-[#FED7AA] px-1.5 py-0.5 text-[9px] font-bold text-[#9A3412]">TENANT</span>
+            <span className="font-extrabold text-orange-900">ADMIN</span>
+            <span className="rounded bg-orange-200 px-1.5 py-0.5 text-[9px] font-bold text-orange-800">TENANT</span>
           </div>
           <p className="mt-1 text-[11px] text-orange-700">Tenant-level organization administration & oversight.</p>
         </div>
@@ -611,19 +611,19 @@ export default function SuperAdminRolesPage() {
           <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-[10px] font-semibold text-slate-500 border border-slate-200">
             NO ACCESS
           </span>
-          <span className="rounded-full bg-[#FFF7ED] px-2.5 py-0.5 text-[10px] font-extrabold text-orange-700 border border-[#FED7AA]">
+          <span className="rounded-full bg-orange-50 px-2.5 py-0.5 text-[10px] font-extrabold text-orange-700 border border-orange-200">
             SUPER_ADMIN (LOCKED)
           </span>
         </div>
 
         {/* Bulk Editing Tools */}
         {selectedModuleKeys.size > 0 && (
-          <div className="flex items-center gap-2 bg-[#FFF7ED] px-3 py-1.5 rounded-xl border border-[#FED7AA]">
+          <div className="flex items-center gap-2 bg-orange-50 px-3 py-1.5 rounded-xl border border-orange-200">
             <span className="font-bold text-orange-950 text-[11px]">{selectedModuleKeys.size} Selected</span>
             <select
               value={bulkRole}
               onChange={(e) => setBulkRole(e.target.value)}
-              className="rounded-lg border border-[#FED7AA] bg-white px-2 py-0.5 text-[11px] font-bold text-orange-800"
+              className="rounded-lg border border-orange-200 bg-white px-2 py-0.5 text-[11px] font-bold text-orange-800"
             >
               <option value="ADMIN">ADMIN</option>
               <option value="HR">HR</option>
@@ -634,7 +634,7 @@ export default function SuperAdminRolesPage() {
             <select
               value={bulkPermission}
               onChange={(e) => setBulkPermission(e.target.value)}
-              className="rounded-lg border border-[#FED7AA] bg-white px-2 py-0.5 text-[11px] font-bold text-orange-800"
+              className="rounded-lg border border-orange-200 bg-white px-2 py-0.5 text-[11px] font-bold text-orange-800"
             >
               <option value="FULL">Full Control</option>
               <option value="READ_WRITE">Read & Write</option>
@@ -684,7 +684,7 @@ export default function SuperAdminRolesPage() {
                     <th
                       key={r.key}
                       className={`py-4 px-3 text-center transition-colors ${
-                        roleFocusFilter === r.key ? 'bg-[#FFF7ED]/80 border-x border-[#FED7AA]' : ''
+                        roleFocusFilter === r.key ? 'bg-orange-50/80 border-x border-orange-200' : ''
                       }`}
                     >
                       <span className={`inline-block rounded-full px-2.5 py-0.5 text-[10px] font-extrabold border ${r.color}`}>
@@ -713,7 +713,7 @@ export default function SuperAdminRolesPage() {
                       const isSelected = selectedModuleKeys.has(row.key);
 
                       return (
-                        <tr key={row.key} className={`hover:bg-slate-50/80 transition-colors ${isSelected ? 'bg-[#FFF7ED]/30' : ''}`}>
+                        <tr key={row.key} className={`hover:bg-slate-50/80 transition-colors ${isSelected ? 'bg-orange-50/30' : ''}`}>
                           <td className="py-3 px-4 text-center">
                             <button onClick={() => toggleSelectModule(row.key)} className="text-slate-400 hover:text-orange-600">
                               {isSelected ? <CheckSquare className="h-4 w-4 text-orange-600" /> : <Square className="h-4 w-4" />}
@@ -736,7 +736,7 @@ export default function SuperAdminRolesPage() {
                               <td
                                 key={r.key}
                                 className={`py-2.5 px-3 text-center transition-colors ${
-                                  isHighlighted ? 'bg-[#FFF7ED]/50 border-x border-[#FED7AA]' : ''
+                                  isHighlighted ? 'bg-orange-50/50 border-x border-orange-200' : ''
                                 }`}
                               >
                                 {isSuperAdminRole ? (
@@ -813,7 +813,7 @@ export default function SuperAdminRolesPage() {
               You are about to save modified role-based authorization policies to the live database. These policy changes take effect immediately across all API authorization checks.
             </p>
 
-            <div className="rounded-xl bg-[#FFF7ED] p-3.5 border border-[#FED7AA] text-xs space-y-1.5">
+            <div className="rounded-xl bg-orange-50 p-3.5 border border-orange-200 text-xs space-y-1.5">
               <div className="flex justify-between font-bold text-orange-950">
                 <span>Total Modifications:</span>
                 <span>{modifiedChanges.length} Cell(s)</span>
@@ -922,7 +922,7 @@ export default function SuperAdminRolesPage() {
                       Performed by: <strong className="text-orange-700">{log.performedByName}</strong> ({log.performedBy})
                     </p>
                     {log.details?.version && (
-                      <span className="inline-block font-mono text-[10px] text-orange-700 bg-[#FFF7ED] px-1.5 py-0.5 rounded border border-[#FED7AA]">
+                      <span className="inline-block font-mono text-[10px] text-orange-700 bg-orange-50 px-1.5 py-0.5 rounded border border-orange-200">
                         Version v{log.details.version}
                       </span>
                     )}
@@ -999,7 +999,7 @@ export default function SuperAdminRolesPage() {
                 const effectiveLevel = targetRow ? (targetRow as any)[previewRole] || 'NONE' : 'NONE';
 
                 return (
-                  <div className="rounded-xl border border-[#FED7AA] bg-[#FFF7ED]/50 p-4 space-y-2">
+                  <div className="rounded-xl border border-orange-200 bg-orange-50/50 p-4 space-y-2">
                     <div className="flex items-center justify-between">
                       <span className="font-extrabold text-slate-900 text-sm">
                         {targetRow?.module || 'Module'} Access Result
@@ -1024,7 +1024,7 @@ export default function SuperAdminRolesPage() {
                       <strong className="text-orange-950">{effectiveLevel}</strong> access to this module.
                     </p>
 
-                    <p className="text-[10px] text-slate-500 italic border-t border-[#FED7AA]/60 pt-2">
+                    <p className="text-[10px] text-slate-500 italic border-t border-orange-200/60 pt-2">
                       Note: Resource-level security filters records server-side according to organization and team boundaries.
                     </p>
                   </div>

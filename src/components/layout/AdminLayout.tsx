@@ -88,7 +88,7 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
   return (
     <AuthGuard allowedRoles={rolesToGuard}>
       <div className={`flex h-screen w-full overflow-hidden font-sans antialiased ${
-        isAdminTheme ? 'bg-[#FFFBF7] text-[#0F172A] admin-theme' : 'bg-slate-50 text-slate-800'
+        isAdminTheme ? 'bg-hrms-bg text-[#0F172A] admin-theme' : 'bg-slate-50 text-slate-800'
       }`}>
         {/* Sidebar */}
         <Sidebar isOpen={isSidebarOpen} onClose={() => setIsSidebarOpen(false)} />
@@ -102,26 +102,26 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
           {breadcrumbs.length > 0 && (
             <div className={`flex items-center gap-2 border-b px-4 sm:px-6 py-2 text-xs shadow-2xs ${
               isAdminTheme
-                ? 'border-[#F0E4D6] bg-white text-[#64748B]'
+                ? 'border-hrms-border bg-white text-[#64748B]'
                 : 'border-slate-200/80 bg-white text-slate-500'
             }`}>
               <Link
                 href={homeHref}
                 className={`flex items-center gap-1 font-medium transition-colors ${
-                  isAdminTheme ? 'hover:text-[#EA580C]' : 'hover:text-indigo-600'
+                  isAdminTheme ? 'hover:text-orange-600' : 'hover:text-indigo-600'
                 }`}
               >
-                <Home className={`h-3.5 w-3.5 ${isAdminTheme ? 'text-[#C2410C]' : 'text-slate-400'}`} />
+                <Home className={`h-3.5 w-3.5 ${isAdminTheme ? 'text-orange-700' : 'text-slate-400'}`} />
                 <span>{homeLabel}</span>
               </Link>
               {breadcrumbs.map((bc, idx) => (
                 <React.Fragment key={idx}>
-                  <ChevronRight className={`h-3 w-3 shrink-0 ${isAdminTheme ? 'text-[#FED7AA]' : 'text-slate-400'}`} />
+                  <ChevronRight className={`h-3 w-3 shrink-0 ${isAdminTheme ? 'text-orange-200' : 'text-slate-400'}`} />
                   {bc.href ? (
                     <Link
                       href={bc.href}
                       className={`font-medium transition-colors ${
-                        isAdminTheme ? 'hover:text-[#EA580C] text-[#64748B]' : 'hover:text-indigo-600 text-slate-500'
+                        isAdminTheme ? 'hover:text-orange-600 text-[#64748B]' : 'hover:text-indigo-600 text-slate-500'
                       }`}
                     >
                       {bc.label}

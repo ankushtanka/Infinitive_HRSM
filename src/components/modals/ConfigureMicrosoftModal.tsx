@@ -149,7 +149,7 @@ export const ConfigureMicrosoftModal: React.FC<ConfigureMicrosoftModalProps> = (
         </div>
 
         {/* Security Alert */}
-        <div className="rounded-xl border border-[#FED7AA] bg-[#FFF7ED] p-3 text-xs text-slate-800 flex items-start gap-2">
+        <div className="rounded-xl border border-orange-200 bg-orange-50 p-3 text-xs text-slate-800 flex items-start gap-2">
           <ShieldAlert className="h-4 w-4 shrink-0 text-orange-500 mt-0.5" />
           <span>
             OAuth tokens are managed strictly server-side and stored encrypted at rest. Never expose tokens to React client bundle.
@@ -243,7 +243,7 @@ export const ConfigureMicrosoftModal: React.FC<ConfigureMicrosoftModalProps> = (
                 type="button"
                 onClick={handleTestConnection}
                 disabled={isTesting}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-[#FED7AA] bg-[#FFF7ED] px-3 py-1.5 text-xs font-semibold text-orange-800 hover:bg-[#FFEDD5] disabled:opacity-50"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-orange-200 bg-orange-50 px-3 py-1.5 text-xs font-semibold text-orange-800 hover:bg-orange-100 disabled:opacity-50"
               >
                 {isTesting ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Play className="h-3.5 w-3.5" />}
                 Test Connection

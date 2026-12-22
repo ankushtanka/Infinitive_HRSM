@@ -181,7 +181,7 @@ export default function InternshipCertificatesPage() {
           </div>
           <h2 className="text-xl font-extrabold text-slate-900 tracking-tight flex items-center gap-2">
             <span>Internship Certificate Directory</span>
-            <span className="rounded-full bg-[#FFF7ED] px-2.5 py-0.5 text-[10px] font-bold text-orange-700 border border-[#FED7AA]">
+            <span className="rounded-full bg-orange-50 px-2.5 py-0.5 text-[10px] font-bold text-orange-700 border border-orange-200">
               {totalCount} Total Issued
             </span>
           </h2>

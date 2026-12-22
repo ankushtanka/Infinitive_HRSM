@@ -214,7 +214,7 @@ export function AddInternModal({ isOpen, onClose, onCreated, mentors, department
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="shrink-0 flex items-center justify-between border-b border-[#FED7AA]/60 bg-white p-4">
+        <div className="shrink-0 flex items-center justify-between border-b border-orange-200/60 bg-white p-4">
           <div className="flex items-center gap-2">
             <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-orange-50 border border-orange-200">
               <GraduationCap className="h-5 w-5 text-orange-600" aria-hidden="true" />

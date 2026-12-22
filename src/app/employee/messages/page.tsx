@@ -252,7 +252,7 @@ export default function EmployeeMessagesPage() {
           )}
 
           {/* PAGE HEADER & USER CONTEXT BADGE */}
-          <div className="flex flex-col gap-4 rounded-xl border border-[#F0E4D6] bg-white p-5 sm:p-6 shadow-xs lg:flex-row lg:items-center lg:justify-between">
+          <div className="flex flex-col gap-4 rounded-xl border border-hrms-border bg-white p-5 sm:p-6 shadow-xs lg:flex-row lg:items-center lg:justify-between">
             <div className="space-y-1.5">
               <div className="flex flex-wrap items-center gap-2.5">
                 <h1 className="text-2xl font-extrabold text-slate-900 tracking-tight">Messages</h1>
@@ -267,12 +267,12 @@ export default function EmployeeMessagesPage() {
 
               {/* Employee Identity Context Pill */}
               <div className="flex flex-wrap items-center gap-3 pt-1.5 text-xs text-slate-600 font-medium">
-                <div className="flex items-center gap-1.5 rounded-lg bg-slate-50 px-3 py-1 border border-[#F0E4D6]">
+                <div className="flex items-center gap-1.5 rounded-lg bg-slate-50 px-3 py-1 border border-hrms-border">
                   <User className="h-3.5 w-3.5 text-slate-400" />
                   <span className="font-bold text-slate-800">{employeeName}</span>
                   <span className="text-[10px] text-slate-400 font-mono">({employeeId})</span>
                 </div>
-                <div className="flex items-center gap-1.5 rounded-lg bg-slate-50 px-3 py-1 border border-[#F0E4D6]">
+                <div className="flex items-center gap-1.5 rounded-lg bg-slate-50 px-3 py-1 border border-hrms-border">
                   <Building2 className="h-3.5 w-3.5 text-slate-400" />
                   <span>{designation}</span>
                   <span className="text-slate-300">•</span>
@@ -317,18 +317,18 @@ export default function EmployeeMessagesPage() {
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 h-[calc(100vh-270px)] min-h-[550px]">
             {/* LEFT COLUMN: INBOX THREADS LIST */}
             <div
-              className={`lg:col-span-4 bg-white border border-[#F0E4D6] rounded-2xl shadow-xs flex flex-col overflow-hidden ${
+              className={`lg:col-span-4 bg-white border border-hrms-border rounded-2xl shadow-xs flex flex-col overflow-hidden ${
                 mobileView === 'chat' ? 'hidden lg:flex' : 'flex'
               }`}
             >
               {/* Inbox Header & Search */}
-              <div className="p-3.5 border-b border-[#F0E4D6] bg-[#FFFBF7] space-y-2.5">
+              <div className="p-3.5 border-b border-hrms-border bg-hrms-bg space-y-2.5">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
-                    <MessageSquare className="h-4 w-4 text-[#C2410C]" />
+                    <MessageSquare className="h-4 w-4 text-orange-700" />
                     <h2 className="text-xs font-extrabold text-slate-800 uppercase tracking-wider">Inbox Threads</h2>
                   </div>
-                  <span className="rounded-full bg-[#FFF7ED] px-2 py-0.5 text-[10px] font-bold text-[#C2410C] border border-[#FED7AA]">
+                  <span className="rounded-full bg-orange-50 px-2 py-0.5 text-[10px] font-bold text-orange-700 border border-orange-200">
                     {conversations.length} {conversations.length === 1 ? 'Thread' : 'Threads'}
                   </span>
                 </div>
@@ -341,7 +341,7 @@ export default function EmployeeMessagesPage() {
                     placeholder="Search threads by subject or preview..."
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    className="w-full rounded-xl border border-[#F0E4D6] bg-white pl-9 pr-8 py-1.5 text-xs font-medium text-slate-800 placeholder-slate-400 focus:border-indigo-500 focus:outline-hidden focus:ring-1 focus:ring-[#F97316] focus:border-[#F97316] transition-all"
+                    className="w-full rounded-xl border border-hrms-border bg-white pl-9 pr-8 py-1.5 text-xs font-medium text-slate-800 placeholder-slate-400 focus:border-indigo-500 focus:outline-hidden focus:ring-1 focus:ring-orange-500 focus:border-orange-500 transition-all"
                   />
                   {searchQuery && (
                     <button
@@ -388,7 +388,7 @@ export default function EmployeeMessagesPage() {
                     <p className="mt-1 text-xs text-slate-400">Try searching with different keywords.</p>
                     <button
                       onClick={() => setSearchQuery('')}
-                      className="mt-3 text-xs font-bold text-[#EA580C] hover:text-[#C2410C] cursor-pointer"
+                      className="mt-3 text-xs font-bold text-orange-600 hover:text-orange-700 cursor-pointer"
                     >
                       Clear Search
                     </button>
@@ -404,7 +404,7 @@ export default function EmployeeMessagesPage() {
                         onClick={() => handleSelectConversation(conv.id)}
                         className={`w-full text-left p-3.5 flex items-start gap-3 transition-all cursor-pointer relative ${
                           isSelected
-                            ? 'bg-[#FFF7ED] border-l-4 border-[#EA580C]'
+                            ? 'bg-orange-50 border-l-4 border-orange-600'
                             : 'hover:bg-slate-50'
                         }`}
                       >
@@ -437,14 +437,14 @@ export default function EmployeeMessagesPage() {
 
             {/* RIGHT COLUMN: CHAT STREAM & COMPOSER */}
             <div
-              className={`lg:col-span-8 bg-white border border-[#F0E4D6] rounded-2xl shadow-xs flex flex-col overflow-hidden ${
+              className={`lg:col-span-8 bg-white border border-hrms-border rounded-2xl shadow-xs flex flex-col overflow-hidden ${
                 mobileView === 'threads' ? 'hidden lg:flex' : 'flex'
               }`}
             >
               {selectedConv ? (
                 <>
                   {/* CHAT HEADER */}
-                  <div className="px-5 py-3.5 border-b border-[#F0E4D6] bg-slate-900 text-white flex items-center justify-between shrink-0">
+                  <div className="px-5 py-3.5 border-b border-hrms-border bg-slate-900 text-white flex items-center justify-between shrink-0">
                     <div className="flex items-center gap-3 min-w-0">
                       {/* Mobile Back Button (< 1024px) */}
                       <button
@@ -455,7 +455,7 @@ export default function EmployeeMessagesPage() {
                         <ArrowLeft className="h-5 w-5" />
                       </button>
 
-                      <div className="flex h-9 w-9 items-center justify-center rounded-full bg-[#F97316] text-[#081220] font-black text-xs shrink-0 shadow-md">
+                      <div className="flex h-9 w-9 items-center justify-center rounded-full bg-orange-500 text-[#081220] font-black text-xs shrink-0 shadow-md">
                         HR
                       </div>
 
@@ -463,7 +463,7 @@ export default function EmployeeMessagesPage() {
                         <div className="flex items-center gap-2">
                           <h3 className="font-extrabold text-sm text-white truncate">HR Administration</h3>
                           <span className="hidden sm:inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-800 text-orange-300 border border-slate-700">
-                            <Sparkles className="h-3 w-3 text-[#EA580C]" />
+                            <Sparkles className="h-3 w-3 text-orange-600" />
                             Official HR Channel
                           </span>
                         </div>
@@ -482,7 +482,7 @@ export default function EmployeeMessagesPage() {
                   </div>
 
                   {/* MESSAGES STREAM AREA */}
-                  <div className="flex-1 p-4 sm:p-6 overflow-y-auto space-y-4 bg-[#FFFBF7] scrollbar-thin scrollbar-thumb-slate-200">
+                  <div className="flex-1 p-4 sm:p-6 overflow-y-auto space-y-4 bg-hrms-bg scrollbar-thin scrollbar-thumb-slate-200">
                     {errorMessage && (
                       <div className="p-3 bg-rose-50 border border-rose-200 text-rose-800 text-xs rounded-xl flex items-center gap-2 font-medium">
                         <AlertCircle className="h-4 w-4 text-rose-600 shrink-0" />
@@ -522,8 +522,8 @@ export default function EmployeeMessagesPage() {
                             <div
                               className={`max-w-[85%] sm:max-w-[75%] rounded-2xl px-4 py-3 text-xs leading-relaxed shadow-2xs ${
                                 isMe
-                                  ? 'bg-[#F97316] text-[#081220] rounded-tr-none font-semibold'
-                                  : 'bg-white border border-[#F0E4D6] text-slate-800 rounded-tl-none font-medium'
+                                  ? 'bg-orange-500 text-[#081220] rounded-tr-none font-semibold'
+                                  : 'bg-white border border-hrms-border text-slate-800 rounded-tl-none font-medium'
                               }`}
                             >
                               {/* Safely render plain message text */}
@@ -531,7 +531,7 @@ export default function EmployeeMessagesPage() {
 
                               {/* ATTACHMENTS LIST (IF PRESENT) */}
                               {msg.attachments && msg.attachments.length > 0 && (
-                                <div className="mt-2.5 pt-2 border-t border-[#F0E4D6]/30 flex flex-col gap-1.5">
+                                <div className="mt-2.5 pt-2 border-t border-hrms-border/30 flex flex-col gap-1.5">
                                   {msg.attachments.map((att, idx) => (
                                     <a
                                       key={idx}
@@ -540,8 +540,8 @@ export default function EmployeeMessagesPage() {
                                       rel="noreferrer"
                                       className={`flex items-center gap-2 px-3 py-1.5 rounded-xl text-[11px] font-semibold transition-colors ${
                                         isMe
-                                          ? 'bg-[#EA580C] hover:bg-[#C2410C] text-white'
-                                          : 'bg-slate-100 hover:bg-slate-200 text-[#C2410C] border border-[#F0E4D6]'
+                                          ? 'bg-orange-600 hover:bg-orange-700 text-white'
+                                          : 'bg-slate-100 hover:bg-slate-200 text-orange-700 border border-hrms-border'
                                       }`}
                                     >
                                       <FileText className="h-3.5 w-3.5 shrink-0" />
@@ -561,11 +561,11 @@ export default function EmployeeMessagesPage() {
                   </div>
 
                   {/* REPLY COMPOSER FORM */}
-                  <form onSubmit={handleSendReply} className="p-3 bg-white border-t border-[#F0E4D6] space-y-2 shrink-0">
+                  <form onSubmit={handleSendReply} className="p-3 bg-white border-t border-hrms-border space-y-2 shrink-0">
                     {/* Selected Attachment Pill Preview */}
                     {replyFile && (
-                      <div className="flex items-center gap-2 px-3 py-1.5 bg-[#FFF7ED] border border-[#FED7AA] rounded-xl text-xs text-[#C2410C] w-fit">
-                        <Paperclip className="h-3.5 w-3.5 text-[#C2410C]" />
+                      <div className="flex items-center gap-2 px-3 py-1.5 bg-orange-50 border border-orange-200 rounded-xl text-xs text-orange-700 w-fit">
+                        <Paperclip className="h-3.5 w-3.5 text-orange-700" />
                         <span className="truncate max-w-[250px] font-semibold">{replyFile.name}</span>
                         <button
                           type="button"
@@ -580,7 +580,7 @@ export default function EmployeeMessagesPage() {
                     <div className="flex items-end gap-2">
                       {/* Attachment Selector */}
                       <label
-                        className="p-2.5 text-slate-400 hover:text-[#C2410C] hover:bg-[#FFF7ED] rounded-xl cursor-pointer transition-colors border border-transparent hover:border-[#FED7AA] shrink-0 mb-0.5"
+                        className="p-2.5 text-slate-400 hover:text-orange-700 hover:bg-orange-50 rounded-xl cursor-pointer transition-colors border border-transparent hover:border-orange-200 shrink-0 mb-0.5"
                         title="Attach file"
                       >
                         <Paperclip className="h-4 w-4" />
@@ -599,14 +599,14 @@ export default function EmployeeMessagesPage() {
                         value={replyText}
                         onChange={(e) => setReplyText(e.target.value)}
                         onKeyDown={handleKeyDownTextarea}
-                        className="flex-1 px-4 py-2.5 bg-slate-50 border border-[#F0E4D6] rounded-xl text-xs font-medium text-slate-800 placeholder-slate-400 focus:outline-hidden focus:ring-1 focus:ring-indigo-500 focus:bg-white resize-none max-h-32 transition-all"
+                        className="flex-1 px-4 py-2.5 bg-slate-50 border border-hrms-border rounded-xl text-xs font-medium text-slate-800 placeholder-slate-400 focus:outline-hidden focus:ring-1 focus:ring-indigo-500 focus:bg-white resize-none max-h-32 transition-all"
                       />
 
                       {/* Send Button */}
                       <button
                         type="submit"
                         disabled={isReplying || (!replyText.trim() && !replyFile)}
-                        className="inline-flex items-center gap-1.5 px-4 py-2.5 bg-[#F97316] hover:bg-[#EA580C] text-[#081220] rounded-xl font-bold text-xs disabled:opacity-40 transition-all cursor-pointer shadow-xs shrink-0 mb-0.5"
+                        className="inline-flex items-center gap-1.5 px-4 py-2.5 bg-orange-500 hover:bg-orange-600 text-[#081220] rounded-xl font-bold text-xs disabled:opacity-40 transition-all cursor-pointer shadow-xs shrink-0 mb-0.5"
                       >
                         {isReplying ? (
                           <RefreshCw className="h-4 w-4 animate-spin" />

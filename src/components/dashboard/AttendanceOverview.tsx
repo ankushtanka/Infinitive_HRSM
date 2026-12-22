@@ -48,9 +48,9 @@ export const AttendanceOverview: React.FC = () => {
   const hasAnyData = state.attendance.length > 0;
 
   return (
-    <div className="flex h-full w-full flex-col justify-between rounded-xl border border-[#F0E4D6] bg-white p-5 shadow-xs transition-all hover:shadow-sm">
+    <div className="flex h-full w-full flex-col justify-between rounded-xl border border-hrms-border bg-white p-5 shadow-xs transition-all hover:shadow-sm">
       {/* Card Header */}
-      <div className="flex items-center justify-between border-b border-[#F7EFE5] pb-3.5">
+      <div className="flex items-center justify-between border-b border-hrms-divider pb-3.5">
         <div>
           <h3 className="text-base font-semibold text-[#0F172A]">Attendance Overview</h3>
           <p className="text-xs text-[#64748B]">Weekly turnout trend & live status breakdown</p>
@@ -64,7 +64,7 @@ export const AttendanceOverview: React.FC = () => {
       {/* Main Content Area */}
       {!hasAnyData ? (
         <div className="flex min-h-[220px] flex-1 flex-col items-center justify-center py-8 text-center">
-          <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-[#FFF7ED] text-[#C2410C] border border-[#FED7AA]">
+          <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-orange-50 text-orange-700 border border-orange-200">
             <UserX className="h-6 w-6" />
           </div>
           <h4 className="mt-3 text-sm font-semibold text-[#0F172A]">No attendance logged yet</h4>
@@ -74,7 +74,7 @@ export const AttendanceOverview: React.FC = () => {
         </div>
       ) : (
         <div className="grid flex-1 grid-cols-1 gap-5 pt-4 lg:grid-cols-12 lg:items-center">
-          {/* Vertical Bar Trend Chart (34px bar width on #FFEDD5 track) */}
+          {/* Vertical Bar Trend Chart (34px bar width on var(--primary-light) track) */}
           <div className="h-[210px] w-full lg:col-span-8">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart
@@ -95,11 +95,11 @@ export const AttendanceOverview: React.FC = () => {
                   domain={[0, 'dataMax + 5']}
                 />
                 <Tooltip
-                  cursor={{ fill: '#FFF7ED', opacity: 0.6 }}
+                  cursor={{ fill: 'var(--primary-pale)', opacity: 0.6 }}
                   contentStyle={{
                     backgroundColor: '#0F172A',
                     borderRadius: '8px',
-                    border: '1px solid #FED7AA',
+                    border: '1px solid var(--primary-pale-border)',
                     color: '#fff',
                     fontSize: '12px',
                     padding: '8px 12px',
@@ -109,12 +109,12 @@ export const AttendanceOverview: React.FC = () => {
                 <Bar
                   dataKey="count"
                   radius={[6, 6, 0, 0] as any}
-                  background={{ fill: '#FFEDD5', radius: 6 }}
+                  background={{ fill: 'var(--primary-light)', radius: 6 }}
                 >
                   {weeklyData.map((entry, index) => (
                     <Cell
                       key={`cell-${index}`}
-                      fill={entry.isToday ? '#EA580C' : '#FDBA74'}
+                      fill={entry.isToday ? 'var(--primary-hover)' : 'var(--chart-light)'}
                     />
                   ))}
                 </Bar>
@@ -123,8 +123,8 @@ export const AttendanceOverview: React.FC = () => {
           </div>
 
           {/* Right Status Summary Metrics */}
-          <div className="flex flex-col justify-center space-y-2.5 lg:col-span-4 lg:border-l lg:border-[#F7EFE5] lg:pl-5">
-            <div className="flex items-center justify-between rounded-lg bg-[#FFFBF7] p-2 border border-[#F0E4D6]">
+          <div className="flex flex-col justify-center space-y-2.5 lg:col-span-4 lg:border-l lg:border-hrms-divider lg:pl-5">
+            <div className="flex items-center justify-between rounded-lg bg-hrms-bg p-2 border border-hrms-border">
               <div className="flex items-center gap-2">
                 <CheckCircle2 className="h-4 w-4 text-emerald-600" />
                 <span className="text-xs font-medium text-[#0F172A]">Present</span>
@@ -132,7 +132,7 @@ export const AttendanceOverview: React.FC = () => {
               <span className="text-xs font-bold text-[#0F172A] tabular-nums">{presentCount}</span>
             </div>
 
-            <div className="flex items-center justify-between rounded-lg bg-[#FFFBF7] p-2 border border-[#F0E4D6]">
+            <div className="flex items-center justify-between rounded-lg bg-hrms-bg p-2 border border-hrms-border">
               <div className="flex items-center gap-2">
                 <XCircle className="h-4 w-4 text-rose-600" />
                 <span className="text-xs font-medium text-[#0F172A]">Absent</span>
@@ -140,7 +140,7 @@ export const AttendanceOverview: React.FC = () => {
               <span className="text-xs font-bold text-[#0F172A] tabular-nums">{absentCount}</span>
             </div>
 
-            <div className="flex items-center justify-between rounded-lg bg-[#FFFBF7] p-2 border border-[#F0E4D6]">
+            <div className="flex items-center justify-between rounded-lg bg-hrms-bg p-2 border border-hrms-border">
               <div className="flex items-center gap-2">
                 <Clock className="h-4 w-4 text-amber-600" />
                 <span className="text-xs font-medium text-[#0F172A]">Late</span>
@@ -148,9 +148,9 @@ export const AttendanceOverview: React.FC = () => {
               <span className="text-xs font-bold text-[#0F172A] tabular-nums">{lateCount}</span>
             </div>
 
-            <div className="flex items-center justify-between rounded-lg bg-[#FFFBF7] p-2 border border-[#F0E4D6]">
+            <div className="flex items-center justify-between rounded-lg bg-hrms-bg p-2 border border-hrms-border">
               <div className="flex items-center gap-2">
-                <Calendar className="h-4 w-4 text-[#C2410C]" />
+                <Calendar className="h-4 w-4 text-orange-700" />
                 <span className="text-xs font-medium text-[#0F172A]">On Leave</span>
               </div>
               <span className="text-xs font-bold text-[#0F172A] tabular-nums">{onLeaveCount}</span>

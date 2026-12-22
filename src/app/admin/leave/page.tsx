@@ -429,7 +429,7 @@ export default function AdminLeavePage() {
         <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold text-slate-500">Approved (Month)</span>
-            <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#FFF7ED] text-orange-500 border border-[#FED7AA]/60">
+            <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-orange-50 text-orange-500 border border-orange-200/60">
               <CheckCircle2 className="h-4 w-4" />
             </div>
           </div>
@@ -758,7 +758,7 @@ export default function AdminLeavePage() {
                               href={`/api/v1/leave/${req._id || req.id}/attachment/${req.attachmentFileId}`}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="inline-flex items-center gap-1 rounded-lg bg-[#FFF7ED] px-2 py-1 text-[11px] font-bold text-orange-700 hover:bg-[#FFEDD5] border border-[#FED7AA]/60"
+                              className="inline-flex items-center gap-1 rounded-lg bg-orange-50 px-2 py-1 text-[11px] font-bold text-orange-700 hover:bg-orange-100 border border-orange-200/60"
                             >
                               <Paperclip className="h-3 w-3" />
                               <span className="truncate max-w-[90px]">{req.attachmentName || 'Doc'}</span>
@@ -1039,7 +1039,7 @@ export default function AdminLeavePage() {
                   href={`/api/v1/leave/${selectedRequest._id || selectedRequest.id}/attachment/${selectedRequest.attachmentFileId}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex items-center justify-between rounded-xl bg-[#FFF7ED] p-2.5 border border-[#FED7AA] text-orange-800 hover:bg-[#FFEDD5]"
+                  className="flex items-center justify-between rounded-xl bg-orange-50 p-2.5 border border-orange-200 text-orange-800 hover:bg-orange-100"
                 >
                   <div className="flex items-center gap-2">
                     <Paperclip className="h-4 w-4 shrink-0" />
@@ -1276,7 +1276,7 @@ export default function AdminLeavePage() {
                     href={`/api/v1/leave/${selectedRequest._id || selectedRequest.id}/attachment/${selectedRequest.attachmentFileId}`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex items-center justify-between rounded-xl bg-[#FFF7ED] p-3 border border-[#FED7AA] text-orange-800 hover:bg-[#FFEDD5]"
+                    className="flex items-center justify-between rounded-xl bg-orange-50 p-3 border border-orange-200 text-orange-800 hover:bg-orange-100"
                   >
                     <div className="flex items-center gap-2">
                       <Paperclip className="h-4 w-4" />

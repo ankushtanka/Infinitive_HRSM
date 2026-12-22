@@ -280,7 +280,7 @@ export default function PayrollPage() {
         <div className="flex flex-wrap items-center gap-2">
           <Link
             href="/admin/payroll/payslips"
-            className="flex items-center gap-1.5 rounded-xl border border-[#FED7AA] bg-[#FFF7ED] px-3.5 py-2 text-xs font-semibold text-orange-700 shadow-xs hover:bg-[#FFEDD5] transition-colors"
+            className="flex items-center gap-1.5 rounded-xl border border-orange-200 bg-orange-50 px-3.5 py-2 text-xs font-semibold text-orange-700 shadow-xs hover:bg-orange-100 transition-colors"
           >
             <FileText className="h-4 w-4 text-orange-500" />
             <span>Salary Slips</span>
@@ -391,7 +391,7 @@ export default function PayrollPage() {
             <div className="grid grid-cols-2 gap-2 sm:grid-cols-6 text-center font-medium">
               <div
                 onClick={() => setIsProcessModalOpen(true)}
-                className="flex flex-col items-center justify-center rounded-xl bg-slate-50 p-2.5 border border-slate-200 cursor-pointer hover:bg-[#FFF7ED] hover:border-[#FED7AA] transition"
+                className="flex flex-col items-center justify-center rounded-xl bg-slate-50 p-2.5 border border-slate-200 cursor-pointer hover:bg-orange-50 hover:border-orange-200 transition"
               >
                 <span className="flex h-5 w-5 items-center justify-center rounded-full bg-orange-500 text-[10px] font-bold text-white mb-1">1</span>
                 <span className="text-[11px] font-bold text-slate-800">Select Month</span>
@@ -399,7 +399,7 @@ export default function PayrollPage() {
 
               <div
                 onClick={() => setIsProcessModalOpen(true)}
-                className="flex flex-col items-center justify-center rounded-xl bg-slate-50 p-2.5 border border-slate-200 cursor-pointer hover:bg-[#FFF7ED] hover:border-[#FED7AA] transition"
+                className="flex flex-col items-center justify-center rounded-xl bg-slate-50 p-2.5 border border-slate-200 cursor-pointer hover:bg-orange-50 hover:border-orange-200 transition"
               >
                 <span className="flex h-5 w-5 items-center justify-center rounded-full bg-orange-500 text-[10px] font-bold text-white mb-1">2</span>
                 <span className="text-[11px] font-bold text-slate-800">Select Employees</span>
@@ -407,7 +407,7 @@ export default function PayrollPage() {
 
               <div
                 onClick={() => setIsProcessModalOpen(true)}
-                className="flex flex-col items-center justify-center rounded-xl bg-slate-50 p-2.5 border border-slate-200 cursor-pointer hover:bg-[#FFF7ED] hover:border-[#FED7AA] transition"
+                className="flex flex-col items-center justify-center rounded-xl bg-slate-50 p-2.5 border border-slate-200 cursor-pointer hover:bg-orange-50 hover:border-orange-200 transition"
               >
                 <span className="flex h-5 w-5 items-center justify-center rounded-full bg-orange-500 text-[10px] font-bold text-white mb-1">3</span>
                 <span className="text-[11px] font-bold text-slate-800">Review Data</span>
@@ -415,7 +415,7 @@ export default function PayrollPage() {
 
               <div
                 onClick={() => setIsProcessModalOpen(true)}
-                className="flex flex-col items-center justify-center rounded-xl bg-slate-50 p-2.5 border border-slate-200 cursor-pointer hover:bg-[#FFF7ED] hover:border-[#FED7AA] transition"
+                className="flex flex-col items-center justify-center rounded-xl bg-slate-50 p-2.5 border border-slate-200 cursor-pointer hover:bg-orange-50 hover:border-orange-200 transition"
               >
                 <span className="flex h-5 w-5 items-center justify-center rounded-full bg-orange-500 text-[10px] font-bold text-white mb-1">4</span>
                 <span className="text-[11px] font-bold text-slate-800">Calculate</span>
@@ -423,7 +423,7 @@ export default function PayrollPage() {
 
               <div
                 onClick={() => setIsProcessModalOpen(true)}
-                className="flex flex-col items-center justify-center rounded-xl bg-slate-50 p-2.5 border border-slate-200 cursor-pointer hover:bg-[#FFF7ED] hover:border-[#FED7AA] transition"
+                className="flex flex-col items-center justify-center rounded-xl bg-slate-50 p-2.5 border border-slate-200 cursor-pointer hover:bg-orange-50 hover:border-orange-200 transition"
               >
                 <span className="flex h-5 w-5 items-center justify-center rounded-full bg-orange-500 text-[10px] font-bold text-white mb-1">5</span>
                 <span className="text-[11px] font-bold text-slate-800">Review & Approve</span>
@@ -610,7 +610,7 @@ export default function PayrollPage() {
                                 isPaidOrProcessed
                                   ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
                                   : isApproved
-                                  ? 'bg-[#FFF7ED] text-orange-700 border border-[#FED7AA]'
+                                  ? 'bg-orange-50 text-orange-700 border border-orange-200'
                                   : statusUpper === 'CALCULATED'
                                   ? 'bg-amber-50 text-amber-700 border-amber-200'
                                   : 'bg-slate-100 text-slate-600 border-slate-200'
@@ -827,7 +827,7 @@ export default function PayrollPage() {
               {structures.map((s) => (
                 <div
                   key={s.id}
-                  className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm space-y-3 hover:border-[#FED7AA] transition"
+                  className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm space-y-3 hover:border-orange-200 transition"
                 >
                   <div className="flex items-start justify-between border-b pb-2">
                     <div>
@@ -928,7 +928,7 @@ export default function PayrollPage() {
                     <td className="px-4 py-3.5">
                       <span
                         className={`rounded-md px-2 py-0.5 text-[10px] font-bold ${
-                          r.type === 'Earning' ? 'bg-[#FFF7ED] text-orange-700 border border-[#FED7AA]/60' : 'bg-rose-50 text-rose-700 border border-rose-200'
+                          r.type === 'Earning' ? 'bg-orange-50 text-orange-700 border border-orange-200/60' : 'bg-rose-50 text-rose-700 border border-rose-200'
                         }`}
                       >
                         {r.type}

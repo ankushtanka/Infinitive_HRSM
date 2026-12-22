@@ -308,10 +308,10 @@ export default function EmployeeNotificationsPage() {
   const getCategoryIcon = (categoryStr?: string, eventTypeStr?: string) => {
     const c = (categoryStr || eventTypeStr || '').toUpperCase();
     if (c.includes('LEAVE')) return <CalendarDays className="h-4 w-4 text-emerald-600" />;
-    if (c.includes('PAYROLL') || c.includes('SALARY')) return <CreditCard className="h-4 w-4 text-[#C2410C]" />;
+    if (c.includes('PAYROLL') || c.includes('SALARY')) return <CreditCard className="h-4 w-4 text-orange-700" />;
     if (c.includes('ATTENDANCE')) return <Clock className="h-4 w-4 text-amber-600" />;
     if (c.includes('EMPLOYEE') || c.includes('MESSAGE') || c.includes('HR')) return <MessageSquare className="h-4 w-4 text-sky-600" />;
-    if (c.includes('ANNOUNCEMENT') || c.includes('BROADCAST')) return <Bell className="h-4 w-4 text-[#C2410C]" />;
+    if (c.includes('ANNOUNCEMENT') || c.includes('BROADCAST')) return <Bell className="h-4 w-4 text-orange-700" />;
     if (c.includes('SECURITY') || c.includes('AUDIT') || c.includes('SYSTEM')) return <ShieldAlert className="h-4 w-4 text-rose-600" />;
     return <Bell className="h-4 w-4 text-slate-500" />;
   };
@@ -342,7 +342,7 @@ export default function EmployeeNotificationsPage() {
           )}
 
           {/* PAGE HEADER & USER CONTEXT BADGE */}
-          <div className="flex flex-col gap-4 rounded-xl border border-[#F0E4D6] bg-white p-5 sm:p-6 shadow-xs lg:flex-row lg:items-center lg:justify-between">
+          <div className="flex flex-col gap-4 rounded-xl border border-hrms-border bg-white p-5 sm:p-6 shadow-xs lg:flex-row lg:items-center lg:justify-between">
             <div className="space-y-1.5">
               <div className="flex flex-wrap items-center gap-2.5">
                 <h1 className="text-2xl font-extrabold text-slate-900 tracking-tight">My Notifications</h1>
@@ -365,12 +365,12 @@ export default function EmployeeNotificationsPage() {
 
               {/* Employee Context Pill */}
               <div className="flex flex-wrap items-center gap-3 pt-2 text-xs text-slate-600 font-medium">
-                <div className="flex items-center gap-1.5 rounded-lg bg-[#FFFBF7] px-3 py-1 border border-[#F0E4D6]">
+                <div className="flex items-center gap-1.5 rounded-lg bg-hrms-bg px-3 py-1 border border-hrms-border">
                   <User className="h-3.5 w-3.5 text-slate-400" />
                   <span className="font-bold text-slate-800">{employeeName}</span>
                   <span className="text-[10px] text-slate-400 font-mono">({employeeId})</span>
                 </div>
-                <div className="flex items-center gap-1.5 rounded-lg bg-[#FFFBF7] px-3 py-1 border border-[#F0E4D6]">
+                <div className="flex items-center gap-1.5 rounded-lg bg-hrms-bg px-3 py-1 border border-hrms-border">
                   <Building2 className="h-3.5 w-3.5 text-slate-400" />
                   <span>{designation}</span>
                   <span className="text-slate-300">•</span>
@@ -383,7 +383,7 @@ export default function EmployeeNotificationsPage() {
               <button
                 onClick={handleMarkAllRead}
                 disabled={kpis.unread === 0 || isMarkingAllRead}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-[#F0E4D6] bg-white px-3.5 py-2.5 text-xs font-bold text-slate-700 shadow-2xs hover:bg-[#FFFBF7] hover:text-slate-900 transition-all cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-hrms-border bg-white px-3.5 py-2.5 text-xs font-bold text-slate-700 shadow-2xs hover:bg-hrms-bg hover:text-slate-900 transition-all cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
                 title="Mark all notifications as READ"
               >
                 <CheckCheck className={`h-4 w-4 ${isMarkingAllRead ? 'animate-spin text-emerald-600' : 'text-emerald-600'}`} />
@@ -424,10 +424,10 @@ export default function EmployeeNotificationsPage() {
           {/* REAL-DATA KPI SUMMARY CARDS */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             {/* Card 1: Total Notifications */}
-            <div className="rounded-xl border border-[#F0E4D6] bg-white p-5 shadow-xs transition-all hover:shadow-md">
+            <div className="rounded-xl border border-hrms-border bg-white p-5 shadow-xs transition-all hover:shadow-md">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-bold uppercase tracking-wider text-slate-500">Total Notifications</span>
-                <div className="rounded-xl bg-slate-100 p-2 text-slate-600 border border-[#F0E4D6]">
+                <div className="rounded-xl bg-slate-100 p-2 text-slate-600 border border-hrms-border">
                   <Bell className="h-5 w-5" />
                 </div>
               </div>
@@ -442,10 +442,10 @@ export default function EmployeeNotificationsPage() {
             </div>
 
             {/* Card 2: Unread Notifications */}
-            <div className="rounded-xl border border-[#F0E4D6] bg-white p-5 shadow-xs transition-all hover:shadow-md">
+            <div className="rounded-xl border border-hrms-border bg-white p-5 shadow-xs transition-all hover:shadow-md">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-bold uppercase tracking-wider text-slate-500">Unread Alerts</span>
-                <div className="rounded-xl bg-indigo-50 p-2 text-[#C2410C] border border-indigo-100">
+                <div className="rounded-xl bg-indigo-50 p-2 text-orange-700 border border-indigo-100">
                   <Sparkles className="h-5 w-5" />
                 </div>
               </div>
@@ -454,8 +454,8 @@ export default function EmployeeNotificationsPage() {
                   <div className="h-7 w-20 bg-slate-200 animate-pulse rounded-md"></div>
                 ) : (
                   <div className="flex items-baseline gap-2">
-                    <span className="text-2xl font-extrabold text-[#C2410C] tracking-tight">{kpis.unread}</span>
-                    <span className="text-xs text-[#EA580C] font-semibold">unread</span>
+                    <span className="text-2xl font-extrabold text-orange-700 tracking-tight">{kpis.unread}</span>
+                    <span className="text-xs text-orange-600 font-semibold">unread</span>
                   </div>
                 )}
                 <p className="text-[11px] font-medium text-slate-400 mt-1">Requires your attention</p>
@@ -463,7 +463,7 @@ export default function EmployeeNotificationsPage() {
             </div>
 
             {/* Card 3: Read Notifications */}
-            <div className="rounded-xl border border-[#F0E4D6] bg-white p-5 shadow-xs transition-all hover:shadow-md">
+            <div className="rounded-xl border border-hrms-border bg-white p-5 shadow-xs transition-all hover:shadow-md">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-bold uppercase tracking-wider text-slate-500">Read / Archived</span>
                 <div className="rounded-xl bg-emerald-50 p-2 text-emerald-600 border border-emerald-100">
@@ -481,7 +481,7 @@ export default function EmployeeNotificationsPage() {
             </div>
 
             {/* Card 4: Today's Alerts */}
-            <div className="rounded-xl border border-[#F0E4D6] bg-white p-5 shadow-xs transition-all hover:shadow-md">
+            <div className="rounded-xl border border-hrms-border bg-white p-5 shadow-xs transition-all hover:shadow-md">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-bold uppercase tracking-wider text-slate-500">Recent (Today)</span>
                 <div className="rounded-xl bg-amber-50 p-2 text-amber-600 border border-amber-100">
@@ -500,7 +500,7 @@ export default function EmployeeNotificationsPage() {
           </div>
 
           {/* SEARCH & FILTER CONTROLS */}
-          <div className="rounded-xl border border-[#F0E4D6] bg-white p-4 shadow-xs">
+          <div className="rounded-xl border border-hrms-border bg-white p-4 shadow-xs">
             <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
               {/* Search Bar */}
               <div className="relative flex-1">
@@ -513,7 +513,7 @@ export default function EmployeeNotificationsPage() {
                     setSearchQuery(e.target.value);
                     setCurrentPage(1);
                   }}
-                  className="w-full rounded-xl border border-[#F0E4D6] bg-[#FFFBF7] pl-10 pr-4 py-2 text-xs font-medium text-slate-800 placeholder-slate-400 focus:bg-white focus:border-[#F97316] focus:outline-hidden focus:ring-1 focus:ring-[#F97316] transition-all"
+                  className="w-full rounded-xl border border-hrms-border bg-hrms-bg pl-10 pr-4 py-2 text-xs font-medium text-slate-800 placeholder-slate-400 focus:bg-white focus:border-orange-500 focus:outline-hidden focus:ring-1 focus:ring-orange-500 transition-all"
                 />
                 {searchQuery && (
                   <button
@@ -534,7 +534,7 @@ export default function EmployeeNotificationsPage() {
                     setFilterStatus(e.target.value);
                     setCurrentPage(1);
                   }}
-                  className="rounded-xl border border-[#F0E4D6] bg-[#FFFBF7] px-3 py-2 text-xs font-semibold text-slate-700 focus:border-[#F97316] focus:outline-hidden focus:ring-1 focus:ring-[#F97316] transition-all cursor-pointer"
+                  className="rounded-xl border border-hrms-border bg-hrms-bg px-3 py-2 text-xs font-semibold text-slate-700 focus:border-orange-500 focus:outline-hidden focus:ring-1 focus:ring-orange-500 transition-all cursor-pointer"
                 >
                   <option value="All">All Statuses</option>
                   <option value="UNREAD">Unread Only</option>
@@ -548,7 +548,7 @@ export default function EmployeeNotificationsPage() {
                     setFilterCategory(e.target.value);
                     setCurrentPage(1);
                   }}
-                  className="rounded-xl border border-[#F0E4D6] bg-[#FFFBF7] px-3 py-2 text-xs font-semibold text-slate-700 focus:border-[#F97316] focus:outline-hidden focus:ring-1 focus:ring-[#F97316] transition-all cursor-pointer"
+                  className="rounded-xl border border-hrms-border bg-hrms-bg px-3 py-2 text-xs font-semibold text-slate-700 focus:border-orange-500 focus:outline-hidden focus:ring-1 focus:ring-orange-500 transition-all cursor-pointer"
                 >
                   <option value="All">All Categories</option>
                   {categoryOptions.map((cat) => (
@@ -562,7 +562,7 @@ export default function EmployeeNotificationsPage() {
                 {isFiltered && (
                   <button
                     onClick={resetFilters}
-                    className="inline-flex items-center gap-1.5 rounded-xl border border-[#F0E4D6] bg-white px-3 py-2 text-xs font-semibold text-slate-600 hover:bg-[#FFFBF7] hover:text-slate-900 transition-all cursor-pointer shadow-2xs"
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-hrms-border bg-white px-3 py-2 text-xs font-semibold text-slate-600 hover:bg-hrms-bg hover:text-slate-900 transition-all cursor-pointer shadow-2xs"
                   >
                     <RotateCcw className="h-3.5 w-3.5 text-slate-400" />
                     <span>Reset</span>
@@ -573,7 +573,7 @@ export default function EmployeeNotificationsPage() {
 
             {/* Active Filter Badge */}
             {isFiltered && (
-              <div className="mt-3 flex items-center justify-between border-t border-[#F0E4D6] pt-2 text-[11px] text-slate-500">
+              <div className="mt-3 flex items-center justify-between border-t border-hrms-border pt-2 text-[11px] text-slate-500">
                 <span>
                   Showing <strong className="text-slate-800">{filteredNotifications.length}</strong> of{' '}
                   <strong className="text-slate-800">{notifications.length}</strong> notifications
@@ -583,10 +583,10 @@ export default function EmployeeNotificationsPage() {
           </div>
 
           {/* MAIN CONTENT: NOTIFICATIONS FEED */}
-          <div className="rounded-xl border border-[#F0E4D6] bg-white shadow-xs overflow-hidden">
-            <div className="border-b border-[#F0E4D6] bg-[#FFFBF7] px-5 py-3.5 flex items-center justify-between">
+          <div className="rounded-xl border border-hrms-border bg-white shadow-xs overflow-hidden">
+            <div className="border-b border-hrms-border bg-hrms-bg px-5 py-3.5 flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <Bell className="h-4 w-4 text-[#C2410C]" />
+                <Bell className="h-4 w-4 text-orange-700" />
                 <h2 className="text-sm font-extrabold text-slate-800">Notification Feed</h2>
               </div>
               <span className="text-xs text-slate-500 font-semibold">
@@ -598,7 +598,7 @@ export default function EmployeeNotificationsPage() {
               /* SKELETON LOADER FOR FEED */
               <div className="p-5 space-y-4">
                 {[1, 2, 3, 4].map((idx) => (
-                  <div key={idx} className="animate-pulse flex items-start gap-4 border-b border-[#F0E4D6] pb-4">
+                  <div key={idx} className="animate-pulse flex items-start gap-4 border-b border-hrms-border pb-4">
                     <div className="h-9 w-9 bg-slate-200 rounded-xl shrink-0"></div>
                     <div className="flex-1 space-y-2">
                       <div className="h-4 w-48 bg-slate-200 rounded-md"></div>
@@ -633,7 +633,7 @@ export default function EmployeeNotificationsPage() {
                 </button>
               </div>
             ) : (
-              <div className="divide-y divide-[#F0E4D6]">
+              <div className="divide-y divide-hrms-border">
                 {filteredNotifications.map((notif) => {
                   const notifId = notif.id || notif._id || Math.random().toString();
                   const isUnread = notif.status === 'UNREAD' || (!notif.status && !notif.isRead);
@@ -647,12 +647,12 @@ export default function EmployeeNotificationsPage() {
                       onClick={() => handleNotificationClick(notif)}
                       className={`p-4 sm:p-5 transition-all cursor-pointer group flex items-start gap-4 ${
                         isUnread
-                          ? 'bg-[#FFF7ED]/60 hover:bg-[#FFF7ED] border-l-4 border-[#EA580C]'
-                          : 'hover:bg-[#FFF7ED]/30 border-l-4 border-transparent'
+                          ? 'bg-orange-50/60 hover:bg-orange-50 border-l-4 border-orange-600'
+                          : 'hover:bg-orange-50/30 border-l-4 border-transparent'
                       }`}
                     >
                       {/* Icon */}
-                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-white border border-[#F0E4D6] shadow-2xs group-hover:scale-105 transition-transform">
+                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-white border border-hrms-border shadow-2xs group-hover:scale-105 transition-transform">
                         {getCategoryIcon(notif.category, notif.eventType)}
                       </div>
 
@@ -664,14 +664,14 @@ export default function EmployeeNotificationsPage() {
                           </h3>
 
                           {/* Category Badge */}
-                          <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-extrabold text-slate-600 border border-[#F0E4D6]">
+                          <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-extrabold text-slate-600 border border-hrms-border">
                             {categoryName}
                           </span>
 
                           {/* Unread Status Pill */}
                           {isUnread && (
-                            <span className="inline-flex items-center gap-1 rounded-full bg-[#FFF7ED] px-2 py-0.5 text-[10px] font-extrabold text-[#C2410C] border border-[#FED7AA]">
-                              <span className="h-1.5 w-1.5 rounded-full bg-[#F97316] animate-pulse"></span>
+                            <span className="inline-flex items-center gap-1 rounded-full bg-orange-50 px-2 py-0.5 text-[10px] font-extrabold text-orange-700 border border-orange-200">
+                              <span className="h-1.5 w-1.5 rounded-full bg-orange-500 animate-pulse"></span>
                               NEW
                             </span>
                           )}
@@ -684,7 +684,7 @@ export default function EmployeeNotificationsPage() {
 
                           {/* Action Link Hint */}
                           {targetUrl && (
-                            <span className="inline-flex items-center gap-1 text-[#C2410C] font-semibold group-hover:underline">
+                            <span className="inline-flex items-center gap-1 text-orange-700 font-semibold group-hover:underline">
                               <span>Open Target</span>
                               <ExternalLink className="h-3 w-3" />
                             </span>
@@ -698,7 +698,7 @@ export default function EmployeeNotificationsPage() {
                           <button
                             onClick={(e) => handleMarkAsRead(notifId, e)}
                             disabled={markingReadId === notifId}
-                            className="rounded-lg p-1.5 text-slate-400 hover:bg-[#FFF7ED] hover:text-[#C2410C] transition-colors cursor-pointer"
+                            className="rounded-lg p-1.5 text-slate-400 hover:bg-orange-50 hover:text-orange-700 transition-colors cursor-pointer"
                             title="Mark as read"
                           >
                             <Check className="h-4 w-4" />
@@ -710,7 +710,7 @@ export default function EmployeeNotificationsPage() {
                             e.stopPropagation();
                             setSelectedNotif(notif);
                           }}
-                          className="rounded-lg border border-[#F0E4D6] bg-white p-1.5 text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition-colors cursor-pointer shadow-2xs"
+                          className="rounded-lg border border-hrms-border bg-white p-1.5 text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition-colors cursor-pointer shadow-2xs"
                           title="View notification details"
                         >
                           <Eye className="h-3.5 w-3.5" />
@@ -727,15 +727,15 @@ export default function EmployeeNotificationsPage() {
           {selectedNotif && (
             <Portal>
         <div className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/70 p-4 backdrop-blur-xs animate-fade-in">
-              <div className="relative max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-2xl border border-[#F0E4D6] bg-white p-6 shadow-2xl space-y-5">
+              <div className="relative max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-2xl border border-hrms-border bg-white p-6 shadow-2xl space-y-5">
                 {/* Modal Header */}
-                <div className="flex items-start justify-between border-b border-[#F0E4D6] pb-4">
+                <div className="flex items-start justify-between border-b border-hrms-border pb-4">
                   <div className="flex items-center gap-3">
-                    <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#FFF7ED] border border-[#FED7AA]">
+                    <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-orange-50 border border-orange-200">
                       {getCategoryIcon(selectedNotif.category, selectedNotif.eventType)}
                     </div>
                     <div>
-                      <span className="text-[10px] font-bold uppercase tracking-wider text-[#C2410C] block">
+                      <span className="text-[10px] font-bold uppercase tracking-wider text-orange-700 block">
                         {selectedNotif.category || 'Notification'}
                       </span>
                       <h3 className="text-base font-extrabold text-slate-900">{selectedNotif.title}</h3>
@@ -755,7 +755,7 @@ export default function EmployeeNotificationsPage() {
                   const isRejected = /reject/i.test(selectedNotif.title) || /\brejected\b/i.test(message);
                   return (
                     <>
-                      <div className={`rounded-2xl border p-4 ${isRejected ? 'border-rose-200 bg-gradient-to-br from-rose-50 to-white' : 'border-[#F0E4D6] bg-[#FFFBF7]'}`}>
+                      <div className={`rounded-2xl border p-4 ${isRejected ? 'border-rose-200 bg-gradient-to-br from-rose-50 to-white' : 'border-hrms-border bg-hrms-bg'}`}>
                         <div className="mb-2 flex items-center gap-2">
                           <span className={`rounded-full px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide ${isRejected ? 'bg-rose-100 text-rose-700' : 'bg-emerald-100 text-emerald-700'}`}>
                             {isRejected ? 'Request rejected' : 'Request update'}
@@ -783,14 +783,14 @@ export default function EmployeeNotificationsPage() {
 
                 {/* Metadata Details */}
                 <div className="grid grid-cols-2 gap-3 text-xs">
-                  <div className="rounded-lg bg-[#FFFBF7] p-2.5 border border-[#F0E4D6]">
+                  <div className="rounded-lg bg-hrms-bg p-2.5 border border-hrms-border">
                     <span className="text-[10px] text-slate-400 font-bold uppercase block">Received Time</span>
                     <span className="font-semibold text-slate-800 font-mono">
                       {selectedNotif.createdAt ? new Date(selectedNotif.createdAt).toLocaleString() : 'N/A'}
                     </span>
                   </div>
 
-                  <div className="rounded-lg bg-[#FFFBF7] p-2.5 border border-[#F0E4D6]">
+                  <div className="rounded-lg bg-hrms-bg p-2.5 border border-hrms-border">
                     <span className="text-[10px] text-slate-400 font-bold uppercase block">Read Status</span>
                     <span className="font-semibold text-slate-800">
                       {selectedNotif.status === 'READ' || selectedNotif.isRead ? 'READ' : 'UNREAD'}
@@ -799,7 +799,7 @@ export default function EmployeeNotificationsPage() {
                 </div>
 
                 {/* Modal Footer Actions */}
-                <div className="flex items-center justify-between border-t border-[#F0E4D6] pt-4">
+                <div className="flex items-center justify-between border-t border-hrms-border pt-4">
                   {(selectedNotif.actionUrl || selectedNotif.link) ? (
                     <button
                       onClick={() => {

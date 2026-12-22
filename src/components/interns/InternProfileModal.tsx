@@ -85,7 +85,7 @@ export function InternProfileModal({ intern, mentorName, onClose, onEdit }: Inte
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="shrink-0 flex items-center justify-between border-b border-[#FED7AA]/60 bg-white p-4 text-slate-900">
+        <div className="shrink-0 flex items-center justify-between border-b border-orange-200/60 bg-white p-4 text-slate-900">
           <div className="flex items-center gap-3">
             {intern.avatar && !String(intern.avatar).includes('images.unsplash.com') ? (
               <img src={intern.avatar} alt={name} className="h-12 w-12 rounded-full object-cover ring-2 ring-orange-500/40 shadow-md" />

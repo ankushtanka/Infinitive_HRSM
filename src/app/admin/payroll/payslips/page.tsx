@@ -109,7 +109,7 @@ export default function PayslipsDirectoryPage() {
                 onClick={() => setShowBreakdownCard(!showBreakdownCard)}
                 className={`flex items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-semibold transition-colors shadow-2xs ${
                   showBreakdownCard
-                    ? 'border-orange-500 bg-[#FFF7ED] text-orange-700'
+                    ? 'border-orange-500 bg-orange-50 text-orange-700'
                     : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
                 }`}
               >
@@ -137,7 +137,7 @@ export default function PayslipsDirectoryPage() {
             <div className="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-xs">
               <div className="flex items-center justify-between">
                 <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wide">Total Payslips</span>
-                <span className="rounded-xl bg-[#FFF7ED] p-2 text-orange-500 border border-[#FED7AA]/60">
+                <span className="rounded-xl bg-orange-50 p-2 text-orange-500 border border-orange-200/60">
                   <FileText className="h-4 w-4" />
                 </span>
               </div>
@@ -163,7 +163,7 @@ export default function PayslipsDirectoryPage() {
             <div className="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-xs">
               <div className="flex items-center justify-between">
                 <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wide">Gross Earnings</span>
-                <span className="rounded-xl bg-[#FFF7ED] p-2 text-orange-500 border border-[#FED7AA]/60">
+                <span className="rounded-xl bg-orange-50 p-2 text-orange-500 border border-orange-200/60">
                   <TrendingUp className="h-4 w-4" />
                 </span>
               </div>
@@ -332,7 +332,7 @@ export default function PayslipsDirectoryPage() {
                               className={`inline-block px-2.5 py-0.5 rounded-full text-[10px] font-bold border ${
                                 record.status.toUpperCase() === 'PAID'
                                   ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
-                                  : 'bg-[#FFF7ED] text-orange-700 border border-[#FED7AA]'
+                                  : 'bg-orange-50 text-orange-700 border border-orange-200'
                               }`}
                             >
                               {record.status}

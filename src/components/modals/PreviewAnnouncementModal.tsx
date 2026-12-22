@@ -62,7 +62,7 @@ export const PreviewAnnouncementModal: React.FC<PreviewAnnouncementModalProps> =
             {/* Header metadata */}
             <div className="flex flex-wrap items-center justify-between gap-2 border-b pb-4">
               <div className="flex items-center gap-2">
-                <span className="rounded-lg bg-[#FFF7ED] px-2.5 py-1 text-[11px] font-bold text-orange-700 border border-[#FED7AA]">
+                <span className="rounded-lg bg-orange-50 px-2.5 py-1 text-[11px] font-bold text-orange-700 border border-orange-200">
                   {announcement.category || 'Company News'}
                 </span>
                 <span className="flex items-center gap-1 text-[11px] text-slate-500">

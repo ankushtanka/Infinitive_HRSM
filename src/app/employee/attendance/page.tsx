@@ -280,7 +280,7 @@ export default function EmployeeAttendancePage() {
     if (st === 'LEAVE') {
       return <span className="rounded-full bg-blue-50 px-2.5 py-0.5 text-[10px] font-bold text-blue-700 border border-blue-200">Leave</span>;
     }
-    return <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-[10px] font-bold text-slate-600 border border-[#F0E4D6]">{status || 'Incomplete'}</span>;
+    return <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-[10px] font-bold text-slate-600 border border-hrms-border">{status || 'Incomplete'}</span>;
   };
 
   return (
@@ -321,7 +321,7 @@ export default function EmployeeAttendancePage() {
             <button
               onClick={fetchAttendance}
               disabled={isLoading}
-              className="inline-flex items-center gap-2 rounded-xl border border-[#F0E4D6] bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 shadow-2xs hover:bg-slate-50 disabled:opacity-50 transition-all cursor-pointer"
+              className="inline-flex items-center gap-2 rounded-xl border border-hrms-border bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 shadow-2xs hover:bg-slate-50 disabled:opacity-50 transition-all cursor-pointer"
             >
               <RefreshCw className={`h-3.5 w-3.5 ${isLoading ? 'animate-spin' : ''}`} />
               <span>Refresh Data</span>
@@ -358,9 +358,9 @@ export default function EmployeeAttendancePage() {
           ) : (
             <div className="space-y-6">
               {/* Today's Attendance Section */}
-              <div className="rounded-xl border border-[#F0E4D6] bg-white p-5 shadow-xs flex flex-col sm:flex-row items-center justify-between gap-5">
+              <div className="rounded-xl border border-hrms-border bg-white p-5 shadow-xs flex flex-col sm:flex-row items-center justify-between gap-5">
                 <div className="flex items-center gap-4">
-                  <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#FFF7ED] text-orange-600 border border-[#FED7AA]">
+                  <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-orange-50 text-orange-600 border border-orange-200">
                     <CalendarCheck className="h-6 w-6" />
                   </div>
                   <div>
@@ -375,17 +375,17 @@ export default function EmployeeAttendancePage() {
                 </div>
 
                 <div className="grid grid-cols-3 gap-3 text-center text-xs font-mono">
-                  <div className="bg-slate-50 p-2.5 rounded-xl border border-[#F0E4D6] min-w-[90px]">
+                  <div className="bg-slate-50 p-2.5 rounded-xl border border-hrms-border min-w-[90px]">
                     <span className="text-[10px] text-slate-400 font-sans block">Clock In</span>
                     <span className="font-bold text-slate-900">{formatISTTime(rawIn)}</span>
                   </div>
-                  <div className="bg-slate-50 p-2.5 rounded-xl border border-[#F0E4D6] min-w-[90px]">
+                  <div className="bg-slate-50 p-2.5 rounded-xl border border-hrms-border min-w-[90px]">
                     <span className="text-[10px] text-slate-400 font-sans block">Clock Out</span>
                     <span className="font-bold text-slate-900">{formatISTTime(rawOut)}</span>
                   </div>
-                  <div className="bg-slate-50 p-2.5 rounded-xl border border-[#F0E4D6] min-w-[90px]">
+                  <div className="bg-slate-50 p-2.5 rounded-xl border border-hrms-border min-w-[90px]">
                     <span className="text-[10px] text-slate-400 font-sans block">Working Hours</span>
-                    <span className="font-bold text-[#C2410C]">
+                    <span className="font-bold text-orange-700">
                       {liveElapsed ?? formatWorkingHours(todayRecord?.workingHours)}
                     </span>
                   </div>
@@ -397,7 +397,7 @@ export default function EmployeeAttendancePage() {
                     disabled={isClocking || isCheckedOut}
                     className={`inline-flex items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-xs font-bold shadow-xs transition-all ${
                       isCheckedOut
-                        ? 'bg-slate-100 text-slate-400 border border-[#F0E4D6] cursor-not-allowed'
+                        ? 'bg-slate-100 text-slate-400 border border-hrms-border cursor-not-allowed'
                         : isCheckedIn
                         ? 'bg-rose-600 hover:bg-rose-500 text-white cursor-pointer'
                         : 'bg-orange-500 hover:bg-orange-600 text-white cursor-pointer'
@@ -417,7 +417,7 @@ export default function EmployeeAttendancePage() {
                   {isIntern && isCheckedOut && (
                     <button
                       onClick={() => { setEditingLog(true); setClockOutOpen(true); }}
-                      className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-[#F0E4D6] bg-white px-4 py-2.5 text-xs font-bold text-slate-700 hover:bg-orange-50"
+                      className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-hrms-border bg-white px-4 py-2.5 text-xs font-bold text-slate-700 hover:bg-orange-50"
                     >
                       Edit Today&apos;s Log
                     </button>
@@ -435,7 +435,7 @@ export default function EmployeeAttendancePage() {
 
               {/* Monthly Summary Cards */}
               <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-                <div className="rounded-xl border border-[#F0E4D6] bg-white p-4 shadow-2xs">
+                <div className="rounded-xl border border-hrms-border bg-white p-4 shadow-2xs">
                   <div className="flex items-center justify-between text-slate-400">
                     <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Present Days</span>
                     <UserCheck className="h-4 w-4 text-emerald-600" />
@@ -443,7 +443,7 @@ export default function EmployeeAttendancePage() {
                   <p className="mt-2 text-xl font-black text-emerald-600">{summaryMetrics.presentDays}</p>
                   <p className="mt-0.5 text-[10px] text-slate-400">Incl. late, WFH and half days · {summaryMonth}</p>
                 </div>
-                <div className="rounded-xl border border-[#F0E4D6] bg-white p-4 shadow-2xs">
+                <div className="rounded-xl border border-hrms-border bg-white p-4 shadow-2xs">
                   <div className="flex items-center justify-between text-slate-400">
                     <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Late Days</span>
                     <AlertTriangle className="h-4 w-4 text-amber-600" />
@@ -452,7 +452,7 @@ export default function EmployeeAttendancePage() {
                   <p className="mt-0.5 text-[10px] text-slate-400">Past grace period</p>
                 </div>
 
-                <div className="rounded-xl border border-[#F0E4D6] bg-white p-4 shadow-2xs">
+                <div className="rounded-xl border border-hrms-border bg-white p-4 shadow-2xs">
                   <div className="flex items-center justify-between text-slate-400">
                     <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Absent Days</span>
                     <AlertCircle className="h-4 w-4 text-rose-600" />
@@ -461,7 +461,7 @@ export default function EmployeeAttendancePage() {
                   <p className="mt-0.5 text-[10px] text-slate-400">Unexcused absence</p>
                 </div>
 
-                <div className="rounded-xl border border-[#F0E4D6] bg-white p-4 shadow-2xs">
+                <div className="rounded-xl border border-hrms-border bg-white p-4 shadow-2xs">
                   <div className="flex items-center justify-between text-slate-400">
                     <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Total Working Hours</span>
                     <Clock className="h-4 w-4 text-orange-600" />
@@ -491,7 +491,7 @@ export default function EmployeeAttendancePage() {
             <Portal>
         <div className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-xs">
               <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl space-y-4 animate-fade-in text-xs">
-                <div className="flex items-center justify-between border-b border-[#F0E4D6] pb-3">
+                <div className="flex items-center justify-between border-b border-hrms-border pb-3">
                   <div className="flex items-center gap-2 font-extrabold text-sm text-slate-900">
                     <CalendarCheck className="h-4 w-4 text-orange-600" />
                     <span>Attendance Record ({formatISTDate(selectedRecord.date)})</span>
@@ -501,30 +501,30 @@ export default function EmployeeAttendancePage() {
                   </button>
                 </div>
 
-                <div className="space-y-3 rounded-xl bg-slate-50 p-4 text-xs font-medium text-slate-700 border border-[#F0E4D6]">
-                  <div className="flex justify-between border-b border-[#F0E4D6]/60 pb-2">
+                <div className="space-y-3 rounded-xl bg-slate-50 p-4 text-xs font-medium text-slate-700 border border-hrms-border">
+                  <div className="flex justify-between border-b border-hrms-border/60 pb-2">
                     <span className="text-slate-400">Date:</span>
                     <span className="font-bold text-slate-900">{formatISTDate(selectedRecord.date)}</span>
                   </div>
-                  <div className="flex justify-between border-b border-[#F0E4D6]/60 pb-2">
+                  <div className="flex justify-between border-b border-hrms-border/60 pb-2">
                     <span className="text-slate-400">Clock In Time (IST):</span>
                     <span className="font-bold text-slate-900 font-mono">
                       {formatISTTime(selectedRecord.checkIn || selectedRecord.checkInTime || selectedRecord.clockIn)}
                     </span>
                   </div>
-                  <div className="flex justify-between border-b border-[#F0E4D6]/60 pb-2">
+                  <div className="flex justify-between border-b border-hrms-border/60 pb-2">
                     <span className="text-slate-400">Clock Out Time (IST):</span>
                     <span className="font-bold text-slate-900 font-mono">
                       {formatISTTime(selectedRecord.checkOut || selectedRecord.checkOutTime || selectedRecord.clockOut)}
                     </span>
                   </div>
-                  <div className="flex justify-between border-b border-[#F0E4D6]/60 pb-2">
+                  <div className="flex justify-between border-b border-hrms-border/60 pb-2">
                     <span className="text-slate-400">Total Hours:</span>
                     <span className="font-bold text-orange-600 font-mono">
                       {formatWorkingHours(selectedRecord.workingHours)}
                     </span>
                   </div>
-                  <div className="flex justify-between border-b border-[#F0E4D6]/60 pb-2">
+                  <div className="flex justify-between border-b border-hrms-border/60 pb-2">
                     <span className="text-slate-400">Method / Location:</span>
                     <span className="font-bold text-slate-900">{selectedRecord.method || 'Web'} • {selectedRecord.location || 'Office HQ'}</span>
                   </div>
@@ -535,7 +535,7 @@ export default function EmployeeAttendancePage() {
                 </div>
 
                 {/* Helpdesk Correction Prompt */}
-                <div className="rounded-xl border border-[#FED7AA] bg-[#FFF7ED]/70 p-3 flex items-center justify-between text-orange-950">
+                <div className="rounded-xl border border-orange-200 bg-orange-50/70 p-3 flex items-center justify-between text-orange-950">
                   <div className="flex items-center gap-2">
                     <HelpCircle className="h-4 w-4 text-orange-600 shrink-0" />
                     <span className="font-semibold text-[11px]">Need to correct attendance?</span>
@@ -551,7 +551,7 @@ export default function EmployeeAttendancePage() {
                 <div className="flex justify-end pt-2">
                   <button
                     onClick={() => setSelectedRecord(null)}
-                    className="rounded-xl border border-[#F0E4D6] bg-white px-4 py-2 font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer"
+                    className="rounded-xl border border-hrms-border bg-white px-4 py-2 font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer"
                   >
                     Close
                   </button>

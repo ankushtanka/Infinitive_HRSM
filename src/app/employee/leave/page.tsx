@@ -123,7 +123,7 @@ export default function EmployeeLeavePage() {
     const days = record.extensionDays - record.waivedDays;
     return <div className="mt-1.5 flex flex-wrap items-center gap-1.5 text-[11px]">
       {days > 0 && <span className="font-medium text-orange-800">+{days} extension {days === 1 ? 'day' : 'days'}</span>}
-      {record.waiver && <span className="rounded-full border border-[#F0E4D6] bg-[#FFF7ED] px-2 py-0.5 font-semibold text-slate-700">
+      {record.waiver && <span className="rounded-full border border-hrms-border bg-orange-50 px-2 py-0.5 font-semibold text-slate-700">
         Waiver {record.waiver.status.toLowerCase()}
       </span>}
     </div>;
@@ -492,7 +492,7 @@ export default function EmployeeLeavePage() {
               <button
                 onClick={() => { policyState.retry(); void fetchData(); void waivers.refresh(); }}
                 disabled={isLoading}
-                className="inline-flex items-center gap-2 rounded-xl border border-[#F0E4D6] bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 shadow-2xs hover:bg-slate-50 disabled:opacity-50 transition-all cursor-pointer"
+                className="inline-flex items-center gap-2 rounded-xl border border-hrms-border bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 shadow-2xs hover:bg-slate-50 disabled:opacity-50 transition-all cursor-pointer"
               >
                 <RefreshCw className={`h-3.5 w-3.5 ${isLoading ? 'animate-spin' : ''}`} />
                 <span>Refresh Data</span>
@@ -513,7 +513,7 @@ export default function EmployeeLeavePage() {
                   setIsUrgent(false);
                   setIsApplyModalOpen(true);
                 }}
-                className="inline-flex items-center gap-2 rounded-xl bg-[#F97316] px-4 py-2 text-xs font-bold text-[#081220] shadow-sm hover:bg-[#EA580C] transition-all cursor-pointer"
+                className="inline-flex items-center gap-2 rounded-xl bg-orange-500 px-4 py-2 text-xs font-bold text-[#081220] shadow-sm hover:bg-orange-600 transition-all cursor-pointer"
               >
                 <Plus className="h-4 w-4" />
                 <span>Apply for Leave</span>
@@ -559,13 +559,13 @@ export default function EmployeeLeavePage() {
               {/* Leave Balance Cards */}
               <div className={`space-y-3 ${!internPolicy || isIntern ? 'hidden' : ''}`}>
                 <h2 className="text-xs font-bold uppercase tracking-wider text-slate-400">Leave Balance Summary</h2>                {balanceEntries.length === 0 ? (
-                  <div className="rounded-xl border border-dashed border-[#F0E4D6] bg-white p-6 text-center text-xs text-slate-400">
+                  <div className="rounded-xl border border-dashed border-hrms-border bg-white p-6 text-center text-xs text-slate-400">
                     No leave balance available.
                   </div>
                 ) : (
                   <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
                     {balanceEntries.map(([key, cat]) => (
-                      <div key={key} className="rounded-xl border border-[#F0E4D6] bg-white p-4 shadow-2xs space-y-2">
+                      <div key={key} className="rounded-xl border border-hrms-border bg-white p-4 shadow-2xs space-y-2">
                         <div className="flex items-center justify-between">
                           <span className="text-xs font-bold text-slate-900 truncate max-w-[120px]">{cat.name || key}</span>
                           <span
@@ -579,11 +579,11 @@ export default function EmployeeLeavePage() {
                           </span>
                         </div>
 
-                        <p className="text-2xl font-black text-[#C2410C]">
+                        <p className="text-2xl font-black text-orange-700">
                           {cat.remaining} <span className="text-xs font-medium text-slate-400">Days remaining</span>
                         </p>
 
-                        <div className="flex items-center justify-between text-[10px] text-slate-500 border-t border-[#F0E4D6] pt-2 font-mono">
+                        <div className="flex items-center justify-between text-[10px] text-slate-500 border-t border-hrms-border pt-2 font-mono">
                           <span>Quota: <strong className="text-slate-800">{cat.total}</strong></span>
                           <span>Used: <strong className="text-slate-800">{cat.used}</strong></span>
                           <span>Pending: <strong className="text-amber-600">{cat.pending}</strong></span>
@@ -595,11 +595,11 @@ export default function EmployeeLeavePage() {
               </div>
 
               {/* Leave Requests Table */}
-              <div className="rounded-xl border border-[#F0E4D6] bg-white shadow-xs overflow-hidden">
+              <div className="rounded-xl border border-hrms-border bg-white shadow-xs overflow-hidden">
                 {/* Filter Bar */}
-                <div className="border-b border-[#F0E4D6] p-4 flex flex-col sm:flex-row items-center justify-between gap-3 bg-[#FFFBF7]">
+                <div className="border-b border-hrms-border p-4 flex flex-col sm:flex-row items-center justify-between gap-3 bg-hrms-bg">
                   <h3 className="text-xs font-extrabold text-slate-900 uppercase tracking-wider flex items-center gap-2">
-                    <CalendarDays className="h-4 w-4 text-[#C2410C]" />
+                    <CalendarDays className="h-4 w-4 text-orange-700" />
                     <span>My Leave Requests</span>
                   </h3>
 
@@ -611,7 +611,7 @@ export default function EmployeeLeavePage() {
                         setFilterStatus(e.target.value);
                         setCurrentPage(1);
                       }}
-                      className="rounded-xl border border-[#F0E4D6] bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 outline-none"
+                      className="rounded-xl border border-hrms-border bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 outline-none"
                     >
                       <option value="All">All Statuses</option>
                       <option value="Pending">Pending</option>
@@ -627,7 +627,7 @@ export default function EmployeeLeavePage() {
                         setFilterUrgency(e.target.value);
                         setCurrentPage(1);
                       }}
-                      className="rounded-xl border border-[#F0E4D6] bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 outline-none"
+                      className="rounded-xl border border-hrms-border bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 outline-none"
                     >
                       <option value="All">All Urgencies</option>
                       <option value="Urgent">🚨 Urgent Requests</option>
@@ -641,7 +641,7 @@ export default function EmployeeLeavePage() {
                         setFilterDurationType(e.target.value);
                         setCurrentPage(1);
                       }}
-                      className="rounded-xl border border-[#F0E4D6] bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 outline-none"
+                      className="rounded-xl border border-hrms-border bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 outline-none"
                     >
                       <option value="All">All Durations</option>
                       <option value="FULL_DAY">Full Day</option>
@@ -656,7 +656,7 @@ export default function EmployeeLeavePage() {
                         setFilterLeaveType(e.target.value);
                         setCurrentPage(1);
                       }}
-                      className="rounded-xl border border-[#F0E4D6] bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 outline-none"
+                      className="rounded-xl border border-hrms-border bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 outline-none"
                     >
                       <option value="All">All Categories</option>
                       {effectiveLeaveTypes.map((t) => (
@@ -669,7 +669,7 @@ export default function EmployeeLeavePage() {
                     {(filterStatus !== 'All' || filterLeaveType !== 'All' || filterUrgency !== 'All' || filterDurationType !== 'All') && (
                       <button
                         onClick={handleResetFilters}
-                        className="inline-flex items-center gap-1 rounded-xl border border-[#F0E4D6] bg-slate-100 px-2 py-1 text-xs font-semibold text-slate-600 hover:bg-slate-200 cursor-pointer"
+                        className="inline-flex items-center gap-1 rounded-xl border border-hrms-border bg-slate-100 px-2 py-1 text-xs font-semibold text-slate-600 hover:bg-slate-200 cursor-pointer"
                       >
                         <RotateCcw className="h-3.5 w-3.5" />
                         <span>Reset</span>
@@ -692,21 +692,21 @@ export default function EmployeeLeavePage() {
                   <div className="hidden max-h-[580px] overflow-auto overscroll-contain lg:block" style={{ scrollbarWidth: 'thin' }}>
                     <table className="w-full min-w-[960px] table-fixed text-left text-xs text-slate-600">
                       <colgroup><col className="w-[18%]" /><col className="w-[20%]" /><col className="w-[8%]" /><col className="w-[14%]" /><col className="w-[10%]" /><col className="w-[10%]" /><col className="w-[20%]" /></colgroup>
-                      <thead className="sticky top-0 z-10 border-b border-[#F0E4D6] bg-[#FFF7ED] text-[10px] font-bold uppercase tracking-wider text-slate-600">
+                      <thead className="sticky top-0 z-10 border-b border-hrms-border bg-orange-50 text-[10px] font-bold uppercase tracking-wider text-slate-600">
                         <tr><th className="px-4 py-3">Request</th><th className="px-4 py-3">Dates &amp; time</th><th className="px-4 py-3">Duration</th><th className="px-4 py-3">Request info</th><th className="px-4 py-3">Submitted</th><th className="px-4 py-3">Status</th><th className="px-4 py-3 text-right">Actions</th></tr>
                       </thead>
-                      <tbody className="divide-y divide-[#F0E4D6]">
+                      <tbody className="divide-y divide-hrms-border">
                         {myRequests.map((req) => {
                           const requestId = req._id || req.id;
                           const statusStyle = req.status === 'Approved' ? 'border-emerald-200 bg-emerald-50 text-emerald-700' : req.status === 'Rejected' ? 'border-rose-200 bg-rose-50 text-rose-700' : req.status === 'Cancelled' ? 'border-slate-200 bg-slate-50 text-slate-600' : 'border-amber-200 bg-amber-50 text-amber-700';
-                          return <tr key={requestId} className="group transition-colors hover:bg-[#FFFBF7]">
+                          return <tr key={requestId} className="group transition-colors hover:bg-hrms-bg">
                             <td className="px-4 py-3"><div className="font-bold text-slate-900">{req.leaveType}</div><div className="mt-1 font-mono text-[10px] text-slate-400">ID {(requestId || '').substring(0, 8)}</div>{leaveWaiverSummary(requestId)}</td>
-                            <td className="px-4 py-3"><div className="font-semibold text-slate-800">{req.startDate === req.endDate ? req.startDate : <>{req.startDate}<span className="px-1.5 text-slate-400">to</span>{req.endDate}</>}</div>{req.durationType === 'HALF_DAY' && <div className="mt-1 text-[10px] font-semibold text-[#C2410C]">{req.session === 'SECOND_HALF' ? 'Second half' : 'First half'}{req.requestedStartTime && req.requestedEndTime ? ` · ${req.requestedStartTime}–${req.requestedEndTime}` : ''}</div>}{req.durationType === 'CUSTOM_HOURS' && req.requestedStartTime && <div className="mt-1 text-[10px] font-semibold text-[#C2410C]">{req.requestedStartTime}–{req.requestedEndTime}</div>}</td>
-                            <td className="px-4 py-3 font-bold text-[#C2410C]">{formatLeaveDurationText(req)}</td>
-                            <td className="px-4 py-3"><div className="flex flex-wrap items-center gap-1.5">{req.isUrgent ? <span className="inline-flex items-center gap-1 rounded-full border border-amber-200 bg-amber-50 px-2 py-1 text-[9px] font-extrabold text-amber-700"><Flame className="h-3 w-3 fill-amber-500" />Urgent</span> : <span className="rounded-full bg-slate-100 px-2 py-1 text-[9px] font-semibold text-slate-500">Normal</span>}{req.startDate === todayIST && <span className="rounded-full border border-blue-200 bg-blue-50 px-2 py-1 text-[9px] font-bold text-blue-700">Today</span>}</div>{req.attachmentFileId ? <a href={`/api/v1/leave/${requestId}/attachment/${req.attachmentFileId}`} target="_blank" rel="noopener noreferrer" className="mt-1.5 inline-flex max-w-full items-center gap-1 text-[10px] font-semibold text-[#C2410C] hover:underline"><Paperclip className="h-3 w-3 shrink-0" /><span className="truncate">{req.attachmentName || 'View attachment'}</span><Download className="h-3 w-3 shrink-0" /></a> : <span className="mt-1.5 block text-[10px] text-slate-400">No attachment</span>}</td>
+                            <td className="px-4 py-3"><div className="font-semibold text-slate-800">{req.startDate === req.endDate ? req.startDate : <>{req.startDate}<span className="px-1.5 text-slate-400">to</span>{req.endDate}</>}</div>{req.durationType === 'HALF_DAY' && <div className="mt-1 text-[10px] font-semibold text-orange-700">{req.session === 'SECOND_HALF' ? 'Second half' : 'First half'}{req.requestedStartTime && req.requestedEndTime ? ` · ${req.requestedStartTime}–${req.requestedEndTime}` : ''}</div>}{req.durationType === 'CUSTOM_HOURS' && req.requestedStartTime && <div className="mt-1 text-[10px] font-semibold text-orange-700">{req.requestedStartTime}–{req.requestedEndTime}</div>}</td>
+                            <td className="px-4 py-3 font-bold text-orange-700">{formatLeaveDurationText(req)}</td>
+                            <td className="px-4 py-3"><div className="flex flex-wrap items-center gap-1.5">{req.isUrgent ? <span className="inline-flex items-center gap-1 rounded-full border border-amber-200 bg-amber-50 px-2 py-1 text-[9px] font-extrabold text-amber-700"><Flame className="h-3 w-3 fill-amber-500" />Urgent</span> : <span className="rounded-full bg-slate-100 px-2 py-1 text-[9px] font-semibold text-slate-500">Normal</span>}{req.startDate === todayIST && <span className="rounded-full border border-blue-200 bg-blue-50 px-2 py-1 text-[9px] font-bold text-blue-700">Today</span>}</div>{req.attachmentFileId ? <a href={`/api/v1/leave/${requestId}/attachment/${req.attachmentFileId}`} target="_blank" rel="noopener noreferrer" className="mt-1.5 inline-flex max-w-full items-center gap-1 text-[10px] font-semibold text-orange-700 hover:underline"><Paperclip className="h-3 w-3 shrink-0" /><span className="truncate">{req.attachmentName || 'View attachment'}</span><Download className="h-3 w-3 shrink-0" /></a> : <span className="mt-1.5 block text-[10px] text-slate-400">No attachment</span>}</td>
                             <td className="px-4 py-3 text-slate-500">{req.requestedDate || '—'}</td>
                             <td className="px-4 py-3"><span className={`inline-flex rounded-full border px-2.5 py-1 text-[10px] font-bold ${statusStyle}`}>{req.status}</span></td>
-                            <td className="px-4 py-3 text-right"><div className="flex items-center justify-end gap-2"><button onClick={() => { setSelectedDetailRequest(req); setDetailModalOpen(true); }} className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg border border-[#F0E4D6] bg-white px-2.5 py-1.5 text-[11px] font-semibold text-orange-800 transition hover:bg-[#FFF1E0]"><Eye className="h-3.5 w-3.5" />Details</button>{(req.internCancellationNeedsSync || req.status.toLowerCase() === 'pending' || (req.status.toLowerCase() === 'approved' && req.startDate > todayIST)) && <button onClick={() => { setRequestToCancel(req); setCancelModalOpen(true); }} className="whitespace-nowrap rounded-lg border border-rose-200 bg-white px-2.5 py-1.5 text-[11px] font-semibold text-rose-700 hover:bg-rose-100">{req.internCancellationNeedsSync ? 'Retry update' : 'Cancel'}</button>}</div></td>
+                            <td className="px-4 py-3 text-right"><div className="flex items-center justify-end gap-2"><button onClick={() => { setSelectedDetailRequest(req); setDetailModalOpen(true); }} className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg border border-hrms-border bg-white px-2.5 py-1.5 text-[11px] font-semibold text-orange-800 transition hover:bg-hrms-nav-hover-bg"><Eye className="h-3.5 w-3.5" />Details</button>{(req.internCancellationNeedsSync || req.status.toLowerCase() === 'pending' || (req.status.toLowerCase() === 'approved' && req.startDate > todayIST)) && <button onClick={() => { setRequestToCancel(req); setCancelModalOpen(true); }} className="whitespace-nowrap rounded-lg border border-rose-200 bg-white px-2.5 py-1.5 text-[11px] font-semibold text-rose-700 hover:bg-rose-100">{req.internCancellationNeedsSync ? 'Retry update' : 'Cancel'}</button>}</div></td>
                           </tr>;
                         })}
                       </tbody>
@@ -717,11 +717,11 @@ export default function EmployeeLeavePage() {
                     {myRequests.map((req) => {
                       const requestId = req._id || req.id;
                       const statusStyle = req.status === 'Approved' ? 'border-emerald-200 bg-emerald-50 text-emerald-700' : req.status === 'Rejected' ? 'border-rose-200 bg-rose-50 text-rose-700' : req.status === 'Cancelled' ? 'border-slate-200 bg-slate-50 text-slate-600' : 'border-amber-200 bg-amber-50 text-amber-700';
-                      return <article key={requestId} className="rounded-xl border border-[#F0E4D6] bg-white p-4 shadow-2xs">
+                      return <article key={requestId} className="rounded-xl border border-hrms-border bg-white p-4 shadow-2xs">
                         <div className="flex items-start justify-between gap-3"><div><h4 className="font-bold text-slate-900">{req.leaveType}</h4><p className="mt-1 font-mono text-[10px] text-slate-400">ID {(requestId || '').substring(0, 8)}</p></div><span className={`inline-flex shrink-0 rounded-full border px-2.5 py-1 text-[10px] font-bold ${statusStyle}`}>{req.status}</span></div>
-                        <div className="mt-3 grid grid-cols-2 gap-x-3 gap-y-3 border-t border-[#F7EFE5] pt-3 text-xs"><div><span className="block text-[10px] font-semibold uppercase tracking-wide text-slate-400">Dates</span><span className="mt-1 block font-semibold text-slate-800">{req.startDate === req.endDate ? req.startDate : `${req.startDate} to ${req.endDate}`}</span></div><div><span className="block text-[10px] font-semibold uppercase tracking-wide text-slate-400">Duration</span><span className="mt-1 block font-bold text-[#C2410C]">{formatLeaveDurationText(req)}</span></div><div><span className="block text-[10px] font-semibold uppercase tracking-wide text-slate-400">Priority</span><span className={`mt-1 inline-flex items-center gap-1 font-semibold ${req.isUrgent ? 'text-amber-700' : 'text-slate-600'}`}>{req.isUrgent && <Flame className="h-3 w-3" />}{req.isUrgent ? 'Urgent' : 'Normal'}{req.startDate === todayIST ? ' · Today' : ''}</span></div><div><span className="block text-[10px] font-semibold uppercase tracking-wide text-slate-400">Submitted</span><span className="mt-1 block text-slate-600">{req.requestedDate || '—'}</span></div></div>
-                        {req.durationType === 'HALF_DAY' && <p className="mt-2 text-[11px] font-semibold text-[#C2410C]">{req.session === 'SECOND_HALF' ? 'Second half' : 'First half'}{req.requestedStartTime && req.requestedEndTime ? ` · ${req.requestedStartTime}–${req.requestedEndTime}` : ''}</p>}
-                        <div className="mt-3 flex items-center justify-between border-t border-[#F7EFE5] pt-3">{req.attachmentFileId ? <a href={`/api/v1/leave/${requestId}/attachment/${req.attachmentFileId}`} target="_blank" rel="noopener noreferrer" className="inline-flex max-w-[55%] items-center gap-1 text-[11px font-semibold text-[#C2410C]"><Paperclip className="h-3.5 w-3.5 shrink-0" /><span className="truncate">{req.attachmentName || 'Attachment'}</span><Download className="h-3 w-3 shrink-0" /></a> : <span className="text-[10px] text-slate-400">No attachment</span>}<div className="flex items-center gap-1"><button onClick={() => { setSelectedDetailRequest(req); setDetailModalOpen(true); }} className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg border border-[#F0E4D6] bg-white px-2.5 py-1.5 text-[11px] font-semibold text-orange-800 transition hover:bg-[#FFF1E0]"><Eye className="h-3.5 w-3.5" />Details</button>{(req.internCancellationNeedsSync || req.status.toLowerCase() === 'pending' || (req.status.toLowerCase() === 'approved' && req.startDate > todayIST)) && <button onClick={() => { setRequestToCancel(req); setCancelModalOpen(true); }} className="whitespace-nowrap rounded-lg border border-rose-200 bg-white px-2.5 py-1.5 text-[11px] font-semibold text-rose-700">Cancel</button>}</div></div>
+                        <div className="mt-3 grid grid-cols-2 gap-x-3 gap-y-3 border-t border-hrms-divider pt-3 text-xs"><div><span className="block text-[10px] font-semibold uppercase tracking-wide text-slate-400">Dates</span><span className="mt-1 block font-semibold text-slate-800">{req.startDate === req.endDate ? req.startDate : `${req.startDate} to ${req.endDate}`}</span></div><div><span className="block text-[10px] font-semibold uppercase tracking-wide text-slate-400">Duration</span><span className="mt-1 block font-bold text-orange-700">{formatLeaveDurationText(req)}</span></div><div><span className="block text-[10px] font-semibold uppercase tracking-wide text-slate-400">Priority</span><span className={`mt-1 inline-flex items-center gap-1 font-semibold ${req.isUrgent ? 'text-amber-700' : 'text-slate-600'}`}>{req.isUrgent && <Flame className="h-3 w-3" />}{req.isUrgent ? 'Urgent' : 'Normal'}{req.startDate === todayIST ? ' · Today' : ''}</span></div><div><span className="block text-[10px] font-semibold uppercase tracking-wide text-slate-400">Submitted</span><span className="mt-1 block text-slate-600">{req.requestedDate || '—'}</span></div></div>
+                        {req.durationType === 'HALF_DAY' && <p className="mt-2 text-[11px] font-semibold text-orange-700">{req.session === 'SECOND_HALF' ? 'Second half' : 'First half'}{req.requestedStartTime && req.requestedEndTime ? ` · ${req.requestedStartTime}–${req.requestedEndTime}` : ''}</p>}
+                        <div className="mt-3 flex items-center justify-between border-t border-hrms-divider pt-3">{req.attachmentFileId ? <a href={`/api/v1/leave/${requestId}/attachment/${req.attachmentFileId}`} target="_blank" rel="noopener noreferrer" className="inline-flex max-w-[55%] items-center gap-1 text-[11px font-semibold text-orange-700"><Paperclip className="h-3.5 w-3.5 shrink-0" /><span className="truncate">{req.attachmentName || 'Attachment'}</span><Download className="h-3 w-3 shrink-0" /></a> : <span className="text-[10px] text-slate-400">No attachment</span>}<div className="flex items-center gap-1"><button onClick={() => { setSelectedDetailRequest(req); setDetailModalOpen(true); }} className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg border border-hrms-border bg-white px-2.5 py-1.5 text-[11px] font-semibold text-orange-800 transition hover:bg-hrms-nav-hover-bg"><Eye className="h-3.5 w-3.5" />Details</button>{(req.internCancellationNeedsSync || req.status.toLowerCase() === 'pending' || (req.status.toLowerCase() === 'approved' && req.startDate > todayIST)) && <button onClick={() => { setRequestToCancel(req); setCancelModalOpen(true); }} className="whitespace-nowrap rounded-lg border border-rose-200 bg-white px-2.5 py-1.5 text-[11px] font-semibold text-rose-700">Cancel</button>}</div></div>
                         {leaveWaiverSummary(requestId)}
                       </article>;
                     })}
@@ -731,7 +731,7 @@ export default function EmployeeLeavePage() {
 
                 {/* Pagination Footer */}
                 {totalRequestsCount > 0 && (
-                  <div className="flex flex-col sm:flex-row items-center justify-between gap-3 border-t border-[#F0E4D6] bg-[#FFFBF7] px-4 py-3 text-xs text-slate-500">
+                  <div className="flex flex-col sm:flex-row items-center justify-between gap-3 border-t border-hrms-border bg-hrms-bg px-4 py-3 text-xs text-slate-500">
                     <div>
                       Showing <span className="font-bold text-slate-800">{myRequests.length}</span> of{' '}
                       <span className="font-bold text-slate-800">{totalRequestsCount}</span> leave requests
@@ -741,7 +741,7 @@ export default function EmployeeLeavePage() {
                       <button
                         disabled={currentPage <= 1}
                         onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
-                        className="inline-flex items-center gap-1 rounded-lg border border-[#F0E4D6] bg-white px-2.5 py-1 font-semibold text-slate-700 disabled:opacity-40 cursor-pointer"
+                        className="inline-flex items-center gap-1 rounded-lg border border-hrms-border bg-white px-2.5 py-1 font-semibold text-slate-700 disabled:opacity-40 cursor-pointer"
                       >
                         <ChevronLeft className="h-4 w-4" />
                         <span>Previous</span>
@@ -752,7 +752,7 @@ export default function EmployeeLeavePage() {
                       <button
                         disabled={currentPage >= totalPages}
                         onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
-                        className="inline-flex items-center gap-1 rounded-lg border border-[#F0E4D6] bg-white px-2.5 py-1 font-semibold text-slate-700 disabled:opacity-40 cursor-pointer"
+                        className="inline-flex items-center gap-1 rounded-lg border border-hrms-border bg-white px-2.5 py-1 font-semibold text-slate-700 disabled:opacity-40 cursor-pointer"
                       >
                         <span>Next</span>
                         <ChevronRight className="h-4 w-4" />
@@ -1299,10 +1299,10 @@ export default function EmployeeLeavePage() {
           {detailModalOpen && selectedDetailRequest && (
             <Portal>
               <div className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-xs">
-                <div role="dialog" aria-modal="true" aria-labelledby="leave-details-title" className="flex max-h-[calc(100dvh_-_2rem)] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-[#F0E4D6] bg-white text-xs text-slate-800 shadow-2xl animate-fade-in">
-                  <div className="flex shrink-0 items-center justify-between border-b border-[#F0E4D6] bg-[#FFF7ED] px-4 py-3.5 text-sm font-bold text-slate-900 sm:px-5">
+                <div role="dialog" aria-modal="true" aria-labelledby="leave-details-title" className="flex max-h-[calc(100dvh_-_2rem)] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-hrms-border bg-white text-xs text-slate-800 shadow-2xl animate-fade-in">
+                  <div className="flex shrink-0 items-center justify-between border-b border-hrms-border bg-orange-50 px-4 py-3.5 text-sm font-bold text-slate-900 sm:px-5">
                     <div className="flex items-center gap-2">
-                      <FileText className="h-4 w-4 text-[#C2410C]" />
+                      <FileText className="h-4 w-4 text-orange-700" />
                       <h2 id="leave-details-title">Leave Request Details</h2>
                     </div>
                     <button onClick={() => setDetailModalOpen(false)} className="rounded-lg p-1 text-slate-400 hover:text-slate-700 cursor-pointer" aria-label="Close">
@@ -1311,7 +1311,7 @@ export default function EmployeeLeavePage() {
                   </div>
 
                   <div className="min-h-0 space-y-3.5 overflow-y-auto overscroll-contain px-4 py-4 sm:px-5">
-                    <div className="grid grid-cols-2 gap-x-4 gap-y-3 rounded-xl border border-[#F0E4D6] bg-[#FFFBF7] p-3.5 text-xs font-medium text-slate-700 sm:grid-cols-3">
+                    <div className="grid grid-cols-2 gap-x-4 gap-y-3 rounded-xl border border-hrms-border bg-hrms-bg p-3.5 text-xs font-medium text-slate-700 sm:grid-cols-3">
                       <div className="min-w-0 space-y-1">
                         <span className="block text-[11px] text-slate-600">Request ID:</span>
                         <span className="font-bold text-slate-900 font-mono">{(selectedDetailRequest._id || selectedDetailRequest.id).substring(0, 10)}</span>
@@ -1359,18 +1359,18 @@ export default function EmployeeLeavePage() {
                         <span className="block text-[11px] text-slate-600">Total Duration:</span>
                         <span className="font-bold text-orange-600">{formatLeaveDurationText(selectedDetailRequest)}</span>
                       </div>
-                      <div className="col-span-full min-w-0 space-y-1 border-t border-[#F0E4D6] pt-2">
+                      <div className="col-span-full min-w-0 space-y-1 border-t border-hrms-border pt-2">
                         <span className="block text-[11px] text-slate-600">Reason:</span>
                         <span className="block whitespace-pre-wrap break-words font-semibold text-slate-900">{selectedDetailRequest.reason || 'None provided'}</span>
                       </div>
-                      <div className="col-span-full min-w-0 space-y-1 border-t border-[#F0E4D6] pt-2">
+                      <div className="col-span-full min-w-0 space-y-1 border-t border-hrms-border pt-2">
                         <span className="block text-[11px] text-slate-600">Document:</span>
                         {selectedDetailRequest.attachmentFileId ? (
                           <a
                             href={`/api/v1/leave/${selectedDetailRequest._id || selectedDetailRequest.id}/attachment/${selectedDetailRequest.attachmentFileId}`}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1 font-bold text-[#C2410C] hover:underline truncate"
+                            className="inline-flex items-center gap-1 font-bold text-orange-700 hover:underline truncate"
                           >
                             <Paperclip className="h-3 w-3 shrink-0" />
                             <span className="truncate max-w-[180px]">
@@ -1393,7 +1393,7 @@ export default function EmployeeLeavePage() {
                     </div>
 
                     {/* Workflow Timeline Indicator */}
-                    <div className="space-y-2 rounded-xl bg-slate-50/70 p-3 border border-[#F0E4D6] text-[11px]">
+                    <div className="space-y-2 rounded-xl bg-slate-50/70 p-3 border border-hrms-border text-[11px]">
                       <span className="font-bold text-slate-500 uppercase tracking-wider block">Approval status</span>
                       <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-slate-600 font-medium">
                         <span className="text-emerald-600 font-bold">1. Submitted</span>
@@ -1422,17 +1422,17 @@ export default function EmployeeLeavePage() {
                     )}
 
                     {waivers.records.some(record => record.kind === 'leave' && record.recordId === (selectedDetailRequest._id || selectedDetailRequest.id)) && (
-                      <section className="rounded-xl border border-[#F0E4D6] bg-[#FFFBF7] p-4">
+                      <section className="rounded-xl border border-hrms-border bg-hrms-bg p-4">
                         <h3 className="text-sm font-bold text-slate-900">Internship Extension</h3>
                         {renderWaiver('leave', selectedDetailRequest._id || selectedDetailRequest.id)}
                       </section>
                     )}
 
                   </div>
-                  <div className="flex shrink-0 justify-end border-t border-[#F0E4D6] bg-white px-4 py-3 sm:px-5">
+                  <div className="flex shrink-0 justify-end border-t border-hrms-border bg-white px-4 py-3 sm:px-5">
                     <button
                       onClick={() => setDetailModalOpen(false)}
-                      className="rounded-xl border border-[#F0E4D6] bg-white px-4 py-2 font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer"
+                      className="rounded-xl border border-hrms-border bg-white px-4 py-2 font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer"
                     >
                       Close
                     </button>
@@ -1447,7 +1447,7 @@ export default function EmployeeLeavePage() {
             <Portal>
               <div className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-xs">
                 <div className="w-full max-w-sm rounded-2xl bg-white p-5 shadow-2xl text-xs text-slate-800 space-y-3">
-                  <div className="flex items-center gap-2 font-bold text-sm text-slate-900 border-b border-[#F0E4D6] pb-3">
+                  <div className="flex items-center gap-2 font-bold text-sm text-slate-900 border-b border-hrms-border pb-3">
                     <CalendarOff className="h-4 w-4 text-amber-600" />
                     <span>Cancel Leave Request</span>
                   </div>
@@ -1460,13 +1460,13 @@ export default function EmployeeLeavePage() {
                     )}
                   </p>
 
-                  <div className="flex justify-end gap-2 border-t border-[#F0E4D6] pt-3">
+                  <div className="flex justify-end gap-2 border-t border-hrms-border pt-3">
                     <button
                       onClick={() => {
                         setCancelModalOpen(false);
                         setRequestToCancel(null);
                       }}
-                      className="rounded-xl border border-[#F0E4D6] px-3 py-1.5 font-semibold text-slate-600 hover:bg-slate-50 cursor-pointer"
+                      className="rounded-xl border border-hrms-border px-3 py-1.5 font-semibold text-slate-600 hover:bg-slate-50 cursor-pointer"
                     >
                       Keep Request
                     </button>

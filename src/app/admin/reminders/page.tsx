@@ -304,7 +304,7 @@ export default function RemindersDashboardPage() {
   const renderStatusBadge = (status: EmployeeReminder['status'], daysRemaining?: number) => {
     switch (status) {
       case 'UPCOMING':
-        return <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-[#FFF7ED] text-orange-700 border border-[#FED7AA]">Upcoming</span>;
+        return <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-orange-50 text-orange-700 border border-orange-200">Upcoming</span>;
       case 'PENDING':
         return <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-amber-50 text-amber-700 border border-amber-200">Pending Review</span>;
       case 'EXPIRING_SOON':
@@ -325,7 +325,7 @@ export default function RemindersDashboardPage() {
       return <span className="font-bold text-amber-600 bg-amber-50 px-2 py-0.5 rounded border border-amber-200 text-xs">Today</span>;
     }
     if (days === 1) {
-      return <span className="font-semibold text-orange-700 bg-[#FFF7ED] px-2 py-0.5 rounded border border-[#FED7AA] text-xs">Tomorrow</span>;
+      return <span className="font-semibold text-orange-700 bg-orange-50 px-2 py-0.5 rounded border border-orange-200 text-xs">Tomorrow</span>;
     }
     if (days > 1 && days <= 7) {
       return <span className="font-semibold text-orange-600 bg-orange-50 px-2 py-0.5 rounded border border-orange-200 text-xs">{days} days left</span>;
@@ -457,7 +457,7 @@ export default function RemindersDashboardPage() {
                 <p className="text-2xl font-bold text-slate-900 mt-1">{stats.probation.total}</p>
                 <p className="text-xs text-slate-400 mt-0.5">Active probation records</p>
               </div>
-              <div className="p-3 rounded-lg bg-[#FFF7ED] text-orange-500 border border-[#FED7AA]/60"><Clock className="w-6 h-6" /></div>
+              <div className="p-3 rounded-lg bg-orange-50 text-orange-500 border border-orange-200/60"><Clock className="w-6 h-6" /></div>
             </div>
 
             <div className="bg-white rounded-xl p-5 border border-slate-200/80 shadow-xs flex items-center justify-between">
@@ -506,7 +506,7 @@ export default function RemindersDashboardPage() {
                 <p className="text-2xl font-bold text-slate-900 mt-1">{stats.birthday.upcoming30d}</p>
                 <p className="text-xs text-slate-400 mt-0.5">Next 30 days</p>
               </div>
-              <div className="p-3 rounded-lg bg-[#FFF7ED] text-orange-500 border border-[#FED7AA]/60"><Calendar className="w-6 h-6" /></div>
+              <div className="p-3 rounded-lg bg-orange-50 text-orange-500 border border-orange-200/60"><Calendar className="w-6 h-6" /></div>
             </div>
 
             <div className="bg-white rounded-xl p-5 border border-slate-200/80 shadow-xs flex items-center justify-between">
@@ -524,7 +524,7 @@ export default function RemindersDashboardPage() {
                 <p className="text-2xl font-bold text-slate-900 mt-1">{stats.anniversary.upcoming30d}</p>
                 <p className="text-xs text-slate-400 mt-0.5">Years of service milestones</p>
               </div>
-              <div className="p-3 rounded-lg bg-[#FFF7ED] text-orange-500 border border-[#FED7AA]/60"><Award className="w-6 h-6" /></div>
+              <div className="p-3 rounded-lg bg-orange-50 text-orange-500 border border-orange-200/60"><Award className="w-6 h-6" /></div>
             </div>
           </div>
         )}
@@ -537,7 +537,7 @@ export default function RemindersDashboardPage() {
                 <p className="text-2xl font-bold text-slate-900 mt-1">{stats.documentExpiry.total}</p>
                 <p className="text-xs text-slate-400 mt-0.5">Passports, visas, contracts, certs</p>
               </div>
-              <div className="p-3 rounded-lg bg-[#FFF7ED] text-orange-500 border border-[#FED7AA]/60"><FileText className="w-6 h-6" /></div>
+              <div className="p-3 rounded-lg bg-orange-50 text-orange-500 border border-orange-200/60"><FileText className="w-6 h-6" /></div>
             </div>
 
             <div className="bg-white rounded-xl p-5 border border-slate-200/80 shadow-xs flex items-center justify-between">
@@ -577,7 +577,7 @@ export default function RemindersDashboardPage() {
                 <p className="text-2xl font-bold text-orange-500 mt-1">{stats.joining.upcoming}</p>
                 <p className="text-xs text-slate-400 mt-0.5">Pre-boarding underway</p>
               </div>
-              <div className="p-3 rounded-lg bg-[#FFF7ED] text-orange-500 border border-[#FED7AA]/60"><CalendarDays className="w-6 h-6" /></div>
+              <div className="p-3 rounded-lg bg-orange-50 text-orange-500 border border-orange-200/60"><CalendarDays className="w-6 h-6" /></div>
             </div>
 
             <div className="bg-white rounded-xl p-5 border border-slate-200/80 shadow-xs flex items-center justify-between">
@@ -755,7 +755,7 @@ export default function RemindersDashboardPage() {
                                 setProbationNote('');
                                 setIsProbationModalOpen(true);
                               }}
-                              className="px-2.5 py-1 rounded-md text-xs font-medium text-orange-700 bg-[#FFF7ED] hover:bg-[#FFEDD5] border border-[#FED7AA] transition"
+                              className="px-2.5 py-1 rounded-md text-xs font-medium text-orange-700 bg-orange-50 hover:bg-orange-100 border border-orange-200 transition"
                             >
                               Review & Action
                             </button>

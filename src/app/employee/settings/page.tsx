@@ -246,7 +246,7 @@ export default function EmployeeSettingsPage() {
           )}
 
           {/* PAGE HEADER & USER CONTEXT BADGE */}
-          <div className="flex flex-col gap-4 rounded-xl border border-[#F0E4D6] bg-white p-5 sm:p-6 shadow-xs lg:flex-row lg:items-center lg:justify-between">
+          <div className="flex flex-col gap-4 rounded-xl border border-hrms-border bg-white p-5 sm:p-6 shadow-xs lg:flex-row lg:items-center lg:justify-between">
             <div className="space-y-1.5">
               <div className="flex flex-wrap items-center gap-2.5">
                 <h1 className="text-2xl font-extrabold text-slate-900 tracking-tight">Account & Portal Settings</h1>
@@ -261,12 +261,12 @@ export default function EmployeeSettingsPage() {
 
               {/* Employee Context Pill */}
               <div className="flex flex-wrap items-center gap-3 pt-2 text-xs text-slate-600 font-medium">
-                <div className="flex items-center gap-1.5 rounded-lg bg-[#FFFBF7] px-3 py-1 border border-[#F0E4D6]">
+                <div className="flex items-center gap-1.5 rounded-lg bg-hrms-bg px-3 py-1 border border-hrms-border">
                   <User className="h-3.5 w-3.5 text-slate-400" />
                   <span className="font-bold text-slate-800">{employeeName}</span>
                   <span className="text-[10px] text-slate-400 font-mono">({employeeId})</span>
                 </div>
-                <div className="flex items-center gap-1.5 rounded-lg bg-[#FFFBF7] px-3 py-1 border border-[#F0E4D6]">
+                <div className="flex items-center gap-1.5 rounded-lg bg-hrms-bg px-3 py-1 border border-hrms-border">
                   <Building2 className="h-3.5 w-3.5 text-slate-400" />
                   <span>{designation}</span>
                   <span className="text-slate-300">•</span>
@@ -282,7 +282,7 @@ export default function EmployeeSettingsPage() {
                 className="inline-flex items-center gap-2 rounded-xl bg-slate-900 px-4 py-2.5 text-xs font-semibold text-white hover:bg-slate-800 transition-all cursor-pointer disabled:opacity-50 shadow-xs"
                 title="Refresh settings and profile"
               >
-                <RefreshCw className={`h-3.5 w-3.5 ${isRefreshing ? 'animate-spin text-[#EA580C]' : ''}`} />
+                <RefreshCw className={`h-3.5 w-3.5 ${isRefreshing ? 'animate-spin text-orange-600' : ''}`} />
                 <span>{isRefreshing ? 'Refreshing...' : 'Refresh Settings'}</span>
               </button>
             </div>
@@ -308,12 +308,12 @@ export default function EmployeeSettingsPage() {
           )}
 
           {/* SETTINGS CATEGORIZED TAB NAVIGATION */}
-          <div className="flex items-center border-b border-[#F0E4D6] bg-white rounded-2xl px-3 py-1 shadow-xs overflow-x-auto scrollbar-none">
+          <div className="flex items-center border-b border-hrms-border bg-white rounded-2xl px-3 py-1 shadow-xs overflow-x-auto scrollbar-none">
             <button
               onClick={() => setActiveTab('profile')}
               className={`flex items-center gap-2 px-4 py-3 text-xs font-extrabold border-b-2 transition-all whitespace-nowrap cursor-pointer ${
                 activeTab === 'profile'
-                  ? 'border-[#F97316] text-[#C2410C]'
+                  ? 'border-orange-500 text-orange-700'
                   : 'border-transparent text-slate-500 hover:text-slate-900'
               }`}
             >
@@ -325,7 +325,7 @@ export default function EmployeeSettingsPage() {
               onClick={() => setActiveTab('security')}
               className={`flex items-center gap-2 px-4 py-3 text-xs font-extrabold border-b-2 transition-all whitespace-nowrap cursor-pointer ${
                 activeTab === 'security'
-                  ? 'border-[#F97316] text-[#C2410C]'
+                  ? 'border-orange-500 text-orange-700'
                   : 'border-transparent text-slate-500 hover:text-slate-900'
               }`}
             >
@@ -337,14 +337,14 @@ export default function EmployeeSettingsPage() {
               onClick={() => setActiveTab('sessions')}
               className={`flex items-center gap-2 px-4 py-3 text-xs font-extrabold border-b-2 transition-all whitespace-nowrap cursor-pointer ${
                 activeTab === 'sessions'
-                  ? 'border-[#F97316] text-[#C2410C]'
+                  ? 'border-orange-500 text-orange-700'
                   : 'border-transparent text-slate-500 hover:text-slate-900'
               }`}
             >
               <ShieldCheck className="h-4 w-4" />
               <span>Two-Factor & Sessions</span>
               {sessions.length > 0 && (
-                <span className="rounded-full bg-[#FFF7ED] px-2 py-0.5 text-[10px] font-bold text-[#C2410C] border border-[#FED7AA]">
+                <span className="rounded-full bg-orange-50 px-2 py-0.5 text-[10px] font-bold text-orange-700 border border-orange-200">
                   {sessions.length}
                 </span>
               )}
@@ -354,7 +354,7 @@ export default function EmployeeSettingsPage() {
               onClick={() => setActiveTab('notifications')}
               className={`flex items-center gap-2 px-4 py-3 text-xs font-extrabold border-b-2 transition-all whitespace-nowrap cursor-pointer ${
                 activeTab === 'notifications'
-                  ? 'border-[#F97316] text-[#C2410C]'
+                  ? 'border-orange-500 text-orange-700'
                   : 'border-transparent text-slate-500 hover:text-slate-900'
               }`}
             >
@@ -367,13 +367,13 @@ export default function EmployeeSettingsPage() {
           {activeTab === 'profile' && (
             <div className="space-y-6">
               {/* Photo & Avatar Upload Card */}
-              <div className="rounded-xl border border-[#F0E4D6] bg-white p-6 shadow-xs space-y-4">
-                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-[#F0E4D6] pb-4">
+              <div className="rounded-xl border border-hrms-border bg-white p-6 shadow-xs space-y-4">
+                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-hrms-border pb-4">
                   <div>
                     <h2 className="text-sm font-extrabold text-slate-900">Profile Photo Avatar</h2>
                     <p className="text-xs text-slate-500 mt-0.5">Upload a professional headshot stored securely in MongoDB GridFS.</p>
                   </div>
-                  <span className="text-[10px] font-bold text-slate-400 bg-slate-100 px-2.5 py-1 rounded-lg border border-[#F0E4D6]">
+                  <span className="text-[10px] font-bold text-slate-400 bg-slate-100 px-2.5 py-1 rounded-lg border border-hrms-border">
                     JPG, PNG, WEBP (Max 5MB)
                   </span>
                 </div>
@@ -383,7 +383,7 @@ export default function EmployeeSettingsPage() {
                     <img
                       src={avatarUrl}
                       alt={employeeName}
-                      className="h-24 w-24 rounded-full object-cover border-4 border-[#F0E4D6] shadow-md"
+                      className="h-24 w-24 rounded-full object-cover border-4 border-hrms-border shadow-md"
                     />
                     {isPhotoUploading && (
                       <div className="absolute inset-0 rounded-full bg-slate-950/60 flex items-center justify-center text-white">
@@ -394,7 +394,7 @@ export default function EmployeeSettingsPage() {
 
                   <div className="space-y-3 text-center sm:text-left">
                     <div className="flex flex-wrap items-center justify-center sm:justify-start gap-3">
-                      <label className="inline-flex items-center gap-2 rounded-xl bg-[#F97316] px-4 py-2 text-xs font-bold text-[#081220] shadow-sm hover:bg-[#EA580C] transition-all cursor-pointer">
+                      <label className="inline-flex items-center gap-2 rounded-xl bg-orange-500 px-4 py-2 text-xs font-bold text-[#081220] shadow-sm hover:bg-orange-600 transition-all cursor-pointer">
                         <Camera className="h-3.5 w-3.5" />
                         <span>{isPhotoUploading ? 'Uploading...' : 'Upload New Photo'}</span>
                         <input
@@ -409,7 +409,7 @@ export default function EmployeeSettingsPage() {
                       <button
                         onClick={handlePhotoRemove}
                         disabled={isPhotoRemoving || avatarUrl.includes('unsplash')}
-                        className="inline-flex items-center gap-1.5 rounded-xl border border-[#F0E4D6] bg-white px-3.5 py-2 text-xs font-bold text-slate-700 hover:bg-rose-50 hover:text-rose-700 hover:border-rose-200 transition-all cursor-pointer disabled:opacity-40"
+                        className="inline-flex items-center gap-1.5 rounded-xl border border-hrms-border bg-white px-3.5 py-2 text-xs font-bold text-slate-700 hover:bg-rose-50 hover:text-rose-700 hover:border-rose-200 transition-all cursor-pointer disabled:opacity-40"
                       >
                         <Trash2 className="h-3.5 w-3.5 text-rose-500" />
                         <span>{isPhotoRemoving ? 'Removing...' : 'Remove Photo'}</span>
@@ -421,13 +421,13 @@ export default function EmployeeSettingsPage() {
               </div>
 
               {/* Employee Work Account Information (HR-Controlled Read-Only) */}
-              <div className="rounded-xl border border-[#F0E4D6] bg-white p-6 shadow-xs space-y-4">
-                <div className="flex items-center justify-between border-b border-[#F0E4D6] pb-4">
+              <div className="rounded-xl border border-hrms-border bg-white p-6 shadow-xs space-y-4">
+                <div className="flex items-center justify-between border-b border-hrms-border pb-4">
                   <div>
                     <h2 className="text-sm font-extrabold text-slate-900">Work & Account Details</h2>
                     <p className="text-xs text-slate-500 mt-0.5">Official employment records managed directly by HR Administration.</p>
                   </div>
-                  <span className="inline-flex items-center gap-1 rounded-lg bg-slate-100 px-2.5 py-1 text-[10px] font-bold text-slate-600 border border-[#F0E4D6]">
+                  <span className="inline-flex items-center gap-1 rounded-lg bg-slate-100 px-2.5 py-1 text-[10px] font-bold text-slate-600 border border-hrms-border">
                     <Lock className="h-3 w-3 text-slate-400" />
                     HR Read-Only
                   </span>
@@ -436,35 +436,35 @@ export default function EmployeeSettingsPage() {
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div className="space-y-1">
                     <label className="text-[11px] font-extrabold uppercase tracking-wider text-slate-500">Full Name</label>
-                    <div className="rounded-xl border border-[#F0E4D6] bg-[#FFFBF7] px-3.5 py-2.5 text-xs font-bold text-slate-900">
+                    <div className="rounded-xl border border-hrms-border bg-hrms-bg px-3.5 py-2.5 text-xs font-bold text-slate-900">
                       {employeeName}
                     </div>
                   </div>
 
                   <div className="space-y-1">
                     <label className="text-[11px] font-extrabold uppercase tracking-wider text-slate-500">Employee ID</label>
-                    <div className="rounded-xl border border-[#F0E4D6] bg-[#FFFBF7] px-3.5 py-2.5 text-xs font-mono font-bold text-[#C2410C]">
+                    <div className="rounded-xl border border-hrms-border bg-hrms-bg px-3.5 py-2.5 text-xs font-mono font-bold text-orange-700">
                       {employeeId}
                     </div>
                   </div>
 
                   <div className="space-y-1">
                     <label className="text-[11px] font-extrabold uppercase tracking-wider text-slate-500">Work Email Address</label>
-                    <div className="rounded-xl border border-[#F0E4D6] bg-[#FFFBF7] px-3.5 py-2.5 text-xs font-semibold text-slate-800">
+                    <div className="rounded-xl border border-hrms-border bg-hrms-bg px-3.5 py-2.5 text-xs font-semibold text-slate-800">
                       {email}
                     </div>
                   </div>
 
                   <div className="space-y-1">
                     <label className="text-[11px] font-extrabold uppercase tracking-wider text-slate-500">Department</label>
-                    <div className="rounded-xl border border-[#F0E4D6] bg-[#FFFBF7] px-3.5 py-2.5 text-xs font-semibold text-slate-800">
+                    <div className="rounded-xl border border-hrms-border bg-hrms-bg px-3.5 py-2.5 text-xs font-semibold text-slate-800">
                       {department}
                     </div>
                   </div>
 
                   <div className="space-y-1">
                     <label className="text-[11px] font-extrabold uppercase tracking-wider text-slate-500">Designation</label>
-                    <div className="rounded-xl border border-[#F0E4D6] bg-[#FFFBF7] px-3.5 py-2.5 text-xs font-semibold text-slate-800">
+                    <div className="rounded-xl border border-hrms-border bg-hrms-bg px-3.5 py-2.5 text-xs font-semibold text-slate-800">
                       {designation}
                     </div>
                   </div>
@@ -478,8 +478,8 @@ export default function EmployeeSettingsPage() {
                   </div>
                 </div>
 
-                <div className="rounded-xl bg-[#FFFBF7] p-3.5 border border-[#F0E4D6] text-[11px] text-slate-600 flex items-center gap-2">
-                  <Info className="h-4 w-4 text-[#C2410C] shrink-0" />
+                <div className="rounded-xl bg-hrms-bg p-3.5 border border-hrms-border text-[11px] text-slate-600 flex items-center gap-2">
+                  <Info className="h-4 w-4 text-orange-700 shrink-0" />
                   <span>To update official work details or department assignments, please submit an HR request via the Helpdesk portal.</span>
                 </div>
               </div>
@@ -488,10 +488,10 @@ export default function EmployeeSettingsPage() {
 
           {/* TAB 2: PASSWORD & SECURITY */}
           {activeTab === 'security' && (
-            <div className="max-w-2xl rounded-xl border border-[#F0E4D6] bg-white p-6 shadow-xs space-y-5">
-              <div className="border-b border-[#F0E4D6] pb-4">
+            <div className="max-w-2xl rounded-xl border border-hrms-border bg-white p-6 shadow-xs space-y-5">
+              <div className="border-b border-hrms-border pb-4">
                 <h2 className="text-base font-extrabold text-slate-900 flex items-center gap-2">
-                  <KeyRound className="h-5 w-5 text-[#C2410C]" />
+                  <KeyRound className="h-5 w-5 text-orange-700" />
                   <span>Account Password</span>
                 </h2>
                 <p className="text-xs text-slate-500 mt-1">
@@ -507,8 +507,8 @@ export default function EmployeeSettingsPage() {
           {activeTab === 'sessions' && (
             <div className="space-y-6">
               {/* Two-Factor Authentication Status Card */}
-              <div className="rounded-xl border border-[#F0E4D6] bg-white p-6 shadow-xs space-y-4">
-                <div className="flex items-center justify-between border-b border-[#F0E4D6] pb-4">
+              <div className="rounded-xl border border-hrms-border bg-white p-6 shadow-xs space-y-4">
+                <div className="flex items-center justify-between border-b border-hrms-border pb-4">
                   <div className="flex items-center gap-2.5">
                     <ShieldCheck className="h-5 w-5 text-emerald-600" />
                     <div>
@@ -522,16 +522,16 @@ export default function EmployeeSettingsPage() {
                   </span>
                 </div>
 
-                <div className="rounded-xl bg-[#FFFBF7] p-4 border border-[#F0E4D6] text-xs text-slate-700 leading-relaxed font-medium">
+                <div className="rounded-xl bg-hrms-bg p-4 border border-hrms-border text-xs text-slate-700 leading-relaxed font-medium">
                   Your login sessions require OTP verification codes dispatched to your registered email address (<strong className="text-slate-900">{email}</strong>).
                 </div>
               </div>
 
               {/* Active Device Sessions List */}
-              <div className="rounded-xl border border-[#F0E4D6] bg-white shadow-xs overflow-hidden">
-                <div className="border-b border-[#F0E4D6] bg-[#FFFBF7] px-5 py-4 flex items-center justify-between">
+              <div className="rounded-xl border border-hrms-border bg-white shadow-xs overflow-hidden">
+                <div className="border-b border-hrms-border bg-hrms-bg px-5 py-4 flex items-center justify-between">
                   <div className="flex items-center gap-2">
-                    <Monitor className="h-4 w-4 text-[#C2410C]" />
+                    <Monitor className="h-4 w-4 text-orange-700" />
                     <h2 className="text-sm font-extrabold text-slate-900">Active Device Sessions</h2>
                   </div>
                   <span className="text-xs font-semibold text-slate-500">
@@ -553,17 +553,17 @@ export default function EmployeeSettingsPage() {
                 ) : (
                   <div className="divide-y divide-slate-100">
                     {sessions.map((sess) => (
-                      <div key={sess.id} className="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:bg-[#FFFBF7]/80 transition-colors">
+                      <div key={sess.id} className="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:bg-hrms-bg/80 transition-colors">
                         <div className="flex items-start gap-3">
-                          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-slate-600 border border-[#F0E4D6]">
+                          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-slate-600 border border-hrms-border">
                             <Monitor className="h-5 w-5 text-slate-500" />
                           </div>
                           <div className="space-y-0.5">
                             <div className="flex items-center gap-2">
                               <h3 className="text-xs font-extrabold text-slate-900 truncate max-w-xs">{sess.userAgent}</h3>
                               {sess.isCurrent && (
-                                <span className="inline-flex items-center gap-1 rounded-full bg-[#FFF7ED] px-2.5 py-0.5 text-[10px] font-bold text-[#C2410C] border border-[#FED7AA]">
-                                  <Sparkles className="h-3 w-3 text-[#C2410C]" />
+                                <span className="inline-flex items-center gap-1 rounded-full bg-orange-50 px-2.5 py-0.5 text-[10px] font-bold text-orange-700 border border-orange-200">
+                                  <Sparkles className="h-3 w-3 text-orange-700" />
                                   CURRENT SESSION
                                 </span>
                               )}
@@ -596,10 +596,10 @@ export default function EmployeeSettingsPage() {
           {activeTab === 'notifications' && (
             <div className="space-y-6">
               {/* Notification Channel Health Status Card */}
-              <div className="rounded-xl border border-[#F0E4D6] bg-white p-6 shadow-xs space-y-4">
-                <div className="border-b border-[#F0E4D6] pb-4">
+              <div className="rounded-xl border border-hrms-border bg-white p-6 shadow-xs space-y-4">
+                <div className="border-b border-hrms-border pb-4">
                   <h2 className="text-sm font-extrabold text-slate-900 flex items-center gap-2">
-                    <Bell className="h-4 w-4 text-[#C2410C]" />
+                    <Bell className="h-4 w-4 text-orange-700" />
                     <span>Notification Channels Status</span>
                   </h2>
                   <p className="text-xs text-slate-500 mt-0.5">Enterprise delivery gateway connections configured for alert dispatch.</p>
@@ -611,17 +611,17 @@ export default function EmployeeSettingsPage() {
                     <span className="text-xs font-bold text-emerald-700 mt-1 block">CONNECTED & ACTIVE</span>
                   </div>
 
-                  <div className="rounded-xl border border-[#FED7AA] bg-[#FFF7ED] p-4">
-                    <span className="text-[11px] font-extrabold text-[#7C2D12] uppercase tracking-wider block">Email / SMTP</span>
-                    <span className="text-xs font-bold text-[#C2410C] mt-1 block">CONNECTED (Gmail SMTP)</span>
+                  <div className="rounded-xl border border-orange-200 bg-orange-50 p-4">
+                    <span className="text-[11px] font-extrabold text-orange-900 uppercase tracking-wider block">Email / SMTP</span>
+                    <span className="text-xs font-bold text-orange-700 mt-1 block">CONNECTED (Gmail SMTP)</span>
                   </div>
 
-                  <div className="rounded-xl border border-[#F0E4D6] bg-[#FFFBF7] p-4">
+                  <div className="rounded-xl border border-hrms-border bg-hrms-bg p-4">
                     <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider block">WhatsApp API</span>
                     <span className="text-xs font-semibold text-slate-600 mt-1 block">HR CONFIGURED</span>
                   </div>
 
-                  <div className="rounded-xl border border-[#F0E4D6] bg-[#FFFBF7] p-4">
+                  <div className="rounded-xl border border-hrms-border bg-hrms-bg p-4">
                     <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider block">SMS Gateway</span>
                     <span className="text-xs font-semibold text-slate-600 mt-1 block">HR CONFIGURED</span>
                   </div>
@@ -629,8 +629,8 @@ export default function EmployeeSettingsPage() {
               </div>
 
               {/* Event Preferences List */}
-              <div className="rounded-xl border border-[#F0E4D6] bg-white p-6 shadow-xs space-y-4">
-                <h2 className="text-sm font-extrabold text-slate-900 border-b border-[#F0E4D6] pb-3">Subscribed Notification Alerts</h2>
+              <div className="rounded-xl border border-hrms-border bg-white p-6 shadow-xs space-y-4">
+                <h2 className="text-sm font-extrabold text-slate-900 border-b border-hrms-border pb-3">Subscribed Notification Alerts</h2>
                 <div className="space-y-3">
                   {[
                     { title: 'HR Private Messages', desc: 'Direct notices and messages from HR Management', status: 'In-App + Email' },
@@ -639,7 +639,7 @@ export default function EmployeeSettingsPage() {
                     { title: 'Attendance Alert Bulletins', desc: 'Missing check-in reminders and overtime logs', status: 'In-App' },
                     { title: 'Helpdesk Response Notifications', desc: 'Replies and status changes on HR tickets', status: 'In-App + Email' },
                   ].map((pref, idx) => (
-                    <div key={idx} className="flex items-center justify-between rounded-xl border border-[#F0E4D6] bg-[#FFFBF7] p-3.5">
+                    <div key={idx} className="flex items-center justify-between rounded-xl border border-hrms-border bg-hrms-bg p-3.5">
                       <div>
                         <h3 className="text-xs font-bold text-slate-900">{pref.title}</h3>
                         <p className="text-[11px] text-slate-500">{pref.desc}</p>

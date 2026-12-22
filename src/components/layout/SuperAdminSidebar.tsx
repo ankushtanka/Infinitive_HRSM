@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
-import Image from 'next/image';
+import { OrganizationLogo, OrganizationName } from '@/components/branding/OrganizationThemeProvider';
 import { usePathname } from 'next/navigation';
 import {
   LayoutDashboard,
@@ -156,31 +156,24 @@ export const SuperAdminSidebar: React.FC<SuperAdminSidebarProps> = ({ isOpen, on
 
       {/* Sidebar Container */}
       <aside
-        className={`fixed top-0 bottom-0 left-0 z-50 flex flex-col bg-[#FFF7ED] text-[#7C2D12] border-r border-[#FED7AA] transition-all duration-300 ease-in-out lg:static lg:translate-x-0 ${
+        className={`fixed top-0 bottom-0 left-0 z-50 flex flex-col bg-orange-50 text-orange-900 border-r border-orange-200 transition-all duration-300 ease-in-out lg:static lg:translate-x-0 ${
           isOpen ? 'translate-x-0' : '-translate-x-full'
         } ${isCollapsed ? 'w-[72px]' : 'w-[248px]'}`}
       >
         {/* Header Branding */}
-        <div className="flex h-16 items-center justify-between border-b border-[#FED7AA] px-3.5">
+        <div className="flex h-16 items-center justify-between border-b border-orange-200 px-3.5">
           <Link href="/super-admin/dashboard" className="flex items-center gap-3 overflow-hidden group">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white p-1 shadow-xs border border-[#FED7AA] group-hover:scale-105 transition-transform overflow-hidden">
-              <Image
-                src="/infinitive-cloud-icon.png"
-                alt="Infinitive Cloud logo"
-                width={36}
-                height={36}
-                className="h-full w-full object-contain"
-                priority
-              />
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white p-1 shadow-xs border border-orange-200 group-hover:scale-105 transition-transform overflow-hidden">
+              <OrganizationLogo className="h-full w-full object-contain" />
             </div>
             {!isCollapsed && (
               <div className="truncate min-w-0">
                 <div className="flex items-center gap-1.5">
                   <span className="text-sm font-extrabold tracking-tight text-[#0F172A] truncate">
-                    Infinitive Cloud
+                    <OrganizationName />
                   </span>
                 </div>
-                <p className="text-[11px] font-semibold text-[#C2410C] truncate">
+                <p className="text-[11px] font-semibold text-orange-700 truncate">
                   Super Admin Control
                 </p>
               </div>
@@ -190,7 +183,7 @@ export const SuperAdminSidebar: React.FC<SuperAdminSidebarProps> = ({ isOpen, on
           {/* Desktop Collapse Toggle */}
           <button
             onClick={toggleCollapse}
-            className="hidden rounded-lg p-1.5 text-[#7C2D12] hover:bg-[#FFF1E0] hover:text-[#9A3412] lg:flex cursor-pointer transition-colors"
+            className="hidden rounded-lg p-1.5 text-orange-900 hover:bg-hrms-nav-hover-bg hover:text-orange-800 lg:flex cursor-pointer transition-colors"
             title={isCollapsed ? 'Expand Sidebar' : 'Collapse Sidebar'}
           >
             {isCollapsed ? <ChevronRight className="h-4 w-4" /> : <ChevronLeft className="h-4 w-4" />}
@@ -199,7 +192,7 @@ export const SuperAdminSidebar: React.FC<SuperAdminSidebarProps> = ({ isOpen, on
           {/* Mobile Close Button */}
           <button
             onClick={onClose}
-            className="rounded-lg p-1.5 text-[#7C2D12] hover:bg-[#FFF1E0] hover:text-[#9A3412] lg:hidden cursor-pointer"
+            className="rounded-lg p-1.5 text-orange-900 hover:bg-hrms-nav-hover-bg hover:text-orange-800 lg:hidden cursor-pointer"
             aria-label="Close Sidebar"
           >
             <X className="h-5 w-5" />
@@ -211,11 +204,11 @@ export const SuperAdminSidebar: React.FC<SuperAdminSidebarProps> = ({ isOpen, on
           {superAdminNavSections.map((sec) => (
             <div key={sec.category} className="space-y-1">
               {!isCollapsed ? (
-                <div className="px-3 text-[10px] font-bold uppercase tracking-wider text-[#9A3412] mb-1">
+                <div className="px-3 text-[10px] font-bold uppercase tracking-wider text-orange-800 mb-1">
                   {sec.category}
                 </div>
               ) : (
-                <div className="h-1 border-t border-[#FED7AA] my-2"></div>
+                <div className="h-1 border-t border-orange-200 my-2"></div>
               )}
 
               {sec.items.map((item) => {
@@ -231,16 +224,16 @@ export const SuperAdminSidebar: React.FC<SuperAdminSidebarProps> = ({ isOpen, on
                     title={isCollapsed ? item.name : undefined}
                     className={`group relative flex items-center justify-between rounded-lg px-3 py-2 text-[13px] font-medium transition-all ${
                       isActive
-                        ? 'bg-[#FFEDD5] text-[#9A3412] font-semibold border-l-[3px] border-[#EA580C] shadow-2xs'
-                        : 'text-[#7C2D12] hover:bg-[#FFF1E0] hover:text-[#9A3412]'
+                        ? 'bg-orange-100 text-orange-800 font-semibold border-l-[3px] border-orange-600 shadow-2xs'
+                        : 'text-orange-900 hover:bg-hrms-nav-hover-bg hover:text-orange-800'
                     } ${isCollapsed ? 'justify-center px-0 py-2.5' : ''}`}
                   >
                     <div className="flex items-center gap-3">
                       <Icon
                         className={`h-4.5 w-4.5 shrink-0 transition-colors ${
                           isActive
-                            ? 'text-[#9A3412]'
-                            : 'text-[#7C2D12] group-hover:text-[#9A3412]'
+                            ? 'text-orange-800'
+                            : 'text-orange-900 group-hover:text-orange-800'
                         }`}
                       />
                       {!isCollapsed && <span>{item.name}</span>}
@@ -250,8 +243,8 @@ export const SuperAdminSidebar: React.FC<SuperAdminSidebarProps> = ({ isOpen, on
                       <span
                         className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
                           isActive
-                            ? 'bg-[#EA580C] text-white'
-                            : 'bg-[#FFEDD5] text-[#9A3412] group-hover:bg-[#FED7AA]'
+                            ? 'bg-orange-600 text-white'
+                            : 'bg-orange-100 text-orange-800 group-hover:bg-orange-200'
                         }`}
                       >
                         {badgeText}
@@ -263,7 +256,7 @@ export const SuperAdminSidebar: React.FC<SuperAdminSidebarProps> = ({ isOpen, on
                       <div className="absolute left-full ml-3 z-50 hidden rounded-md bg-[#0F172A] px-2.5 py-1 text-xs text-white shadow-xl group-hover:block whitespace-nowrap border border-[#334155]">
                         {item.name}
                         {badgeText && (
-                          <span className="ml-1.5 rounded-full bg-[#EA580C] px-1.5 py-0.2 text-[9px] font-bold text-white">
+                          <span className="ml-1.5 rounded-full bg-orange-600 px-1.5 py-0.2 text-[9px] font-bold text-white">
                             {badgeText}
                           </span>
                         )}
@@ -277,14 +270,14 @@ export const SuperAdminSidebar: React.FC<SuperAdminSidebarProps> = ({ isOpen, on
         </div>
 
         {/* Footer Status Panel */}
-        <div className="border-t border-[#FED7AA] p-3">
+        <div className="border-t border-orange-200 p-3">
           {!isCollapsed ? (
-            <div className="rounded-xl bg-white/90 p-2.5 border border-[#FED7AA] text-xs shadow-2xs">
+            <div className="rounded-xl bg-white/90 p-2.5 border border-orange-200 text-xs shadow-2xs">
               <div className="flex items-center gap-2 font-bold text-[#0F172A]">
                 <span className="h-2 w-2 rounded-full bg-orange-500 animate-pulse"></span>
                 <span>Super Admin Active</span>
               </div>
-              <p className="mt-0.5 text-[10px] text-[#C2410C] font-semibold">Enterprise Governance v2.0</p>
+              <p className="mt-0.5 text-[10px] text-orange-700 font-semibold">Enterprise Governance v2.0</p>
             </div>
           ) : (
             <div className="flex justify-center" title="Super Admin Active">

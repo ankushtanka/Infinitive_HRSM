@@ -29,7 +29,7 @@ export const PreviewRequirementModal: React.FC<PreviewRequirementModalProps> = (
         {/* Header */}
         <div className="flex items-center justify-between border-b pb-3 font-bold text-sm text-slate-900">
           <div className="flex items-center gap-2">
-            <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#FFF7ED] text-orange-500">
+            <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-orange-50 text-orange-500">
               <Eye className="h-4 w-4" />
             </div>
             <div>
@@ -59,7 +59,7 @@ export const PreviewRequirementModal: React.FC<PreviewRequirementModalProps> = (
           <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm space-y-4">
             <div className="flex flex-wrap items-start justify-between gap-4 border-b pb-4">
               <div>
-                <span className="rounded-md bg-[#FFF7ED] px-2.5 py-1 text-[10px] font-bold text-orange-700 border border-[#FED7AA]">
+                <span className="rounded-md bg-orange-50 px-2.5 py-1 text-[10px] font-bold text-orange-700 border border-orange-200">
                   {requirement.department || 'Engineering'}
                 </span>
                 <h1 className="mt-2 text-xl font-extrabold text-slate-900">{requirement.jobTitle || 'Position Title'}</h1>

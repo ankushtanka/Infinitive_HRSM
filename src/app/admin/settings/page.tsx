@@ -1,4 +1,5 @@
 'use client';
+import Link from 'next/link';
 import { Portal } from '@/components/modals/Portal';
 
 import React, { useState, useRef, useEffect } from 'react';
@@ -477,6 +478,7 @@ export default function SettingsPage() {
       }
 
       setOrgData(data.data);
+      window.dispatchEvent(new Event('ems-branding-updated'));
       setIsDirty(false);
       showToast('Organization settings persisted to MongoDB successfully!', 'success');
     } catch (err: any) {
@@ -708,6 +710,11 @@ export default function SettingsPage() {
         </div>
       </div>
 
+      <Link href="/admin/settings/appearance" className="flex items-center justify-between gap-4 rounded-xl border border-hrms-border bg-white p-4 shadow-sm transition hover:bg-orange-50">
+        <span><span className="block text-sm font-bold text-slate-900">Appearance &amp; Branding</span><span className="mt-1 block text-xs text-slate-500">Five presets, custom brand colours, and a live preview for your organisation.</span></span>
+        <span className="shrink-0 text-xs font-semibold text-orange-700">Customise theme &rarr;</span>
+      </Link>
+
       {/* Settings Navigation Bar */}
       <div className="flex border-b border-slate-200 bg-white rounded-xl p-1 shadow-sm text-xs font-semibold text-slate-600 overflow-x-auto">
         {[
@@ -791,7 +798,7 @@ export default function SettingsPage() {
                 <div className="flex-1 space-y-3 text-center sm:text-left">
                   <div className="flex items-center justify-center sm:justify-start gap-2">
                     <h3 className="text-base font-bold text-slate-900">Admin Profile Photo</h3>
-                    <span className="flex items-center gap-1 rounded-md bg-[#FFF7ED] px-2 py-0.5 text-[10px] font-bold text-orange-700 border border-[#FED7AA]">
+                    <span className="flex items-center gap-1 rounded-md bg-orange-50 px-2 py-0.5 text-[10px] font-bold text-orange-700 border border-orange-200">
                       <ShieldCheck className="h-3 w-3" /> MongoDB GridFS Storage
                     </span>
                   </div>
@@ -802,12 +809,12 @@ export default function SettingsPage() {
 
                   {/* Selected File Details */}
                   {selectedFile && (
-                    <div className="inline-flex items-center gap-2 rounded-xl border border-[#FED7AA] bg-[#FFF7ED]/60 px-3 py-1.5 text-xs text-slate-900 font-medium">
+                    <div className="inline-flex items-center gap-2 rounded-xl border border-orange-200 bg-orange-50/60 px-3 py-1.5 text-xs text-slate-900 font-medium">
                       <FileImage className="h-4 w-4 text-orange-500" />
                       <span>
                         Selected: <strong>{selectedFile.name}</strong> ({(selectedFile.size / 1024).toFixed(1)} KB)
                       </span>
-                      <span className="rounded bg-[#FFEDD5] px-1.5 py-0.5 text-[10px] uppercase font-bold text-orange-800">
+                      <span className="rounded bg-orange-100 px-1.5 py-0.5 text-[10px] uppercase font-bold text-orange-800">
                         {selectedFile.type.split('/')[1]}
                       </span>
                     </div>

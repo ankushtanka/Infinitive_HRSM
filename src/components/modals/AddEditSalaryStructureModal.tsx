@@ -187,7 +187,7 @@ export const AddEditSalaryStructureModal: React.FC<AddEditSalaryStructureModalPr
               </div>
             </div>
 
-            <div className="rounded-lg bg-[#FFF7ED] p-2 text-right font-bold text-slate-900 border border-[#FED7AA]/60 text-xs">
+            <div className="rounded-lg bg-orange-50 p-2 text-right font-bold text-slate-900 border border-orange-200/60 text-xs">
               Estimated Gross Monthly Salary: ₹{computedGross.toLocaleString('en-IN')}
             </div>
           </div>

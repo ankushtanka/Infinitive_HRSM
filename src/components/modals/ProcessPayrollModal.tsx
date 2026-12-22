@@ -307,7 +307,7 @@ const [deductEsi, setDeductEsi] = useState<boolean>(true);
         <div>
           <div className="flex items-center justify-between border-b pb-4 font-bold text-sm text-slate-900">
             <div className="flex items-center gap-2">
-              <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#FFF7ED] text-orange-500 border border-[#FED7AA]/60">
+              <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-orange-50 text-orange-500 border border-orange-200/60">
                 <Calculator className="h-4 w-4" />
               </div>
               <div>
@@ -376,7 +376,7 @@ const [deductEsi, setDeductEsi] = useState<boolean>(true);
           {/* STEP 1: Select Payroll Month */}
           {currentStep === 1 && (
             <div className="space-y-4">
-              <div className="rounded-xl border border-[#FED7AA]/80 bg-[#FFF7ED]/50 p-3.5 text-slate-900">
+              <div className="rounded-xl border border-orange-200/80 bg-orange-50/50 p-3.5 text-slate-900">
                 <h4 className="font-bold text-xs flex items-center gap-1.5">
                   <Calendar className="h-4 w-4 text-orange-500" />
                   Step 1: Select Payroll Cycle Month & Year
@@ -439,7 +439,7 @@ const [deductEsi, setDeductEsi] = useState<boolean>(true);
           {/* STEP 2: Select Employees */}
           {currentStep === 2 && (
             <div className="space-y-4">
-              <div className="rounded-xl border border-[#FED7AA]/80 bg-[#FFF7ED]/50 p-3.5 text-slate-900">
+              <div className="rounded-xl border border-orange-200/80 bg-orange-50/50 p-3.5 text-slate-900">
                 <h4 className="font-bold text-xs flex items-center gap-1.5">
                   <Users className="h-4 w-4 text-orange-500" />
                   Step 2: Select Employees for Payroll Run
@@ -652,7 +652,7 @@ const [deductEsi, setDeductEsi] = useState<boolean>(true);
           {/* STEP 4: Calculate Payroll */}
           {currentStep === 4 && (
             <div className="space-y-4 text-center py-4">
-              <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-[#FFF7ED] text-orange-500 border border-[#FED7AA]/60 shadow-sm">
+              <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-orange-50 text-orange-500 border border-orange-200/60 shadow-sm">
                 <Calculator className="h-8 w-8 animate-pulse" />
               </div>
 

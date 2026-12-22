@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
-import Image from 'next/image';
+import { OrganizationLogo, OrganizationName } from '@/components/branding/OrganizationThemeProvider';
 import { usePathname } from 'next/navigation';
 import {
   LayoutDashboard,
@@ -351,26 +351,19 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose }) => {
           isOpen ? 'translate-x-0' : '-translate-x-full'
         } ${isCollapsed ? 'w-[72px]' : 'w-[248px]'} ${
           isAdminTheme
-            ? 'bg-[#FFF7ED] text-[#7C2D12] border-r border-[#FED7AA]'
+            ? 'bg-orange-50 text-orange-900 border-r border-orange-200'
             : 'bg-slate-950 text-slate-300 border-r border-slate-800/80'
         }`}
       >
         {/* Header Branding */}
         <div className={`flex h-16 items-center justify-between border-b px-3.5 ${
-          isAdminTheme ? 'border-[#FED7AA]' : 'border-slate-800/80'
+          isAdminTheme ? 'border-orange-200' : 'border-slate-800/80'
         }`}>
           <Link href={homeHref} className="flex items-center gap-3 overflow-hidden group">
             <div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl p-1 shadow-xs border transition-transform group-hover:scale-105 overflow-hidden ${
-              isAdminTheme ? 'bg-white border-[#FED7AA]' : 'bg-white border-slate-200/20 shadow-sm'
+              isAdminTheme ? 'bg-white border-orange-200' : 'bg-white border-slate-200/20 shadow-sm'
             }`}>
-              <Image
-                src="/infinitive-cloud-icon.png"
-                alt="Infinitive Cloud logo"
-                width={36}
-                height={36}
-                className="h-full w-full object-contain"
-                priority
-              />
+              <OrganizationLogo className="h-full w-full object-contain" />
             </div>
             {!isCollapsed && (
               <div className="truncate min-w-0">
@@ -378,11 +371,11 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose }) => {
                   <span className={`text-sm font-extrabold tracking-tight truncate ${
                     isAdminTheme ? 'text-[#0F172A]' : 'text-white'
                   }`}>
-                    Infinitive Cloud
+                    <OrganizationName />
                   </span>
                 </div>
                 <p className={`text-[11px] font-semibold truncate ${
-                  isAdminTheme ? 'text-[#C2410C]' : 'text-cyan-400 font-medium'
+                  isAdminTheme ? 'text-orange-700' : 'text-cyan-400 font-medium'
                 }`}>
                   Enterprise HR Suite
                 </p>
@@ -395,7 +388,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose }) => {
             onClick={() => setIsCollapsed(!isCollapsed)}
             className={`hidden rounded-lg p-1.5 transition-colors lg:flex cursor-pointer ${
               isAdminTheme
-                ? 'text-[#7C2D12] hover:bg-[#FFF1E0] hover:text-[#9A3412]'
+                ? 'text-orange-900 hover:bg-hrms-nav-hover-bg hover:text-orange-800'
                 : 'text-slate-400 hover:bg-slate-800 hover:text-white'
             }`}
             title={isCollapsed ? 'Expand Sidebar' : 'Collapse Sidebar'}
@@ -408,7 +401,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose }) => {
             onClick={onClose}
             className={`rounded-lg p-1.5 lg:hidden cursor-pointer ${
               isAdminTheme
-                ? 'text-[#7C2D12] hover:bg-[#FFF1E0]'
+                ? 'text-orange-900 hover:bg-hrms-nav-hover-bg'
                 : 'text-slate-400 hover:bg-slate-800 hover:text-white'
             }`}
             aria-label="Close Sidebar"
@@ -425,13 +418,13 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose }) => {
             <div key={sec.category} className="space-y-1">
               {!isCollapsed ? (
                 <div className={`px-3 text-[10px] font-bold uppercase tracking-wider mb-1 ${
-                  isAdminTheme ? 'text-[#9A3412]' : 'text-slate-500'
+                  isAdminTheme ? 'text-orange-800' : 'text-slate-500'
                 }`}>
                   {sec.category}
                 </div>
               ) : (
                 <div className={`h-1 border-t my-2 ${
-                  isAdminTheme ? 'border-[#FED7AA]' : 'border-slate-800/60'
+                  isAdminTheme ? 'border-orange-200' : 'border-slate-800/60'
                 }`}></div>
               )}
 
@@ -450,8 +443,8 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose }) => {
                     className={`group relative flex items-center justify-between rounded-lg px-3 py-2 text-[13px] font-medium transition-all ${
                       isAdminTheme
                         ? isActive
-                          ? 'bg-[#FFEDD5] text-[#9A3412] font-semibold border-l-[3px] border-[#EA580C] shadow-2xs'
-                          : 'text-[#7C2D12] hover:bg-[#FFF1E0] hover:text-[#9A3412]'
+                          ? 'bg-orange-100 text-orange-800 font-semibold border-l-[3px] border-orange-600 shadow-2xs'
+                          : 'text-orange-900 hover:bg-hrms-nav-hover-bg hover:text-orange-800'
                         : isActive
                           ? 'bg-indigo-600 text-white shadow-sm shadow-indigo-600/30 font-semibold'
                           : 'text-slate-400 hover:bg-slate-800/80 hover:text-slate-100'
@@ -462,8 +455,8 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose }) => {
                         className={`h-4.5 w-4.5 shrink-0 transition-colors ${
                           isAdminTheme
                             ? isActive
-                              ? 'text-[#9A3412]'
-                              : 'text-[#7C2D12] group-hover:text-[#9A3412]'
+                              ? 'text-orange-800'
+                              : 'text-orange-900 group-hover:text-orange-800'
                             : isActive
                               ? 'text-white'
                               : 'text-slate-400 group-hover:text-slate-200'
@@ -477,8 +470,8 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose }) => {
                         className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
                           isAdminTheme
                             ? isActive
-                              ? 'bg-[#EA580C] text-white'
-                              : 'bg-[#FFEDD5] text-[#9A3412] group-hover:bg-[#FED7AA]'
+                              ? 'bg-orange-600 text-white'
+                              : 'bg-orange-100 text-orange-800 group-hover:bg-orange-200'
                             : isActive
                               ? 'bg-white/20 text-white'
                               : 'bg-slate-800 text-indigo-400 group-hover:bg-slate-700'
@@ -493,7 +486,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose }) => {
                       <div className="absolute left-full ml-3 z-50 hidden rounded-md bg-slate-900 px-2.5 py-1 text-xs text-white shadow-xl group-hover:block whitespace-nowrap border border-slate-700">
                         {item.name}
                         {badgeText && (
-                          <span className={`ml-1.5 rounded-full px-1.5 py-0.2 text-[9px] font-bold ${isAdminTheme ? "bg-[#EA580C] text-white" : "bg-indigo-600 text-white"}`}>
+                          <span className={`ml-1.5 rounded-full px-1.5 py-0.2 text-[9px] font-bold ${isAdminTheme ? "bg-orange-600 text-white" : "bg-indigo-600 text-white"}`}>
                             {badgeText}
                           </span>
                         )}
@@ -508,12 +501,12 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose }) => {
 
         {/* Footer Status Panel */}
         <div className={`border-t p-3 ${
-          isAdminTheme ? 'border-[#FED7AA]' : 'border-slate-800/80'
+          isAdminTheme ? 'border-orange-200' : 'border-slate-800/80'
         }`}>
           {!isCollapsed ? (
             <div className={`rounded-xl p-2.5 border text-xs ${
               isAdminTheme
-                ? 'bg-[#FFF7ED] border-[#FED7AA] text-[#0F172A]'
+                ? 'bg-orange-50 border-orange-200 text-[#0F172A]'
                 : 'bg-slate-900/80 border-slate-800 text-slate-200'
             }`}>
               <div className={`flex items-center gap-2 font-semibold ${
@@ -523,7 +516,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose }) => {
                 <span>{isManager ? 'Manager Panel' : isEmployee ? 'Employee Portal' : 'HR Master Panel'}</span>
               </div>
               <p className={`mt-0.5 text-[10px] font-medium ${
-                isAdminTheme ? 'text-[#7C2D12]' : 'text-slate-400'
+                isAdminTheme ? 'text-orange-900' : 'text-slate-400'
               }`}>Enterprise Edition</p>
             </div>
           ) : (

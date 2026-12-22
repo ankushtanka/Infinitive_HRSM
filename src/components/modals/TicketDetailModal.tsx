@@ -250,7 +250,7 @@ export const TicketDetailModal: React.FC<TicketDetailModalProps> = ({
       case 'High':
         return 'bg-amber-100 text-amber-800 border-amber-300 font-semibold';
       case 'Medium':
-        return 'bg-[#FFF7ED] text-orange-800 border-[#FED7AA]';
+        return 'bg-orange-50 text-orange-800 border-orange-200';
       default:
         return 'bg-slate-100 text-slate-700 border-slate-200';
     }
@@ -259,9 +259,9 @@ export const TicketDetailModal: React.FC<TicketDetailModalProps> = ({
   const getStatusBadgeClass = (status: string) => {
     switch (status) {
       case 'Open':
-        return 'bg-[#FFF7ED] text-orange-800 border-[#FED7AA]';
+        return 'bg-orange-50 text-orange-800 border-orange-200';
       case 'Assigned':
-        return 'bg-[#FFF7ED] text-orange-800 border-[#FED7AA]';
+        return 'bg-orange-50 text-orange-800 border-orange-200';
       case 'In Progress':
         return 'bg-amber-100 text-amber-800 border-amber-200';
       case 'Resolved':
@@ -280,7 +280,7 @@ export const TicketDetailModal: React.FC<TicketDetailModalProps> = ({
       <div className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4 animate-in fade-in duration-200">
       <div className="w-full max-w-4xl bg-white rounded-2xl shadow-2xl border border-slate-100 overflow-hidden flex flex-col max-h-[92vh]">
         {/* Header */}
-        <div className="flex items-center justify-between px-6 py-4 bg-white border-b border-[#FED7AA]/60 text-slate-900">
+        <div className="flex items-center justify-between px-6 py-4 bg-white border-b border-orange-200/60 text-slate-900">
           <div className="flex items-center gap-3">
             <span className="font-mono font-bold text-sm px-2.5 py-1 rounded-lg bg-orange-500/20 text-orange-300 border border-orange-400/30">
               {ticket?.ticketNo || 'HR Ticket'}
@@ -356,7 +356,7 @@ export const TicketDetailModal: React.FC<TicketDetailModalProps> = ({
               </div>
 
               <div>
-                <span className="inline-block px-2.5 py-0.5 rounded-md bg-[#FFF7ED] text-orange-700 font-bold text-[10px] uppercase tracking-wider mb-1.5 border border-[#FED7AA]">
+                <span className="inline-block px-2.5 py-0.5 rounded-md bg-orange-50 text-orange-700 font-bold text-[10px] uppercase tracking-wider mb-1.5 border border-orange-200">
                   {ticket.requestType}
                 </span>
                 <h2 className="text-base font-bold text-slate-900">{ticket.subject}</h2>
@@ -439,7 +439,7 @@ export const TicketDetailModal: React.FC<TicketDetailModalProps> = ({
 
                 {/* Inline Assignment Form */}
                 {isAssigning && (
-                  <div className="p-3 bg-[#FFF7ED]/80 border border-[#FED7AA] rounded-xl space-y-2">
+                  <div className="p-3 bg-orange-50/80 border border-orange-200 rounded-xl space-y-2">
                     <span className="text-xs font-bold text-slate-900 block">Assign Ticket to Staff Member:</span>
                     <div className="flex items-center gap-2">
                       <select
@@ -575,7 +575,7 @@ export const TicketDetailModal: React.FC<TicketDetailModalProps> = ({
                         key={cmt.id}
                         className={`flex flex-col ${
                           cmt.isInternal
-                            ? 'bg-[#FFF7ED]/80 border border-[#FED7AA] rounded-2xl p-3'
+                            ? 'bg-orange-50/80 border border-orange-200 rounded-2xl p-3'
                             : isMe
                             ? 'items-end'
                             : 'items-start'
@@ -633,7 +633,7 @@ export const TicketDetailModal: React.FC<TicketDetailModalProps> = ({
               {/* Comment Input Form */}
               <form onSubmit={handlePostComment} className="pt-3 border-t border-slate-100 space-y-2">
                 {commentFile && (
-                  <div className="flex items-center gap-2 px-3 py-1 bg-[#FFF7ED] border border-[#FED7AA]/60 rounded-xl text-xs text-orange-700 w-fit font-medium">
+                  <div className="flex items-center gap-2 px-3 py-1 bg-orange-50 border border-orange-200/60 rounded-xl text-xs text-orange-700 w-fit font-medium">
                     <Paperclip className="w-3.5 h-3.5" />
                     <span className="truncate max-w-[200px]">{commentFile.name}</span>
                     <button
@@ -647,7 +647,7 @@ export const TicketDetailModal: React.FC<TicketDetailModalProps> = ({
                 )}
 
                 <div className="flex items-center gap-2">
-                  <label className="p-2 text-slate-400 hover:text-orange-600 hover:bg-[#FFF7ED] rounded-xl cursor-pointer transition-colors">
+                  <label className="p-2 text-slate-400 hover:text-orange-600 hover:bg-orange-50 rounded-xl cursor-pointer transition-colors">
                     <Paperclip className="w-4 h-4" />
                     <input
                       type="file"

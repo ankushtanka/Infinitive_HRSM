@@ -99,7 +99,7 @@ export const Modal: React.FC<ModalProps> = ({
           {/* Optional Fixed Header */}
           {(title || showCloseButton) && (
             <div
-              className={`shrink-0 flex items-center justify-between border-b border-[#FED7AA]/60 bg-white p-4 text-slate-900 ${headerClassName}`}
+              className={`shrink-0 flex items-center justify-between border-b border-orange-200/60 bg-white p-4 text-slate-900 ${headerClassName}`}
             >
               <div className="flex items-center gap-2.5 min-w-0 pr-2">
                 {icon && <div className="shrink-0 text-orange-500">{icon}</div>}
@@ -137,7 +137,7 @@ export const Modal: React.FC<ModalProps> = ({
 
           {/* Optional Fixed Footer */}
           {footer && (
-            <div className="shrink-0 flex items-center justify-end gap-3 border-t border-[#FED7AA]/40 bg-white p-3.5 sm:p-4 shadow-xs">
+            <div className="shrink-0 flex items-center justify-end gap-3 border-t border-orange-200/40 bg-white p-3.5 sm:p-4 shadow-xs">
               {footer}
             </div>
           )}

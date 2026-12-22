@@ -37,8 +37,8 @@ export const WelcomeSection: React.FC<WelcomeSectionProps> = ({
           <h2 className="text-[26px] font-bold leading-8 tracking-tight text-[#0F172A]">
             Welcome back, {displayName}!
           </h2>
-          <span className="inline-flex items-center rounded-full bg-[#FFF7ED] px-3 py-1 text-xs font-semibold text-[#C2410C] border border-[#FED7AA]">
-            <Sparkles className="mr-1.5 h-3.5 w-3.5 text-[#EA580C]" /> {roleLabel}
+          <span className="inline-flex items-center rounded-full bg-orange-50 px-3 py-1 text-xs font-semibold text-orange-700 border border-orange-200">
+            <Sparkles className="mr-1.5 h-3.5 w-3.5 text-orange-600" /> {roleLabel}
           </span>
         </div>
         <p className="mt-1 text-[13px] font-normal text-[#64748B]">
@@ -48,8 +48,8 @@ export const WelcomeSection: React.FC<WelcomeSectionProps> = ({
 
       <div className="flex flex-wrap items-center gap-3">
         {/* Dynamic Date Display */}
-        <div className="flex h-10 items-center gap-2 rounded-lg border border-[#F0E4D6] bg-white px-3.5 text-xs font-medium text-[#0F172A] shadow-2xs">
-          <Calendar className="h-4 w-4 text-[#EA580C]" />
+        <div className="flex h-10 items-center gap-2 rounded-lg border border-hrms-border bg-white px-3.5 text-xs font-medium text-[#0F172A] shadow-2xs">
+          <Calendar className="h-4 w-4 text-orange-600" />
           <span>{currentDateFormatted || 'Loading date...'}</span>
         </div>
 
@@ -58,9 +58,9 @@ export const WelcomeSection: React.FC<WelcomeSectionProps> = ({
           <button
             onClick={onAddEmployee}
             type="button"
-            className="flex h-10 items-center gap-2 rounded-lg bg-[#F97316] px-4 text-xs font-semibold text-[#0B1220] shadow-xs transition-all duration-150 hover:bg-[#EA580C] active:bg-[#C2410C] cursor-pointer"
+            className="flex h-10 items-center gap-2 rounded-lg bg-orange-500 px-4 text-xs font-semibold text-hrms-on-primary shadow-xs transition-all duration-150 hover:bg-orange-600 active:bg-orange-700 cursor-pointer"
           >
-            <UserPlus className="h-4 w-4 text-[#0B1220]" />
+            <UserPlus className="h-4 w-4 text-hrms-on-primary" />
             <span>+ Add Employee</span>
           </button>
         )}

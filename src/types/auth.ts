@@ -9,6 +9,7 @@ export interface AuthUser {
   email: string;
   avatar: string;
   role: UserRole;
+  organizationId?: string;
   phone?: string;
   department?: string;
   designation?: string;

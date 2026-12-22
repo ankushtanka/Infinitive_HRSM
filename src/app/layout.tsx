@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import '@/app/globals.css';
+import { OrganizationThemeProvider } from '@/components/branding/OrganizationThemeProvider';
 
 export const metadata: Metadata = {
   title: 'Infinitive Cloud — Enterprise HR Suite',
@@ -19,7 +20,7 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body className="bg-slate-50 text-slate-900 font-sans antialiased min-h-screen">
-        {children}
+        <OrganizationThemeProvider>{children}</OrganizationThemeProvider>
       </body>
     </html>
   );

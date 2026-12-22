@@ -78,10 +78,10 @@ function CompleteAccountContent() {
   };
 
   return (
-    <div className="flex min-h-screen w-full items-center justify-center bg-[#FFFCF8] p-4 font-sans text-slate-900">
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,_var(--tw-gradient-stops))] from-orange-100/60 via-[#FFFCF8] to-[#FFFCF8] pointer-events-none" />
+    <div className="flex min-h-screen w-full items-center justify-center bg-hrms-bg p-4 font-sans text-slate-900">
+      <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,_var(--tw-gradient-stops))] from-orange-100/60 via-hrms-bg to-hrms-bg pointer-events-none" />
 
-      <div className="relative w-full max-w-lg rounded-3xl border border-[#F0E4D6] bg-white p-6 sm:p-8 shadow-2xl backdrop-blur-xl space-y-6">
+      <div className="relative w-full max-w-lg rounded-3xl border border-hrms-border bg-white p-6 sm:p-8 shadow-2xl backdrop-blur-xl space-y-6">
         {/* Header */}
         <div className="flex flex-col items-center text-center space-y-2">
           <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-tr from-orange-700 to-orange-600 shadow-lg shadow-orange-500/20">
@@ -120,7 +120,7 @@ function CompleteAccountContent() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 required
-                className="w-full rounded-xl border border-[#F0E4D6] bg-[#FFFCF8] py-2.5 pl-10 pr-4 text-xs text-slate-900 placeholder-slate-500 focus:border-orange-500 focus:outline-none focus:ring-1 focus:ring-orange-500"
+                className="w-full rounded-xl border border-hrms-border bg-hrms-bg py-2.5 pl-10 pr-4 text-xs text-slate-900 placeholder-slate-500 focus:border-orange-500 focus:outline-none focus:ring-1 focus:ring-orange-500"
                 placeholder="user@organization.com"
               />
             </div>
@@ -136,7 +136,7 @@ function CompleteAccountContent() {
                 onChange={(e) => setOtp(e.target.value.replace(/\D/g, '').slice(0, 6))}
                 required
                 maxLength={6}
-                className="w-full rounded-xl border border-[#F0E4D6] bg-[#FFFCF8] py-2.5 pl-10 pr-4 text-xs text-slate-900 placeholder-slate-500 focus:border-orange-500 focus:outline-none focus:ring-1 focus:ring-orange-500 font-mono"
+                className="w-full rounded-xl border border-hrms-border bg-hrms-bg py-2.5 pl-10 pr-4 text-xs text-slate-900 placeholder-slate-500 focus:border-orange-500 focus:outline-none focus:ring-1 focus:ring-orange-500 font-mono"
                 placeholder="123456"
               />
             </div>
@@ -152,7 +152,7 @@ function CompleteAccountContent() {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   required
-                  className="w-full rounded-xl border border-[#F0E4D6] bg-[#FFFCF8] py-2.5 pl-10 pr-9 text-xs text-slate-900 placeholder-slate-500 focus:border-orange-500 focus:outline-none focus:ring-1 focus:ring-orange-500 font-mono"
+                  className="w-full rounded-xl border border-hrms-border bg-hrms-bg py-2.5 pl-10 pr-9 text-xs text-slate-900 placeholder-slate-500 focus:border-orange-500 focus:outline-none focus:ring-1 focus:ring-orange-500 font-mono"
                   placeholder="••••••••"
                 />
                 <button
@@ -174,7 +174,7 @@ function CompleteAccountContent() {
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
                   required
-                  className="w-full rounded-xl border border-[#F0E4D6] bg-[#FFFCF8] py-2.5 pl-10 pr-4 text-xs text-slate-900 placeholder-slate-500 focus:border-orange-500 focus:outline-none focus:ring-1 focus:ring-orange-500 font-mono"
+                  className="w-full rounded-xl border border-hrms-border bg-hrms-bg py-2.5 pl-10 pr-4 text-xs text-slate-900 placeholder-slate-500 focus:border-orange-500 focus:outline-none focus:ring-1 focus:ring-orange-500 font-mono"
                   placeholder="••••••••"
                 />
               </div>
@@ -188,7 +188,7 @@ function CompleteAccountContent() {
           <button
             type="submit"
             disabled={isLoading}
-            className="flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-orange-700 to-orange-600 py-3 text-xs font-bold text-white shadow-lg shadow-orange-500/20 hover:from-orange-800 hover:to-orange-700 transition disabled:opacity-50"
+            className="theme-primary-button flex w-full items-center justify-center gap-2 rounded-xl py-3 text-xs font-bold shadow-lg shadow-orange-500/20 transition disabled:opacity-50"
           >
             {isLoading ? (
               <>
@@ -205,7 +205,7 @@ function CompleteAccountContent() {
         </form>
 
         {/* Footer */}
-        <div className="border-t border-[#F0E4D6] pt-4 text-center">
+        <div className="border-t border-hrms-border pt-4 text-center">
           <Link href="/login" className="inline-flex items-center gap-1.5 text-xs text-slate-600 hover:text-orange-800 transition">
             <ArrowLeft className="h-3.5 w-3.5" /> Return to Sign In
           </Link>
@@ -219,7 +219,7 @@ export default function CompleteAccountPage() {
   return (
     <Suspense
       fallback={
-        <div className="flex min-h-screen w-full items-center justify-center bg-[#FFFCF8] font-sans text-slate-900">
+        <div className="flex min-h-screen w-full items-center justify-center bg-hrms-bg font-sans text-slate-900">
           <div className="flex flex-col items-center gap-3">
             <div className="h-10 w-10 animate-spin rounded-full border-4 border-orange-500 border-t-transparent" />
             <p className="text-xs font-semibold text-slate-600">Loading Account Setup Screen...</p>

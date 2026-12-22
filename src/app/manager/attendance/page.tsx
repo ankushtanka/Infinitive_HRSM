@@ -894,7 +894,7 @@ export default function ManagerAttendancePage() {
               )}
               {selectedRecord.workSummary && (
                 <div className="rounded-xl border border-orange-100 bg-orange-50/60 p-3 text-slate-700">
-                  <span className="mb-1 block font-bold text-[#9A3412]">Daily Work Update</span>
+                  <span className="mb-1 block font-bold text-orange-800">Daily Work Update</span>
                   <p className="whitespace-pre-wrap">{selectedRecord.workSummary}</p>
                 </div>
               )}

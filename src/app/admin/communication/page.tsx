@@ -393,7 +393,7 @@ export default function CommunicationPage() {
               {selectedConv ? (
                 <>
                   {/* Chat Header */}
-                  <div className="px-6 py-3.5 border-b border-[#FED7AA]/60 bg-white text-slate-900 flex items-center justify-between">
+                  <div className="px-6 py-3.5 border-b border-orange-200/60 bg-white text-slate-900 flex items-center justify-between">
                     <div className="flex items-center gap-3">
                       <div className="w-10 h-10 rounded-full bg-orange-50 border border-orange-200 text-orange-600 flex items-center justify-center font-bold text-sm">
                         {selectedConv.employeeName.charAt(0).toUpperCase()}
@@ -482,7 +482,7 @@ export default function CommunicationPage() {
                   {/* Reply Input Form */}
                   <form onSubmit={handleSendReply} className="p-3 bg-white border-t border-slate-200 space-y-2">
                     {replyFile && (
-                      <div className="flex items-center gap-2 px-3 py-1.5 bg-[#FFF7ED] border border-[#FED7AA]/60 rounded-xl text-xs text-orange-700 w-fit">
+                      <div className="flex items-center gap-2 px-3 py-1.5 bg-orange-50 border border-orange-200/60 rounded-xl text-xs text-orange-700 w-fit">
                         <Paperclip className="w-3.5 h-3.5" />
                         <span className="truncate max-w-[250px] font-medium">{replyFile.name}</span>
                         <button
@@ -593,7 +593,7 @@ export default function CommunicationPage() {
               <button
                 onClick={() => setActiveTab('INTERNAL')}
                 className={`flex items-center gap-1 rounded-xl px-3 py-1.5 transition ${
-                  activeTab === 'INTERNAL' ? 'bg-orange-500 text-white' : 'text-orange-700 bg-[#FFF7ED] hover:bg-[#FFEDD5] border border-[#FED7AA]/40'
+                  activeTab === 'INTERNAL' ? 'bg-orange-500 text-white' : 'text-orange-700 bg-orange-50 hover:bg-orange-100 border border-orange-200/40'
                 }`}
               >
                 <Lock className="h-3.5 w-3.5" />
@@ -650,7 +650,7 @@ export default function CommunicationPage() {
                 >
                   <div>
                     <div className="flex items-center justify-between text-xs gap-2">
-                      <span className="rounded-md bg-[#FFF7ED] px-2 py-0.5 font-bold text-orange-700 border border-[#FED7AA]/40 text-[10px]">
+                      <span className="rounded-md bg-orange-50 px-2 py-0.5 font-bold text-orange-700 border border-orange-200/40 text-[10px]">
                         {ann.category || 'General'}
                       </span>
                       <div className="flex items-center gap-1.5">

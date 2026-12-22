@@ -176,7 +176,7 @@ export const OrgHierarchyTree: React.FC<OrgHierarchyTreeProps> = ({
               </>
             )}
           </button>
-          <div className="rounded-xl bg-[#FFF7ED] px-3 py-2 text-xs font-bold text-orange-700 border border-[#FED7AA]">
+          <div className="rounded-xl bg-orange-50 px-3 py-2 text-xs font-bold text-orange-700 border border-orange-200">
             {employees.length} Active Personnel
           </div>
         </div>
@@ -186,7 +186,7 @@ export const OrgHierarchyTree: React.FC<OrgHierarchyTreeProps> = ({
       <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm overflow-x-auto">
         {/* Tier 1: Organization Root */}
         <div className="space-y-4">
-          <div className="inline-flex items-center gap-3 rounded-2xl border-2 border-orange-500 bg-[#FFF7ED] px-5 py-3 shadow-sm">
+          <div className="inline-flex items-center gap-3 rounded-2xl border-2 border-orange-500 bg-orange-50 px-5 py-3 shadow-sm">
             <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-orange-500 text-white shadow-xs">
               <Building2 className="h-5 w-5" />
             </div>
@@ -255,7 +255,7 @@ export const OrgHierarchyTree: React.FC<OrgHierarchyTreeProps> = ({
 
                       {/* Tier 3: Designations & Employees inside Department */}
                       {isDeptExpanded && (
-                        <div className="mt-3 pl-6 border-l-2 border-[#FED7AA] space-y-3 ml-3 pt-2">
+                        <div className="mt-3 pl-6 border-l-2 border-orange-200 space-y-3 ml-3 pt-2">
                           {desGroups.map(({ designation: des, employees: desEmps, totalCount }) => {
                             const desgNodeId = `desg-${des.id}`;
                             const isDesgExpanded = expandedNodes[desgNodeId] ?? true;
@@ -263,9 +263,9 @@ export const OrgHierarchyTree: React.FC<OrgHierarchyTreeProps> = ({
                             return (
                               <div key={des.id} className="relative">
                                 {/* Connector line */}
-                                <div className="absolute -left-6 top-4 h-0.5 w-6 bg-[#FED7AA]" />
+                                <div className="absolute -left-6 top-4 h-0.5 w-6 bg-orange-200" />
 
-                                <div className="rounded-lg border border-[#FED7AA]/60 bg-white p-2.5 shadow-2xs">
+                                <div className="rounded-lg border border-orange-200/60 bg-white p-2.5 shadow-2xs">
                                   <div className="flex items-center justify-between">
                                     <div className="flex items-center gap-2">
                                       <button
@@ -280,7 +280,7 @@ export const OrgHierarchyTree: React.FC<OrgHierarchyTreeProps> = ({
                                       </button>
                                       <Layers className="h-3.5 w-3.5 text-orange-500" />
                                       <span className="text-xs font-bold text-slate-800">{des.title}</span>
-                                      <span className="rounded bg-[#FFF7ED] px-1.5 py-0.5 text-[9px] font-extrabold text-orange-700 border border-[#FED7AA]/40 font-mono">
+                                      <span className="rounded bg-orange-50 px-1.5 py-0.5 text-[9px] font-extrabold text-orange-700 border border-orange-200/40 font-mono">
                                         {des.level}
                                       </span>
                                     </div>
@@ -291,7 +291,7 @@ export const OrgHierarchyTree: React.FC<OrgHierarchyTreeProps> = ({
 
                                   {/* Tier 4: Employee Node Cards */}
                                   {isDesgExpanded && desEmps.length > 0 && (
-                                    <div className="mt-2.5 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3 pl-4 border-l border-[#FED7AA]">
+                                    <div className="mt-2.5 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3 pl-4 border-l border-orange-200">
                                       {desEmps.map((emp) => (
                                         <div
                                           key={emp.id}
@@ -322,7 +322,7 @@ export const OrgHierarchyTree: React.FC<OrgHierarchyTreeProps> = ({
                           {/* Other Employees in Dept */}
                           {otherEmployees.length > 0 && (
                             <div className="relative pt-1">
-                              <div className="absolute -left-6 top-3 h-0.5 w-6 bg-[#FED7AA]" />
+                              <div className="absolute -left-6 top-3 h-0.5 w-6 bg-orange-200" />
                               <div className="rounded-lg border border-slate-200 bg-white p-2.5">
                                 <span className="text-xs font-bold text-slate-700">Additional Team Members</span>
                                 <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">

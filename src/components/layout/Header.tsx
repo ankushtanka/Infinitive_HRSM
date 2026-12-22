@@ -1,4 +1,5 @@
 'use client';
+import { OrganizationName } from '@/components/branding/OrganizationThemeProvider';
 
 import React, { useState, useRef, useEffect } from 'react';
 import Link from 'next/link';
@@ -250,7 +251,7 @@ export const Header: React.FC<HeaderProps> = ({ onMenuClick }) => {
   return (
     <header className={`sticky top-0 z-30 flex h-16 w-full items-center justify-between border-b px-4 sm:px-6 lg:px-8 shadow-2xs ${
       isAdminTheme
-        ? 'border-[#F0E4D6] bg-white'
+        ? 'border-hrms-border bg-white'
         : 'border-slate-200 bg-white/95 backdrop-blur-md'
     }`}>
       {/* Left: Mobile Menu Toggle & App Title */}
@@ -265,9 +266,9 @@ export const Header: React.FC<HeaderProps> = ({ onMenuClick }) => {
         <div className="flex items-center gap-3">
           {isAdminTheme ? (
             <>
-              <div className="hidden md:flex items-center gap-1.5 h-[30px] rounded-full bg-[#FFF7ED] border border-[#FED7AA] px-3 text-xs font-semibold text-[#C2410C]">
-                <Building2 className="h-3.5 w-3.5 text-[#C2410C]" />
-                <span className="truncate max-w-[150px]">{(user as any)?.organization || 'Infinitive Cloud'}</span>
+              <div className="hidden md:flex items-center gap-1.5 h-[30px] rounded-full bg-orange-50 border border-orange-200 px-3 text-xs font-semibold text-orange-700">
+                <Building2 className="h-3.5 w-3.5 text-orange-700" />
+                <span className="truncate max-w-[150px]"><OrganizationName /></span>
               </div>
               <h1 className="text-base font-bold tracking-tight text-[#0F172A] hidden sm:block">
                 {headerTitle}
@@ -302,7 +303,7 @@ export const Header: React.FC<HeaderProps> = ({ onMenuClick }) => {
             placeholder={searchPlaceholder}
             className={`w-full pl-9 pr-12 text-xs font-medium transition-colors focus:bg-white focus:outline-none ${
               isAdminTheme
-                ? 'h-10 rounded-lg border border-[#F0E4D6] bg-[#FFFBF7] text-[#0F172A] placeholder-[#64748B] focus:border-[#F97316] focus:ring-2 focus:ring-[#F97316]/20'
+                ? 'h-10 rounded-lg border border-hrms-border bg-hrms-bg text-[#0F172A] placeholder-[#64748B] focus:border-orange-500 focus:ring-2 focus:ring-orange-500/20'
                 : 'rounded-xl border border-slate-200 bg-slate-50 py-1.5 text-slate-800 placeholder-slate-400 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20'
             }`}
           />
@@ -343,13 +344,13 @@ export const Header: React.FC<HeaderProps> = ({ onMenuClick }) => {
                       router.push(item.url);
                     }}
                     className={`flex items-center justify-between p-2.5 transition cursor-pointer rounded-xl ${
-                      isAdminTheme ? 'hover:bg-[#FFF7ED]' : 'hover:bg-indigo-50/60'
+                      isAdminTheme ? 'hover:bg-orange-50' : 'hover:bg-indigo-50/60'
                     }`}
                   >
                     <div className="space-y-0.5 min-w-0">
                       <div className="flex items-center gap-2">
                         <span className={`rounded px-1.5 py-0.2 text-[9px] font-bold ${
-                          isAdminTheme ? 'bg-[#FFEDD5] text-[#9A3412]' : 'bg-indigo-100 text-indigo-700'
+                          isAdminTheme ? 'bg-orange-100 text-orange-800' : 'bg-indigo-100 text-indigo-700'
                         }`}>
                           {item.type}
                         </span>
@@ -387,7 +388,7 @@ export const Header: React.FC<HeaderProps> = ({ onMenuClick }) => {
             <Bell className="h-5 w-5" />
             {unreadNotificationsCount > 0 && (
               <span className={`absolute -top-0.5 -right-0.5 flex h-4 min-w-[16px] items-center justify-center rounded-full px-1 text-[10px] font-bold text-white shadow-xs animate-pulse ${
-                isAdminTheme ? 'bg-[#EA580C]' : 'bg-rose-600'
+                isAdminTheme ? 'bg-orange-600' : 'bg-rose-600'
               }`}>
                 {unreadNotificationsCount > 99 ? '99+' : unreadNotificationsCount}
               </span>
@@ -432,8 +433,8 @@ export const Header: React.FC<HeaderProps> = ({ onMenuClick }) => {
                     onClick={() => setNotifCategory(tab.key)}
                     className={`rounded-lg px-2.5 py-1 transition-colors whitespace-nowrap ${
                       notifCategory === tab.key
-                        ? (isAdminTheme ? 'bg-[#F97316] text-[#0B1220] font-bold' : 'bg-indigo-600 text-white')
-                        : (isAdminTheme ? 'hover:bg-[#FFF7ED] text-[#64748B]' : 'hover:bg-slate-100 text-slate-600')
+                        ? (isAdminTheme ? 'bg-orange-500 text-hrms-on-primary font-bold' : 'bg-indigo-600 text-white')
+                        : (isAdminTheme ? 'hover:bg-orange-50 text-[#64748B]' : 'hover:bg-slate-100 text-slate-600')
                     }`}
                   >
                     {tab.label}
@@ -451,7 +452,7 @@ export const Header: React.FC<HeaderProps> = ({ onMenuClick }) => {
                       key={n.id}
                       onClick={() => handleNotificationClick(n.id, n.actionUrl)}
                       className={`flex items-start gap-3 p-3 transition cursor-pointer hover:bg-slate-50 ${
-                        !n.isRead ? (isAdminTheme ? 'bg-[#FFF7ED]/50' : 'bg-indigo-50/40') : ''
+                        !n.isRead ? (isAdminTheme ? 'bg-orange-50/50' : 'bg-indigo-50/40') : ''
                       }`}
                     >
                       <div className="mt-0.5 rounded-xl border border-slate-100 bg-white p-2 shadow-xs shrink-0">
@@ -462,7 +463,7 @@ export const Header: React.FC<HeaderProps> = ({ onMenuClick }) => {
                           <p className={`font-bold truncate ${!n.isRead ? 'text-slate-900' : 'text-slate-700'}`}>
                             {n.title}
                           </p>
-                          {!n.isRead && <span className={`h-2 w-2 rounded-full shrink-0 ${isAdminTheme ? 'bg-[#F97316]' : 'bg-indigo-600'}`}></span>}
+                          {!n.isRead && <span className={`h-2 w-2 rounded-full shrink-0 ${isAdminTheme ? 'bg-orange-500' : 'bg-indigo-600'}`}></span>}
                         </div>
                         <p className="text-[11px] text-slate-600 line-clamp-2 leading-relaxed">{n.message}</p>
                         <p className="text-[10px] text-slate-400 font-mono pt-0.5">
@@ -478,7 +479,7 @@ export const Header: React.FC<HeaderProps> = ({ onMenuClick }) => {
                 <Link
                   href={notificationsHref}
                   onClick={() => setIsNotificationsOpen(false)}
-                  className={`block rounded-xl py-1.5 font-bold transition ${isAdminTheme ? "text-orange-600 hover:bg-[#FFF7ED]" : "text-indigo-600 hover:bg-indigo-50"}`}
+                  className={`block rounded-xl py-1.5 font-bold transition ${isAdminTheme ? "text-orange-600 hover:bg-orange-50" : "text-indigo-600 hover:bg-indigo-50"}`}
                 >
                   View All Notifications →
                 </Link>

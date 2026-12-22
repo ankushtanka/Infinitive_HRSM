@@ -301,7 +301,7 @@ export const SalaryBreakdownCard: React.FC<SalaryBreakdownCardProps> = ({
               <button
                 type="button"
                 onClick={() => applyStandardCalculation(25000)}
-                className="shrink-0 px-3 py-2 rounded-xl border border-[#FED7AA] bg-[#FFF7ED] text-orange-700 hover:bg-[#FFEDD5] text-xs font-bold transition-colors"
+                className="shrink-0 px-3 py-2 rounded-xl border border-orange-200 bg-orange-50 text-orange-700 hover:bg-orange-100 text-xs font-bold transition-colors"
               >
                 ₹25k Default
               </button>

@@ -26,7 +26,7 @@ export const SuperAdminLayout: React.FC<SuperAdminLayoutProps> = ({
 
   return (
     <AuthGuard allowedRoles={allowedRoles}>
-      <div className="flex h-screen w-full overflow-hidden font-sans antialiased bg-[#FFFBF7] text-[#0F172A] admin-theme">
+      <div className="flex h-screen w-full overflow-hidden font-sans antialiased bg-hrms-bg text-[#0F172A] admin-theme">
         {/* Super Admin Sidebar */}
         <SuperAdminSidebar
           isOpen={isSidebarOpen}
@@ -44,16 +44,16 @@ export const SuperAdminLayout: React.FC<SuperAdminLayoutProps> = ({
 
           {/* Breadcrumb Bar */}
           {breadcrumbs.length > 0 && (
-            <div className="flex items-center gap-2 border-b border-[#F0E4D6] bg-white px-4 sm:px-6 py-2 text-xs text-[#64748B] shadow-2xs">
-              <Link href="/super-admin/dashboard" className="flex items-center gap-1 font-medium transition-colors hover:text-[#EA580C]">
-                <Home className="h-3.5 w-3.5 text-[#C2410C]" />
+            <div className="flex items-center gap-2 border-b border-hrms-border bg-white px-4 sm:px-6 py-2 text-xs text-[#64748B] shadow-2xs">
+              <Link href="/super-admin/dashboard" className="flex items-center gap-1 font-medium transition-colors hover:text-orange-600">
+                <Home className="h-3.5 w-3.5 text-orange-700" />
                 <span>Super Admin</span>
               </Link>
               {breadcrumbs.map((bc, idx) => (
                 <React.Fragment key={idx}>
-                  <ChevronRight className="h-3 w-3 text-[#FED7AA] shrink-0" />
+                  <ChevronRight className="h-3 w-3 text-orange-200 shrink-0" />
                   {bc.href ? (
-                    <Link href={bc.href} className="font-medium transition-colors hover:text-[#EA580C] text-[#64748B]">
+                    <Link href={bc.href} className="font-medium transition-colors hover:text-orange-600 text-[#64748B]">
                       {bc.label}
                     </Link>
                   ) : (

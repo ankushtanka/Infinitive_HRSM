@@ -151,7 +151,7 @@ export const CreateJobModal: React.FC<CreateJobModalProps> = ({
         {/* Header */}
         <div className="flex items-center justify-between border-b pb-3 font-bold text-sm text-slate-900">
           <div className="flex items-center gap-2">
-            <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#FFF7ED] text-orange-500">
+            <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-orange-50 text-orange-500">
               <Briefcase className="h-4 w-4" />
             </div>
             <span>{initialData ? 'Edit Hiring Requirement' : 'Create & Publish Job Requirement'}</span>

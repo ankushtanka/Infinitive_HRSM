@@ -205,7 +205,7 @@ export default function AdminDashboardPage() {
     <AdminLayout pageTitle="Dashboard">
       {/* Toast Feedback */}
       {toastMessage && (
-        <div className="fixed right-6 top-20 z-50 flex items-center gap-2 rounded-xl bg-[#0F172A] px-4 py-2.5 text-xs text-white shadow-2xl animate-fade-in border border-[#FED7AA]/40">
+        <div className="fixed right-6 top-20 z-50 flex items-center gap-2 rounded-xl bg-[#0F172A] px-4 py-2.5 text-xs text-white shadow-2xl animate-fade-in border border-orange-200/40">
           <CheckCircle2 className="h-4 w-4 text-emerald-400" />
           <span>{toastMessage}</span>
         </div>

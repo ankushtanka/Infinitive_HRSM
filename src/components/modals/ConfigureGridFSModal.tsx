@@ -90,7 +90,7 @@ export const ConfigureGridFSModal: React.FC<ConfigureGridFSModalProps> = ({
                 <span className="font-semibold text-slate-700 flex items-center gap-1">
                   <ImageIcon className="h-3.5 w-3.5 text-orange-500" /> Photos Bucket
                 </span>
-                <span className="text-[10px] bg-[#FFF7ED] text-orange-700 font-bold border border-[#FED7AA]/40 px-1.5 py-0.5 rounded">
+                <span className="text-[10px] bg-orange-50 text-orange-700 font-bold border border-orange-200/40 px-1.5 py-0.5 rounded">
                   photos
                 </span>
               </div>
@@ -103,7 +103,7 @@ export const ConfigureGridFSModal: React.FC<ConfigureGridFSModalProps> = ({
                 <span className="font-semibold text-slate-700 flex items-center gap-1">
                   <FileText className="h-3.5 w-3.5 text-orange-500" /> Documents Bucket
                 </span>
-                <span className="text-[10px] bg-[#FFF7ED] text-orange-700 font-bold border border-[#FED7AA]/40 px-1.5 py-0.5 rounded">
+                <span className="text-[10px] bg-orange-50 text-orange-700 font-bold border border-orange-200/40 px-1.5 py-0.5 rounded">
                   documents
                 </span>
               </div>

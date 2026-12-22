@@ -102,7 +102,7 @@ export const NewMessageModal: React.FC<NewMessageModalProps> = ({
       <div className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4 animate-in fade-in duration-200">
       <div className="w-full max-w-xl bg-white rounded-2xl shadow-2xl border border-slate-100 overflow-hidden flex flex-col max-h-[90vh]">
         {/* Header */}
-        <div className="flex items-center justify-between px-6 py-4 bg-white border-b border-[#FED7AA]/60 text-slate-900">
+        <div className="flex items-center justify-between px-6 py-4 bg-white border-b border-orange-200/60 text-slate-900">
           <div className="flex items-center gap-3">
             <div className="p-2 bg-orange-50 rounded-xl border border-orange-200 text-orange-500">
               <MessageSquare className="w-5 h-5 text-orange-500" />
@@ -198,7 +198,7 @@ export const NewMessageModal: React.FC<NewMessageModalProps> = ({
                 <input type="file" onChange={handleFileChange} className="hidden" />
               </label>
               {file && (
-                <div className="flex items-center gap-2 text-xs bg-[#FFF7ED] text-orange-700 px-3 py-1.5 rounded-lg border border-[#FED7AA] font-medium">
+                <div className="flex items-center gap-2 text-xs bg-orange-50 text-orange-700 px-3 py-1.5 rounded-lg border border-orange-200 font-medium">
                   <span className="truncate max-w-[200px]">{file.name}</span>
                   <button
                     type="button"

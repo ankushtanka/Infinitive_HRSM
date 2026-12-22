@@ -69,12 +69,12 @@ export const QuickActionBar: React.FC<QuickActionBarProps> = ({
               key={act.id}
               onClick={act.onClick}
               type="button"
-              className="group flex h-12 items-center gap-3 rounded-lg border border-[#F0E4D6] bg-white px-3.5 shadow-2xs transition-all duration-150 hover:bg-[#FFF7ED] hover:border-[#FED7AA] hover:shadow-xs active:scale-[0.99] cursor-pointer text-left"
+              className="group flex h-12 items-center gap-3 rounded-lg border border-hrms-border bg-white px-3.5 shadow-2xs transition-all duration-150 hover:bg-orange-50 hover:border-orange-200 hover:shadow-xs active:scale-[0.99] cursor-pointer text-left"
             >
-              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-[#FFF7ED] text-[#C2410C] border border-[#FED7AA]/50 transition-colors group-hover:bg-[#FFEDD5]">
+              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-orange-50 text-orange-700 border border-orange-200/50 transition-colors group-hover:bg-orange-100">
                 <Icon className="h-4 w-4" />
               </div>
-              <span className="text-[13px] font-medium text-[#0F172A] group-hover:text-[#9A3412] truncate">
+              <span className="text-[13px] font-medium text-[#0F172A] group-hover:text-orange-800 truncate">
                 {act.label}
               </span>
             </button>

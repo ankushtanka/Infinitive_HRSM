@@ -297,7 +297,7 @@ export default function EmployeeDashboardPage() {
         )}
 
         {/* Dashboard Top Bar & Header */}
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between mb-6 pb-2 border-b border-[#F0E4D6]">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between mb-6 pb-2 border-b border-hrms-border">
           <div>
             <div className="flex items-center gap-2">
               <h1 className="text-2xl font-black tracking-tight text-slate-900">
@@ -373,11 +373,11 @@ export default function EmployeeDashboardPage() {
             {/* Top Row: Employee Profile Summary (8 Cols) + Today's Attendance Widget (4 Cols) */}
             <div className="grid grid-cols-1 items-stretch gap-6 lg:grid-cols-12">
               {/* Employee Profile Summary Card */}
-              <div className="lg:col-span-8 min-h-0 min-w-0 rounded-xl border border-[#F0E4D6] bg-white p-6 shadow-xs flex flex-col sm:flex-row items-center justify-between gap-6 relative overflow-hidden">
+              <div className="lg:col-span-8 min-h-0 min-w-0 rounded-xl border border-hrms-border bg-white p-6 shadow-xs flex flex-col sm:flex-row items-center justify-between gap-6 relative overflow-hidden">
                 <div className="absolute top-0 right-0 w-32 h-32 bg-orange-50/60 rounded-full blur-2xl pointer-events-none -mr-10 -mt-10"></div>
                 
                 <div className="flex items-center gap-5 z-10">
-                  <div className="relative flex h-20 w-20 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#F97316] to-[#C2410C] text-3xl font-black text-white shadow-lg shadow-orange-500/20 overflow-hidden border-2 border-orange-100">
+                  <div className="relative flex h-20 w-20 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-orange-500 to-orange-700 text-3xl font-black text-white shadow-lg shadow-orange-500/20 overflow-hidden border-2 border-orange-100">
                     {activeUser?.photoUrl ? (
                       <img src={activeUser.photoUrl} alt={fullName} className="h-full w-full object-cover" />
                     ) : (
@@ -394,7 +394,7 @@ export default function EmployeeDashboardPage() {
                       </span>
                     </div>
 
-                    <p className="text-xs font-bold text-[#C2410C] flex items-center gap-2">
+                    <p className="text-xs font-bold text-orange-700 flex items-center gap-2">
                       <span>{activeUser?.designation || 'Staff Member'}</span>
                       <span className="text-slate-300">•</span>
                       <span className="text-slate-600">{activeUser?.department || 'General'}</span>
@@ -410,7 +410,7 @@ export default function EmployeeDashboardPage() {
 
                 <Link
                   href="/employee/profile"
-                  className="z-10 inline-flex items-center gap-1.5 rounded-xl border border-[#F0E4D6] bg-white px-4 py-2.5 text-xs font-bold text-[#0F172A] hover:bg-[#FFF7ED] hover:border-[#FED7AA] hover:text-[#C2410C] transition-colors shrink-0"
+                  className="z-10 inline-flex items-center gap-1.5 rounded-xl border border-hrms-border bg-white px-4 py-2.5 text-xs font-bold text-[#0F172A] hover:bg-orange-50 hover:border-orange-200 hover:text-orange-700 transition-colors shrink-0"
                 >
                   <span>View Profile</span>
                   <ArrowRight className="h-3.5 w-3.5" />
@@ -418,10 +418,10 @@ export default function EmployeeDashboardPage() {
               </div>
 
               {/* Today's Attendance Widget */}
-              <div className="lg:col-span-4 min-h-0 min-w-0 rounded-xl border border-[#F0E4D6] bg-white p-6 shadow-xs flex flex-col justify-between space-y-4">
+              <div className="lg:col-span-4 min-h-0 min-w-0 rounded-xl border border-hrms-border bg-white p-6 shadow-xs flex flex-col justify-between space-y-4">
                 <div className="flex items-center justify-between">
                   <span className="text-[11px] font-extrabold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
-                    <Clock className="h-3.5 w-3.5 text-[#C2410C]" />
+                    <Clock className="h-3.5 w-3.5 text-orange-700" />
                     <span>Today&apos;s Attendance</span>
                   </span>
                   <span
@@ -438,17 +438,17 @@ export default function EmployeeDashboardPage() {
                 </div>
 
                 <div className="grid grid-cols-3 gap-2 text-center text-xs font-mono py-1">
-                  <div className="bg-slate-50 p-2.5 rounded-xl border border-[#F0E4D6]">
+                  <div className="bg-slate-50 p-2.5 rounded-xl border border-hrms-border">
                     <span className="text-[10px] text-slate-400 font-sans block mb-0.5">Clock In</span>
                     <span className="font-bold text-slate-800">{todayAttendance?.checkIn || todayAttendance?.clockIn || '--:--'}</span>
                   </div>
-                  <div className="bg-slate-50 p-2.5 rounded-xl border border-[#F0E4D6]">
+                  <div className="bg-slate-50 p-2.5 rounded-xl border border-hrms-border">
                     <span className="text-[10px] text-slate-400 font-sans block mb-0.5">Clock Out</span>
                     <span className="font-bold text-slate-800">{todayAttendance?.checkOut || todayAttendance?.clockOut || '--:--'}</span>
                   </div>
-                  <div className="bg-slate-50 p-2.5 rounded-xl border border-[#F0E4D6]">
+                  <div className="bg-slate-50 p-2.5 rounded-xl border border-hrms-border">
                     <span className="text-[10px] text-slate-400 font-sans block mb-0.5">Hours</span>
-                    <span className="font-bold text-[#C2410C]">
+                    <span className="font-bold text-orange-700">
                       {todayAttendance?.workingHours ? `${todayAttendance.workingHours}h` : '--'}
                     </span>
                   </div>
@@ -462,7 +462,7 @@ export default function EmployeeDashboardPage() {
                       ? 'bg-slate-100 text-slate-400 border border-slate-200 cursor-not-allowed'
                       : isClockedIn
                       ? 'bg-rose-600 hover:bg-rose-500 text-white cursor-pointer shadow-rose-600/20 shadow-lg'
-                      : 'bg-[#F97316] hover:bg-[#EA580C] text-[#081220] font-bold cursor-pointer shadow-orange-500/20 shadow-lg'
+                      : 'bg-orange-500 hover:bg-orange-600 text-[#081220] font-bold cursor-pointer shadow-orange-500/20 shadow-lg'
                   }`}
                 >
                   <Clock className="h-4 w-4" />
@@ -484,11 +484,11 @@ export default function EmployeeDashboardPage() {
               {/* 1. Today Attendance KPI */}
               <Link
                 href="/employee/attendance"
-                className="group rounded-xl border border-[#F0E4D6] bg-white p-4 shadow-2xs hover:border-[#FED7AA] hover:shadow-sm transition-all"
+                className="group rounded-xl border border-hrms-border bg-white p-4 shadow-2xs hover:border-orange-200 hover:shadow-sm transition-all"
               >
                 <div className="flex items-center justify-between text-slate-400">
                   <span className="text-[10px] font-extrabold text-slate-500 uppercase tracking-wider">Attendance</span>
-                  <UserCheck className="h-4 w-4 text-[#C2410C] group-hover:scale-110 transition-transform" />
+                  <UserCheck className="h-4 w-4 text-orange-700 group-hover:scale-110 transition-transform" />
                 </div>
                 <p className="mt-2 text-base font-extrabold text-slate-900 truncate">
                   {isAttendanceComplete ? 'Present' : isClockedIn ? 'Checked In' : 'Not Marked'}
@@ -501,7 +501,7 @@ export default function EmployeeDashboardPage() {
               {/* 2. Leave Balance KPI */}
               <Link
                 href="/employee/leave"
-                className="group rounded-xl border border-[#F0E4D6] bg-white p-4 shadow-2xs hover:border-[#FED7AA] hover:shadow-sm transition-all"
+                className="group rounded-xl border border-hrms-border bg-white p-4 shadow-2xs hover:border-orange-200 hover:shadow-sm transition-all"
               >
                 <div className="flex items-center justify-between text-slate-400">
                   <span className="text-[10px] font-extrabold text-slate-500 uppercase tracking-wider">Leave Balance</span>
@@ -519,7 +519,7 @@ export default function EmployeeDashboardPage() {
               {/* 3. Pending Leave KPI */}
               <Link
                 href="/employee/leave"
-                className="group rounded-xl border border-[#F0E4D6] bg-white p-4 shadow-2xs hover:border-[#FED7AA] hover:shadow-sm transition-all"
+                className="group rounded-xl border border-hrms-border bg-white p-4 shadow-2xs hover:border-orange-200 hover:shadow-sm transition-all"
               >
                 <div className="flex items-center justify-between text-slate-400">
                   <span className="text-[10px] font-extrabold text-slate-500 uppercase tracking-wider">Pending Leave</span>
@@ -532,11 +532,11 @@ export default function EmployeeDashboardPage() {
               {/* 4. Latest Payroll KPI */}
               <Link
                 href="/employee/payroll"
-                className="group rounded-xl border border-[#F0E4D6] bg-white p-4 shadow-2xs hover:border-[#FED7AA] hover:shadow-sm transition-all"
+                className="group rounded-xl border border-hrms-border bg-white p-4 shadow-2xs hover:border-orange-200 hover:shadow-sm transition-all"
               >
                 <div className="flex items-center justify-between text-slate-400">
                   <span className="text-[10px] font-extrabold text-slate-500 uppercase tracking-wider">Latest Payroll</span>
-                  <CreditCard className="h-4 w-4 text-[#C2410C] group-hover:scale-110 transition-transform" />
+                  <CreditCard className="h-4 w-4 text-orange-700 group-hover:scale-110 transition-transform" />
                 </div>
                 {latestPayroll?.netSalary !== undefined ? (
                   <>
@@ -556,7 +556,7 @@ export default function EmployeeDashboardPage() {
               {/* 5. Unread Alerts KPI */}
               <Link
                 href="/employee/notifications"
-                className="group rounded-xl border border-[#F0E4D6] bg-white p-4 shadow-2xs hover:border-[#FED7AA] hover:shadow-sm transition-all"
+                className="group rounded-xl border border-hrms-border bg-white p-4 shadow-2xs hover:border-orange-200 hover:shadow-sm transition-all"
               >
                 <div className="flex items-center justify-between text-slate-400">
                   <span className="text-[10px] font-extrabold text-slate-500 uppercase tracking-wider">Unread Alerts</span>
@@ -571,13 +571,13 @@ export default function EmployeeDashboardPage() {
               {/* 6. Open Tickets KPI */}
               <Link
                 href="/employee/helpdesk"
-                className="group rounded-xl border border-[#F0E4D6] bg-white p-4 shadow-2xs hover:border-[#FED7AA] hover:shadow-sm transition-all"
+                className="group rounded-xl border border-hrms-border bg-white p-4 shadow-2xs hover:border-orange-200 hover:shadow-sm transition-all"
               >
                 <div className="flex items-center justify-between text-slate-400">
                   <span className="text-[10px] font-extrabold text-slate-500 uppercase tracking-wider">Open Tickets</span>
-                  <HelpCircle className="h-4 w-4 text-[#C2410C] group-hover:scale-110 transition-transform" />
+                  <HelpCircle className="h-4 w-4 text-orange-700 group-hover:scale-110 transition-transform" />
                 </div>
-                <p className="mt-2 text-xl font-black text-[#C2410C]">{helpdeskCounts.open}</p>
+                <p className="mt-2 text-xl font-black text-orange-700">{helpdeskCounts.open}</p>
                 <p className="mt-0.5 text-[11px] text-slate-500 truncate">
                   {helpdeskCounts.open === 0 ? 'No open support tickets' : 'Active HR requests'}
                 </p>
@@ -585,32 +585,32 @@ export default function EmployeeDashboardPage() {
             </div>
 
             {/* Quick Actions Bar */}
-            <div className="rounded-xl border border-[#F0E4D6] bg-white p-5 shadow-xs">
+            <div className="rounded-xl border border-hrms-border bg-white p-5 shadow-xs">
               <div className="flex items-center gap-2 mb-3">
-                <Sparkles className="h-4 w-4 text-[#C2410C]" />
+                <Sparkles className="h-4 w-4 text-orange-700" />
                 <h3 className="text-xs font-extrabold uppercase tracking-wider text-slate-600">Quick Actions</h3>
               </div>
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                 <Link
                   href="/employee/leave"
-                  className="flex items-center gap-2.5 p-3 rounded-xl border border-[#F0E4D6] bg-white text-xs font-semibold text-[#0F172A] hover:bg-[#FFF7ED] hover:border-[#FED7AA] hover:text-[#C2410C] transition-all"
+                  className="flex items-center gap-2.5 p-3 rounded-xl border border-hrms-border bg-white text-xs font-semibold text-[#0F172A] hover:bg-orange-50 hover:border-orange-200 hover:text-orange-700 transition-all"
                 >
-                  <CalendarDays className="h-4 w-4 text-[#C2410C] shrink-0" />
+                  <CalendarDays className="h-4 w-4 text-orange-700 shrink-0" />
                   <span>Apply Leave</span>
                 </Link>
-                <InternAttendanceCalendar buttonClassName="flex items-center gap-2.5 rounded-xl border border-[#F0E4D6] bg-white p-3 text-left text-xs font-semibold text-[#0F172A] transition-all hover:border-[#FED7AA] hover:bg-[#FFF7ED] hover:text-[#C2410C]" />
+                <InternAttendanceCalendar buttonClassName="flex items-center gap-2.5 rounded-xl border border-hrms-border bg-white p-3 text-left text-xs font-semibold text-[#0F172A] transition-all hover:border-orange-200 hover:bg-orange-50 hover:text-orange-700" />
                 <Link
                   href="/employee/documents"
-                  className="flex items-center gap-2.5 p-3 rounded-xl border border-[#F0E4D6] bg-white text-xs font-semibold text-[#0F172A] hover:bg-[#FFF7ED] hover:border-[#FED7AA] hover:text-[#C2410C] transition-all"
+                  className="flex items-center gap-2.5 p-3 rounded-xl border border-hrms-border bg-white text-xs font-semibold text-[#0F172A] hover:bg-orange-50 hover:border-orange-200 hover:text-orange-700 transition-all"
                 >
-                  <Folder className="h-4 w-4 text-[#C2410C] shrink-0" />
+                  <Folder className="h-4 w-4 text-orange-700 shrink-0" />
                   <span>My Docs</span>
                 </Link>
                 <Link
                   href="/employee/helpdesk"
-                  className="flex items-center gap-2.5 p-3 rounded-xl border border-[#F0E4D6] bg-white text-xs font-semibold text-[#0F172A] hover:bg-[#FFF7ED] hover:border-[#FED7AA] hover:text-[#C2410C] transition-all"
+                  className="flex items-center gap-2.5 p-3 rounded-xl border border-hrms-border bg-white text-xs font-semibold text-[#0F172A] hover:bg-orange-50 hover:border-orange-200 hover:text-orange-700 transition-all"
                 >
-                  <HelpCircle className="h-4 w-4 text-[#C2410C] shrink-0" />
+                  <HelpCircle className="h-4 w-4 text-orange-700 shrink-0" />
                   <span>Support</span>
                 </Link>
               </div>
@@ -625,15 +625,15 @@ export default function EmployeeDashboardPage() {
                 {isInternUser && <InternPolicyCard policy={internPolicy} />}
 
                 {/* My Leave Balance */}
-                <div className={`rounded-xl border border-[#F0E4D6] bg-white p-5 shadow-xs space-y-4 ${!internPolicy || isInternUser ? 'hidden' : ''}`}>
-                  <div className="flex items-center justify-between border-b border-[#F0E4D6] pb-3 shrink-0">
+                <div className={`rounded-xl border border-hrms-border bg-white p-5 shadow-xs space-y-4 ${!internPolicy || isInternUser ? 'hidden' : ''}`}>
+                  <div className="flex items-center justify-between border-b border-hrms-border pb-3 shrink-0">
                     <h3 className="text-sm font-extrabold text-slate-900 flex items-center gap-2">
-                      <CalendarDays className="h-4 w-4 text-[#C2410C]" />
+                      <CalendarDays className="h-4 w-4 text-orange-700" />
                       <span>My Leave Balance</span>
                     </h3>
                     <Link
                       href="/employee/leave"
-                      className="inline-flex items-center gap-1 text-xs font-semibold text-[#EA580C] hover:text-[#C2410C]"
+                      className="inline-flex items-center gap-1 text-xs font-semibold text-orange-600 hover:text-orange-700"
                     >
                       <span>Apply Leave →</span>
                     </Link>
@@ -648,9 +648,9 @@ export default function EmployeeDashboardPage() {
                   ) : (
                     <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
                       {Object.entries(leaveBalances).map(([key, cat]: [string, any]) => (
-                        <div key={key} className="rounded-xl border border-[#F0E4D6] bg-[#FFFBF7] p-3.5 text-xs space-y-1">
+                        <div key={key} className="rounded-xl border border-hrms-border bg-hrms-bg p-3.5 text-xs space-y-1">
                           <span className="font-bold text-slate-800 truncate block">{cat.name || key}</span>
-                          <p className="text-lg font-black text-[#C2410C]">
+                          <p className="text-lg font-black text-orange-700">
                             {cat.remaining} <span className="text-[10px] font-normal text-slate-400">Days</span>
                           </p>
                           <div className="flex justify-between text-[10px] text-slate-500 border-t border-slate-200/60 pt-1.5 mt-1">
@@ -664,20 +664,20 @@ export default function EmployeeDashboardPage() {
                 </div>
 
                 {/* Recent Leave Requests */}
-                <div className="rounded-xl border border-[#F0E4D6] bg-white p-5 shadow-xs space-y-4">
-                  <div className="flex items-center justify-between border-b border-[#F0E4D6] pb-3 shrink-0">
+                <div className="rounded-xl border border-hrms-border bg-white p-5 shadow-xs space-y-4">
+                  <div className="flex items-center justify-between border-b border-hrms-border pb-3 shrink-0">
                     <div className="flex items-center gap-2">
                       <h3 className="text-sm font-extrabold text-slate-900 flex items-center gap-2">
-                        <FileText className="h-4 w-4 text-[#C2410C]" />
+                        <FileText className="h-4 w-4 text-orange-700" />
                         <span>Recent Leave Requests</span>
                       </h3>
                       {leaveRequests.length > 0 && (
-                        <span className="rounded-full bg-[#FFF7ED] px-2 py-0.5 text-[10px] font-bold text-[#C2410C] border border-[#FED7AA]">
+                        <span className="rounded-full bg-orange-50 px-2 py-0.5 text-[10px] font-bold text-orange-700 border border-orange-200">
                           {leaveRequests.length}
                         </span>
                       )}
                     </div>
-                    <Link href="/employee/leave" className="text-xs font-semibold text-[#EA580C] hover:text-[#C2410C]">
+                    <Link href="/employee/leave" className="text-xs font-semibold text-orange-600 hover:text-orange-700">
                       View All →
                     </Link>
                   </div>
@@ -695,21 +695,21 @@ export default function EmployeeDashboardPage() {
                     >
                       <table className="w-full text-left text-xs">
                         <thead>
-                          <tr className="sticky top-0 z-10 bg-white/95 backdrop-blur-xs border-b border-[#F0E4D6] text-slate-400 font-bold uppercase text-[10px]">
+                          <tr className="sticky top-0 z-10 bg-white/95 backdrop-blur-xs border-b border-hrms-border text-slate-400 font-bold uppercase text-[10px]">
                             <th className="pb-2.5">Leave Type</th>
                             <th className="pb-2.5">Date Range</th>
                             <th className="pb-2.5">Duration</th>
                             <th className="pb-2.5">Status</th>
                           </tr>
                         </thead>
-                        <tbody className="divide-y divide-[#F0E4D6] font-medium">
+                        <tbody className="divide-y divide-hrms-border font-medium">
                           {leaveRequests.map((req) => (
-                            <tr key={req._id || req.id} className="hover:bg-[#FFFBF7] transition-colors">
+                            <tr key={req._id || req.id} className="hover:bg-hrms-bg transition-colors">
                               <td className="py-3 font-bold text-slate-900">{req.leaveType}</td>
                               <td className="py-3 text-slate-600">
                                 {req.startDate} to {req.endDate}
                               </td>
-                              <td className="py-3 text-[#C2410C] font-bold">{req.durationDays} Days</td>
+                              <td className="py-3 text-orange-700 font-bold">{req.durationDays} Days</td>
                               <td className="py-3">
                                 <span
                                   className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold ${
@@ -734,19 +734,19 @@ export default function EmployeeDashboardPage() {
                 </div>
 
                 {/* Latest Payroll Summary */}
-                <div className="rounded-xl border border-[#F0E4D6] bg-white p-5 shadow-xs space-y-4">
-                  <div className="flex items-center justify-between border-b border-[#F0E4D6] pb-3 shrink-0">
+                <div className="rounded-xl border border-hrms-border bg-white p-5 shadow-xs space-y-4">
+                  <div className="flex items-center justify-between border-b border-hrms-border pb-3 shrink-0">
                     <h3 className="text-sm font-extrabold text-slate-900 flex items-center gap-2">
-                      <CreditCard className="h-4 w-4 text-[#C2410C]" />
+                      <CreditCard className="h-4 w-4 text-orange-700" />
                       <span>Payroll Summary</span>
                     </h3>
-                    <Link href="/employee/payroll" className="text-xs font-semibold text-[#EA580C] hover:text-[#C2410C]">
+                    <Link href="/employee/payroll" className="text-xs font-semibold text-orange-600 hover:text-orange-700">
                       View Payroll →
                     </Link>
                   </div>
 
                   {latestPayroll ? (
-                    <div className="flex flex-col sm:flex-row items-center justify-between gap-4 rounded-xl border border-[#F0E4D6] bg-[#FFFBF7] p-4 text-xs">
+                    <div className="flex flex-col sm:flex-row items-center justify-between gap-4 rounded-xl border border-hrms-border bg-hrms-bg p-4 text-xs">
                       <div>
                         <span className="font-bold text-slate-900 text-sm">
                           Period: {latestPayroll.payrollPeriod || latestPayroll.month || 'Current'}
@@ -775,8 +775,8 @@ export default function EmployeeDashboardPage() {
               {/* Right Column (4 cols): Notifications & Support Tickets */}
               <div className="flex flex-col lg:col-span-4 min-h-0 min-w-0 space-y-6">
                 {/* Recent Notifications */}
-                <div className="rounded-xl border border-[#F0E4D6] bg-white p-5 shadow-xs space-y-4">
-                  <div className="flex items-center justify-between border-b border-[#F0E4D6] pb-3 shrink-0">
+                <div className="rounded-xl border border-hrms-border bg-white p-5 shadow-xs space-y-4">
+                  <div className="flex items-center justify-between border-b border-hrms-border pb-3 shrink-0">
                     <div className="flex items-center gap-2">
                       <h3 className="text-sm font-extrabold text-slate-900 flex items-center gap-2">
                         <Bell className="h-4 w-4 text-rose-500" />
@@ -788,7 +788,7 @@ export default function EmployeeDashboardPage() {
                         </span>
                       )}
                     </div>
-                    <Link href="/employee/notifications" className="text-xs font-semibold text-[#EA580C] hover:text-[#C2410C]">
+                    <Link href="/employee/notifications" className="text-xs font-semibold text-orange-600 hover:text-orange-700">
                       View All →
                     </Link>
                   </div>
@@ -805,7 +805,7 @@ export default function EmployeeDashboardPage() {
                       style={{ scrollbarWidth: 'thin' }}
                     >
                       {notifications.map((item) => (
-                        <div key={item._id || item.id} className="rounded-xl border border-[#F0E4D6] bg-[#FFFBF7] p-3 text-xs space-y-1">
+                        <div key={item._id || item.id} className="rounded-xl border border-hrms-border bg-hrms-bg p-3 text-xs space-y-1">
                           <div className="flex items-center justify-between">
                             <h4 className="font-bold text-slate-900 truncate max-w-[180px]">{item.title}</h4>
                             <span
@@ -827,20 +827,20 @@ export default function EmployeeDashboardPage() {
                 </div>
 
                 {/* Support Tickets */}
-                <div className="rounded-xl border border-[#F0E4D6] bg-white p-5 shadow-xs space-y-4">
-                  <div className="flex items-center justify-between border-b border-[#F0E4D6] pb-3 shrink-0">
+                <div className="rounded-xl border border-hrms-border bg-white p-5 shadow-xs space-y-4">
+                  <div className="flex items-center justify-between border-b border-hrms-border pb-3 shrink-0">
                     <div className="flex items-center gap-2">
                       <h3 className="text-sm font-extrabold text-slate-900 flex items-center gap-2">
-                        <HelpCircle className="h-4 w-4 text-[#C2410C]" />
+                        <HelpCircle className="h-4 w-4 text-orange-700" />
                         <span>Support Tickets</span>
                       </h3>
                       {helpdeskTickets.length > 0 && (
-                        <span className="rounded-full bg-[#FFF7ED] px-2 py-0.5 text-[10px] font-bold text-[#C2410C] border border-[#FED7AA]">
+                        <span className="rounded-full bg-orange-50 px-2 py-0.5 text-[10px] font-bold text-orange-700 border border-orange-200">
                           {helpdeskTickets.length}
                         </span>
                       )}
                     </div>
-                    <Link href="/employee/helpdesk" className="text-xs font-semibold text-[#EA580C] hover:text-[#C2410C]">
+                    <Link href="/employee/helpdesk" className="text-xs font-semibold text-orange-600 hover:text-orange-700">
                       Open Helpdesk →
                     </Link>
                   </div>
@@ -857,9 +857,9 @@ export default function EmployeeDashboardPage() {
                       style={{ scrollbarWidth: 'thin' }}
                     >
                       {helpdeskTickets.map((t) => (
-                        <div key={t.id} className="rounded-xl border border-[#F0E4D6] bg-[#FFFBF7] p-3 text-xs flex items-center justify-between">
+                        <div key={t.id} className="rounded-xl border border-hrms-border bg-hrms-bg p-3 text-xs flex items-center justify-between">
                           <div>
-                            <span className="font-mono text-[10px] font-bold text-[#C2410C]">{t.ticketNumber}</span>
+                            <span className="font-mono text-[10px] font-bold text-orange-700">{t.ticketNumber}</span>
                             <h4 className="font-bold text-slate-900 truncate max-w-[150px]">{t.subject}</h4>
                           </div>
                           <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-[9px] font-bold text-slate-600 border border-slate-200">

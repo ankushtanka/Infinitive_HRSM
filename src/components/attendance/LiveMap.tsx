@@ -458,7 +458,7 @@ export function LiveMap({
                     mapRef.current.flyTo([geofence.lat, geofence.lng], 16, { duration: 0.6 });
                   }
                 }}
-                className="rounded-lg border border-slate-200 bg-white/95 px-2.5 py-1 text-[11px] font-semibold text-orange-700 shadow-sm hover:bg-[#FFF7ED] border-[#FED7AA] cursor-pointer flex items-center gap-1"
+                className="rounded-lg border border-slate-200 bg-white/95 px-2.5 py-1 text-[11px] font-semibold text-orange-700 shadow-sm hover:bg-orange-50 border-orange-200 cursor-pointer flex items-center gap-1"
                 title="Center on Office HQ"
               >
                 <MapPin className="h-3 w-3 text-orange-500" />

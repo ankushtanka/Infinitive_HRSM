@@ -136,7 +136,7 @@ export default function HelpdeskPage() {
       case 'High':
         return 'bg-amber-100 text-amber-800 border-amber-200 font-semibold';
       case 'Medium':
-        return 'bg-orange-100 text-orange-800 border-[#FED7AA]';
+        return 'bg-orange-100 text-orange-800 border-orange-200';
       default:
         return 'bg-slate-100 text-slate-700 border-slate-200';
     }
@@ -145,9 +145,9 @@ export default function HelpdeskPage() {
   const getStatusBadgeClass = (status: string) => {
     switch (status) {
       case 'Open':
-        return 'bg-[#FFF7ED] text-orange-800 border-[#FED7AA] font-semibold';
+        return 'bg-orange-50 text-orange-800 border-orange-200 font-semibold';
       case 'Assigned':
-        return 'bg-[#FFF7ED] text-orange-800 border-[#FED7AA] font-semibold';
+        return 'bg-orange-50 text-orange-800 border-orange-200 font-semibold';
       case 'In Progress':
         return 'bg-amber-100 text-amber-800 border-amber-200 font-semibold';
       case 'Resolved':
@@ -216,8 +216,8 @@ export default function HelpdeskPage() {
         <h4 className="font-bold text-slate-900 uppercase tracking-wider text-[10px]">Ticket Resolution Lifecycle</h4>
         <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
           {[
-            { label: 'Open', count: statusCounts.open, color: 'border-[#FED7AA] bg-[#FFF7ED]/70 text-orange-950' },
-            { label: 'Assigned', count: statusCounts.assigned, color: 'border-[#FED7AA] bg-[#FFF7ED]/70 text-orange-950' },
+            { label: 'Open', count: statusCounts.open, color: 'border-orange-200 bg-orange-50/70 text-orange-950' },
+            { label: 'Assigned', count: statusCounts.assigned, color: 'border-orange-200 bg-orange-50/70 text-orange-950' },
             { label: 'In Progress', count: statusCounts.inProgress, color: 'border-amber-200 bg-amber-50/70 text-amber-900' },
             { label: 'Resolved', count: statusCounts.resolved, color: 'border-emerald-200 bg-emerald-50/70 text-emerald-900' },
             { label: 'Closed', count: statusCounts.closed, color: 'border-slate-200 bg-slate-100 text-slate-700' },
@@ -382,7 +382,7 @@ export default function HelpdeskPage() {
           <div className="p-8 text-center text-xs text-red-600 space-y-3">
             <AlertCircle className="w-8 h-8 mx-auto text-red-500" />
             <p>{errorMsg}</p>
-            <button onClick={() => fetchTicketsFromApi()} className="px-4 py-2 bg-white border-b border-[#FED7AA]/60 text-slate-900 font-bold rounded-xl">
+            <button onClick={() => fetchTicketsFromApi()} className="px-4 py-2 bg-white border-b border-orange-200/60 text-slate-900 font-bold rounded-xl">
               Retry
             </button>
           </div>
@@ -434,7 +434,7 @@ export default function HelpdeskPage() {
                         <div className="text-[10px] text-slate-400">{tck.employeeId} {tck.department ? `• ${tck.department}` : ''}</div>
                       </td>
                       <td className="px-4 py-3.5">
-                        <span className="rounded-md bg-[#FFF7ED] border border-[#FED7AA]/60 px-2 py-0.5 text-[10px] font-bold text-orange-700">
+                        <span className="rounded-md bg-orange-50 border border-orange-200/60 px-2 py-0.5 text-[10px] font-bold text-orange-700">
                           {tck.requestType}
                         </span>
                       </td>
@@ -460,7 +460,7 @@ export default function HelpdeskPage() {
                         <button
                           onClick={() => setAssigningTicket(tck)}
                           title="Assign HR Staff"
-                          className="rounded-lg bg-slate-100 p-1.5 text-slate-600 hover:bg-[#FFEDD5] hover:text-orange-700 transition-colors"
+                          className="rounded-lg bg-slate-100 p-1.5 text-slate-600 hover:bg-orange-100 hover:text-orange-700 transition-colors"
                         >
                           <UserCheck className="w-4 h-4" />
                         </button>

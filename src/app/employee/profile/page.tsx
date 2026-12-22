@@ -281,7 +281,7 @@ export default function EmployeeProfilePage() {
             <button
               onClick={fetchProfile}
               disabled={isLoading}
-              className="inline-flex items-center gap-2 rounded-xl border border-[#F0E4D6] bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 shadow-2xs hover:bg-slate-50 disabled:opacity-50 transition-all cursor-pointer"
+              className="inline-flex items-center gap-2 rounded-xl border border-hrms-border bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 shadow-2xs hover:bg-slate-50 disabled:opacity-50 transition-all cursor-pointer"
             >
               <RefreshCw className={`h-3.5 w-3.5 ${isLoading ? 'animate-spin' : ''}`} />
               <span>Refresh Profile</span>
@@ -316,11 +316,11 @@ export default function EmployeeProfilePage() {
           ) : (
             <div className="space-y-6">
               {/* Profile Header Card */}
-              <div className="rounded-xl border border-[#F0E4D6] bg-white p-6 shadow-xs flex flex-col sm:flex-row items-center justify-between gap-6">
+              <div className="rounded-xl border border-hrms-border bg-white p-6 shadow-xs flex flex-col sm:flex-row items-center justify-between gap-6">
                 <div className="flex flex-col sm:flex-row items-center gap-5 text-center sm:text-left">
                   {/* Avatar & Photo Action */}
                   <div className="relative group">
-                    <div className="relative flex h-24 w-24 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#F97316] to-[#C2410C] text-3xl font-black text-white shadow-md shadow-orange-500/20 overflow-hidden border-2 border-orange-100">
+                    <div className="relative flex h-24 w-24 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-orange-500 to-orange-700 text-3xl font-black text-white shadow-md shadow-orange-500/20 overflow-hidden border-2 border-orange-100">
                       {photoUrl ? (
                         <img src={photoUrl} alt={fullName} className="h-full w-full object-cover" />
                       ) : (
@@ -337,7 +337,7 @@ export default function EmployeeProfilePage() {
                     {/* Change Photo Overlay Button */}
                     <label
                       title="Upload new photo to GridFS"
-                      className="absolute -bottom-1 -right-1 flex h-8 w-8 cursor-pointer items-center justify-center rounded-xl bg-slate-900 text-white shadow-md hover:bg-[#F97316] transition-all border-2 border-white"
+                      className="absolute -bottom-1 -right-1 flex h-8 w-8 cursor-pointer items-center justify-center rounded-xl bg-slate-900 text-white shadow-md hover:bg-orange-500 transition-all border-2 border-white"
                     >
                       <Camera className="h-4 w-4" />
                       <input
@@ -359,12 +359,12 @@ export default function EmployeeProfilePage() {
                       </span>
                     </div>
 
-                    <p className="text-xs font-semibold text-[#C2410C]">
+                    <p className="text-xs font-semibold text-orange-700">
                       {activeUser?.designation || 'Staff Member'} <span className="text-slate-400">•</span> <span className="text-slate-600">{activeUser?.department || 'General'}</span>
                     </p>
 
                     <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2 text-xs pt-1">
-                      <span className="rounded-full bg-slate-100 px-3 py-0.5 font-mono font-bold text-slate-700 border border-[#F0E4D6]">
+                      <span className="rounded-full bg-slate-100 px-3 py-0.5 font-mono font-bold text-slate-700 border border-hrms-border">
                         ID: {activeUser?.employeeId || '--'}
                       </span>
                       {photoUrl && (
@@ -383,7 +383,7 @@ export default function EmployeeProfilePage() {
                 {/* Edit Profile Action */}
                 <button
                   onClick={handleOpenEditModal}
-                  className="inline-flex items-center gap-2 rounded-xl bg-[#F97316] px-4 py-2.5 text-xs font-bold text-[#081220] shadow-sm hover:bg-[#EA580C] transition-all cursor-pointer shrink-0"
+                  className="inline-flex items-center gap-2 rounded-xl bg-orange-500 px-4 py-2.5 text-xs font-bold text-[#081220] shadow-sm hover:bg-orange-600 transition-all cursor-pointer shrink-0"
                 >
                   <Edit3 className="h-4 w-4" />
                   <span>Edit Profile</span>
@@ -394,38 +394,38 @@ export default function EmployeeProfilePage() {
               <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
                 {/* Personal Information Card */}
                 <div className="space-y-4">
-                  <div className="rounded-xl border border-[#F0E4D6] bg-white p-5 shadow-xs space-y-4">
-                    <h3 className="text-xs font-extrabold uppercase tracking-wider text-slate-400 flex items-center gap-1.5 border-b border-[#F0E4D6] pb-3">
-                      <User className="h-4 w-4 text-[#C2410C]" />
+                  <div className="rounded-xl border border-hrms-border bg-white p-5 shadow-xs space-y-4">
+                    <h3 className="text-xs font-extrabold uppercase tracking-wider text-slate-400 flex items-center gap-1.5 border-b border-hrms-border pb-3">
+                      <User className="h-4 w-4 text-orange-700" />
                       <span>Personal Information</span>
                     </h3>
 
                     <div className="space-y-3 text-xs font-medium text-slate-700">
-                      <div className="flex justify-between border-b border-[#F0E4D6] pb-2">
+                      <div className="flex justify-between border-b border-hrms-border pb-2">
                         <span className="text-slate-400 font-sans">Full Name:</span>
                         <span className="font-bold text-slate-900">{fullName}</span>
                       </div>
-                      <div className="flex justify-between border-b border-[#F0E4D6] pb-2">
+                      <div className="flex justify-between border-b border-hrms-border pb-2">
                         <span className="text-slate-400 font-sans">Work Email:</span>
                         <span className="font-bold text-slate-900">{activeUser?.email || 'Not provided'}</span>
                       </div>
-                      <div className="flex justify-between border-b border-[#F0E4D6] pb-2">
+                      <div className="flex justify-between border-b border-hrms-border pb-2">
                         <span className="text-slate-400 font-sans">Phone Number:</span>
                         <span className="font-bold text-slate-900">{activeUser?.phone || activeUser?.mobile || 'Not provided'}</span>
                       </div>
-                      <div className="flex justify-between border-b border-[#F0E4D6] pb-2">
+                      <div className="flex justify-between border-b border-hrms-border pb-2">
                         <span className="text-slate-400 font-sans">Personal Email:</span>
                         <span className="font-bold text-slate-900">{activeUser?.personalEmail || 'Not provided'}</span>
                       </div>
-                      <div className="flex justify-between border-b border-[#F0E4D6] pb-2">
+                      <div className="flex justify-between border-b border-hrms-border pb-2">
                         <span className="text-slate-400 font-sans">Date of Birth:</span>
                         <span className="font-bold text-slate-900">{activeUser?.dob || activeUser?.dateOfBirth || 'Not provided'}</span>
                       </div>
-                      <div className="flex justify-between border-b border-[#F0E4D6] pb-2">
+                      <div className="flex justify-between border-b border-hrms-border pb-2">
                         <span className="text-slate-400 font-sans">Residential Address:</span>
                         <span className="font-bold text-slate-900 text-right max-w-[200px] truncate">{activeUser?.address || 'Address not provided'}</span>
                       </div>
-                      <div className="flex justify-between border-b border-[#F0E4D6] pb-2">
+                      <div className="flex justify-between border-b border-hrms-border pb-2">
                         <span className="text-slate-400 font-sans">City / State / Zip:</span>
                         <span className="font-bold text-slate-900">
                           {activeUser?.city || activeUser?.state
@@ -435,22 +435,22 @@ export default function EmployeeProfilePage() {
                       </div>
                       <div className="flex justify-between">
                         <span className="text-slate-400 font-sans">Emergency Contact:</span>
-                        <span className="font-bold text-[#C2410C]">{activeUser?.emergencyContact || 'Not provided'}</span>
+                        <span className="font-bold text-orange-700">{activeUser?.emergencyContact || 'Not provided'}</span>
                       </div>
                     </div>
                   </div>
 
                   {/* Manager Card */}
-                  <div className="rounded-xl border border-[#F0E4D6] bg-white p-5 shadow-xs space-y-3">
-                    <h3 className="text-xs font-extrabold uppercase tracking-wider text-slate-400 flex items-center gap-1.5 border-b border-[#F0E4D6] pb-3">
-                      <Briefcase className="h-4 w-4 text-[#C2410C]" />
+                  <div className="rounded-xl border border-hrms-border bg-white p-5 shadow-xs space-y-3">
+                    <h3 className="text-xs font-extrabold uppercase tracking-wider text-slate-400 flex items-center gap-1.5 border-b border-hrms-border pb-3">
+                      <Briefcase className="h-4 w-4 text-orange-700" />
                       <span>Reporting Manager</span>
                     </h3>
 
                     {activeUser?.managerName || activeUser?.reportingToName ? (
                       <div className="flex items-center justify-between">
                         <div className="flex items-center gap-3">
-                          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#FFF7ED] text-[#C2410C] border border-[#FED7AA] font-bold text-sm">
+                          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-orange-50 text-orange-700 border border-orange-200 font-bold text-sm">
                             {(activeUser.managerName || activeUser.reportingToName).charAt(0)}
                           </div>
                           <div>
@@ -461,9 +461,9 @@ export default function EmployeeProfilePage() {
 
                         <Link
                           href="/employee/messages"
-                          className="inline-flex items-center gap-1.5 rounded-xl border border-[#F0E4D6] bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100 hover:text-slate-900 transition-colors"
+                          className="inline-flex items-center gap-1.5 rounded-xl border border-hrms-border bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100 hover:text-slate-900 transition-colors"
                         >
-                          <MessageSquare className="h-3.5 w-3.5 text-[#C2410C]" />
+                          <MessageSquare className="h-3.5 w-3.5 text-orange-700" />
                           <span>Contact</span>
                         </Link>
                       </div>
@@ -476,36 +476,36 @@ export default function EmployeeProfilePage() {
                 {/* Employment Information & Security */}
                 <div className="space-y-4">
                   {/* Employment Details */}
-                  <div className="rounded-xl border border-[#F0E4D6] bg-white p-5 shadow-xs space-y-4">
-                    <h3 className="text-xs font-extrabold uppercase tracking-wider text-slate-400 flex items-center gap-1.5 border-b border-[#F0E4D6] pb-3">
-                      <Building2 className="h-4 w-4 text-[#C2410C]" />
+                  <div className="rounded-xl border border-hrms-border bg-white p-5 shadow-xs space-y-4">
+                    <h3 className="text-xs font-extrabold uppercase tracking-wider text-slate-400 flex items-center gap-1.5 border-b border-hrms-border pb-3">
+                      <Building2 className="h-4 w-4 text-orange-700" />
                       <span>Employment Information</span>
                     </h3>
 
                     <div className="space-y-3 text-xs font-medium text-slate-700">
-                      <div className="flex justify-between border-b border-[#F0E4D6] pb-2">
+                      <div className="flex justify-between border-b border-hrms-border pb-2">
                         <span className="text-slate-400 font-sans">Employee ID:</span>
                         <span className="font-bold text-slate-900 font-mono">{activeUser?.employeeId || '--'}</span>
                       </div>
-                      <div className="flex justify-between border-b border-[#F0E4D6] pb-2">
+                      <div className="flex justify-between border-b border-hrms-border pb-2">
                         <span className="text-slate-400 font-sans">Department:</span>
                         <span className="font-bold text-slate-900">{activeUser?.department || 'General'}</span>
                       </div>
-                      <div className="flex justify-between border-b border-[#F0E4D6] pb-2">
+                      <div className="flex justify-between border-b border-hrms-border pb-2">
                         <span className="text-slate-400 font-sans">Designation:</span>
                         <span className="font-bold text-slate-900">{activeUser?.designation || 'Staff Member'}</span>
                       </div>
-                      <div className="flex justify-between border-b border-[#F0E4D6] pb-2">
+                      <div className="flex justify-between border-b border-hrms-border pb-2">
                         <span className="text-slate-400 font-sans">Employment Status:</span>
                         <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-[10px] font-bold text-emerald-700 border border-emerald-200">
                           {activeUser?.status || 'Active'}
                         </span>
                       </div>
-                      <div className="flex justify-between border-b border-[#F0E4D6] pb-2">
+                      <div className="flex justify-between border-b border-hrms-border pb-2">
                         <span className="text-slate-400 font-sans">System Role:</span>
-                        <span className="font-bold text-[#C2410C] font-mono">{activeUser?.role || 'EMPLOYEE'}</span>
+                        <span className="font-bold text-orange-700 font-mono">{activeUser?.role || 'EMPLOYEE'}</span>
                       </div>
-                      <div className="flex justify-between border-b border-[#F0E4D6] pb-2">
+                      <div className="flex justify-between border-b border-hrms-border pb-2">
                         <span className="text-slate-400 font-sans">Joining Date:</span>
                         <span className="font-bold text-slate-900">
                           {activeUser?.joiningDate || activeUser?.createdAt
@@ -521,9 +521,9 @@ export default function EmployeeProfilePage() {
                   </div>
 
                   {/* Account Security Summary */}
-                  <div className="rounded-xl border border-[#F0E4D6] bg-white p-5 shadow-xs space-y-3">
-                    <h3 className="text-xs font-extrabold uppercase tracking-wider text-slate-400 flex items-center gap-1.5 border-b border-[#F0E4D6] pb-3">
-                      <Lock className="h-4 w-4 text-[#C2410C]" />
+                  <div className="rounded-xl border border-hrms-border bg-white p-5 shadow-xs space-y-3">
+                    <h3 className="text-xs font-extrabold uppercase tracking-wider text-slate-400 flex items-center gap-1.5 border-b border-hrms-border pb-3">
+                      <Lock className="h-4 w-4 text-orange-700" />
                       <span>Account Security</span>
                     </h3>
 
@@ -543,10 +543,10 @@ export default function EmployeeProfilePage() {
                     <div className="pt-2">
                       <Link
                         href="/employee/settings"
-                        className="inline-flex items-center justify-between w-full rounded-xl border border-[#F0E4D6] bg-slate-50 p-2.5 text-xs font-bold text-slate-700 hover:bg-slate-100 hover:text-slate-900 transition-colors"
+                        className="inline-flex items-center justify-between w-full rounded-xl border border-hrms-border bg-slate-50 p-2.5 text-xs font-bold text-slate-700 hover:bg-slate-100 hover:text-slate-900 transition-colors"
                       >
                         <span>Security Settings</span>
-                        <span className="text-[#EA580C] font-extrabold hover:text-[#C2410C]">Change Password →</span>
+                        <span className="text-orange-600 font-extrabold hover:text-orange-700">Change Password →</span>
                       </Link>
                     </div>
                   </div>
@@ -560,9 +560,9 @@ export default function EmployeeProfilePage() {
             <Portal>
         <div className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-xs">
               <div className="w-full max-w-lg rounded-2xl bg-white p-6 shadow-2xl space-y-4 animate-fade-in text-xs">
-                <div className="flex items-center justify-between border-b border-[#F0E4D6] pb-3">
+                <div className="flex items-center justify-between border-b border-hrms-border pb-3">
                   <h3 className="text-sm font-extrabold text-slate-900 flex items-center gap-2">
-                    <Edit3 className="h-4 w-4 text-[#C2410C]" />
+                    <Edit3 className="h-4 w-4 text-orange-700" />
                     <span>Edit Personal Profile</span>
                   </h3>
                   <button onClick={() => setIsEditModalOpen(false)} className="text-slate-400 hover:text-slate-700 p-1">
@@ -578,7 +578,7 @@ export default function EmployeeProfilePage() {
                       required
                       value={editForm.name}
                       onChange={(e) => setEditForm({ ...editForm, name: e.target.value })}
-                      className="mt-1 w-full rounded-xl border border-[#F0E4D6] bg-[#FFFBF7] p-2.5 font-semibold text-slate-900 focus:bg-white focus:border-[#F97316] focus:ring-1 focus:ring-[#F97316] focus:outline-hidden"
+                      className="mt-1 w-full rounded-xl border border-hrms-border bg-hrms-bg p-2.5 font-semibold text-slate-900 focus:bg-white focus:border-orange-500 focus:ring-1 focus:ring-orange-500 focus:outline-hidden"
                     />
                   </div>
 
@@ -590,7 +590,7 @@ export default function EmployeeProfilePage() {
                         placeholder="+91 98765 43210"
                         value={editForm.phone}
                         onChange={(e) => setEditForm({ ...editForm, phone: e.target.value })}
-                        className="mt-1 w-full rounded-xl border border-[#F0E4D6] bg-[#FFFBF7] p-2.5 font-semibold text-slate-900 focus:bg-white focus:border-[#F97316] focus:ring-1 focus:ring-[#F97316] focus:outline-hidden"
+                        className="mt-1 w-full rounded-xl border border-hrms-border bg-hrms-bg p-2.5 font-semibold text-slate-900 focus:bg-white focus:border-orange-500 focus:ring-1 focus:ring-orange-500 focus:outline-hidden"
                       />
                     </div>
                     <div>
@@ -600,7 +600,7 @@ export default function EmployeeProfilePage() {
                         placeholder="personal@domain.com"
                         value={editForm.personalEmail}
                         onChange={(e) => setEditForm({ ...editForm, personalEmail: e.target.value })}
-                        className="mt-1 w-full rounded-xl border border-[#F0E4D6] bg-[#FFFBF7] p-2.5 font-semibold text-slate-900 focus:bg-white focus:border-[#F97316] focus:ring-1 focus:ring-[#F97316] focus:outline-hidden"
+                        className="mt-1 w-full rounded-xl border border-hrms-border bg-hrms-bg p-2.5 font-semibold text-slate-900 focus:bg-white focus:border-orange-500 focus:ring-1 focus:ring-orange-500 focus:outline-hidden"
                       />
                     </div>
                   </div>
@@ -612,7 +612,7 @@ export default function EmployeeProfilePage() {
                       placeholder="Street address..."
                       value={editForm.address}
                       onChange={(e) => setEditForm({ ...editForm, address: e.target.value })}
-                      className="mt-1 w-full rounded-xl border border-[#F0E4D6] bg-[#FFFBF7] p-2.5 font-semibold text-slate-900 focus:bg-white focus:border-[#F97316] focus:ring-1 focus:ring-[#F97316] focus:outline-hidden"
+                      className="mt-1 w-full rounded-xl border border-hrms-border bg-hrms-bg p-2.5 font-semibold text-slate-900 focus:bg-white focus:border-orange-500 focus:ring-1 focus:ring-orange-500 focus:outline-hidden"
                     />
                   </div>
 
@@ -623,7 +623,7 @@ export default function EmployeeProfilePage() {
                         type="text"
                         value={editForm.city}
                         onChange={(e) => setEditForm({ ...editForm, city: e.target.value })}
-                        className="mt-1 w-full rounded-xl border border-[#F0E4D6] bg-[#FFFBF7] p-2.5 font-semibold text-slate-900 focus:bg-white focus:border-[#F97316] focus:ring-1 focus:ring-[#F97316] focus:outline-hidden"
+                        className="mt-1 w-full rounded-xl border border-hrms-border bg-hrms-bg p-2.5 font-semibold text-slate-900 focus:bg-white focus:border-orange-500 focus:ring-1 focus:ring-orange-500 focus:outline-hidden"
                       />
                     </div>
                     <div>
@@ -632,7 +632,7 @@ export default function EmployeeProfilePage() {
                         type="text"
                         value={editForm.state}
                         onChange={(e) => setEditForm({ ...editForm, state: e.target.value })}
-                        className="mt-1 w-full rounded-xl border border-[#F0E4D6] bg-[#FFFBF7] p-2.5 font-semibold text-slate-900 focus:bg-white focus:border-[#F97316] focus:ring-1 focus:ring-[#F97316] focus:outline-hidden"
+                        className="mt-1 w-full rounded-xl border border-hrms-border bg-hrms-bg p-2.5 font-semibold text-slate-900 focus:bg-white focus:border-orange-500 focus:ring-1 focus:ring-orange-500 focus:outline-hidden"
                       />
                     </div>
                     <div>
@@ -641,7 +641,7 @@ export default function EmployeeProfilePage() {
                         type="text"
                         value={editForm.postalCode}
                         onChange={(e) => setEditForm({ ...editForm, postalCode: e.target.value })}
-                        className="mt-1 w-full rounded-xl border border-[#F0E4D6] bg-[#FFFBF7] p-2.5 font-semibold text-slate-900 focus:bg-white focus:border-[#F97316] focus:ring-1 focus:ring-[#F97316] focus:outline-hidden"
+                        className="mt-1 w-full rounded-xl border border-hrms-border bg-hrms-bg p-2.5 font-semibold text-slate-900 focus:bg-white focus:border-orange-500 focus:ring-1 focus:ring-orange-500 focus:outline-hidden"
                       />
                     </div>
                   </div>
@@ -653,22 +653,22 @@ export default function EmployeeProfilePage() {
                       placeholder="Contact name & phone..."
                       value={editForm.emergencyContact}
                       onChange={(e) => setEditForm({ ...editForm, emergencyContact: e.target.value })}
-                      className="mt-1 w-full rounded-xl border border-[#F0E4D6] bg-[#FFFBF7] p-2.5 font-semibold text-slate-900 focus:bg-white focus:border-[#F97316] focus:ring-1 focus:ring-[#F97316] focus:outline-hidden"
+                      className="mt-1 w-full rounded-xl border border-hrms-border bg-hrms-bg p-2.5 font-semibold text-slate-900 focus:bg-white focus:border-orange-500 focus:ring-1 focus:ring-orange-500 focus:outline-hidden"
                     />
                   </div>
 
-                  <div className="flex justify-end gap-2 pt-3 border-t border-[#F0E4D6]">
+                  <div className="flex justify-end gap-2 pt-3 border-t border-hrms-border">
                     <button
                       type="button"
                       onClick={() => setIsEditModalOpen(false)}
-                      className="rounded-xl border border-[#F0E4D6] px-4 py-2 font-semibold text-slate-600 hover:bg-slate-50 cursor-pointer"
+                      className="rounded-xl border border-hrms-border px-4 py-2 font-semibold text-slate-600 hover:bg-slate-50 cursor-pointer"
                     >
                       Cancel
                     </button>
                     <button
                       type="submit"
                       disabled={isSavingProfile}
-                      className="rounded-xl bg-[#F97316] px-5 py-2 font-bold text-[#081220] shadow-xs hover:bg-[#EA580C] disabled:opacity-50 cursor-pointer"
+                      className="rounded-xl bg-orange-500 px-5 py-2 font-bold text-[#081220] shadow-xs hover:bg-orange-600 disabled:opacity-50 cursor-pointer"
                     >
                       {isSavingProfile ? 'Saving Changes...' : 'Save Profile'}
                     </button>
@@ -684,7 +684,7 @@ export default function EmployeeProfilePage() {
             <Portal>
         <div className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-xs">
               <div className="w-full max-w-sm rounded-2xl bg-white p-5 shadow-2xl text-xs text-slate-800 space-y-3">
-                <div className="flex items-center gap-2 font-bold text-sm text-slate-900 border-b border-[#F0E4D6] pb-3">
+                <div className="flex items-center gap-2 font-bold text-sm text-slate-900 border-b border-hrms-border pb-3">
                   <Trash2 className="h-4 w-4 text-rose-600" />
                   <span>Remove Profile Photo</span>
                 </div>
@@ -693,11 +693,11 @@ export default function EmployeeProfilePage() {
                   Are you sure you want to remove your profile photo from MongoDB GridFS storage?
                 </p>
 
-                <div className="flex justify-end gap-2 border-t border-[#F0E4D6] pt-3">
+                <div className="flex justify-end gap-2 border-t border-hrms-border pt-3">
                   <button
                     disabled={isDeletingPhoto}
                     onClick={() => setShowDeletePhotoModal(false)}
-                    className="rounded-xl border border-[#F0E4D6] px-3.5 py-1.5 font-semibold text-slate-600 hover:bg-slate-50 cursor-pointer"
+                    className="rounded-xl border border-hrms-border px-3.5 py-1.5 font-semibold text-slate-600 hover:bg-slate-50 cursor-pointer"
                   >
                     Keep Photo
                   </button>

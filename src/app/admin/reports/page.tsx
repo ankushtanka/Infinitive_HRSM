@@ -303,7 +303,7 @@ export default function ReportsPage() {
       {analytics && (
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
           <div className="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm flex items-center gap-3">
-            <div className="p-2.5 bg-[#FFF7ED] text-orange-500 rounded-xl border border-[#FED7AA]/60">
+            <div className="p-2.5 bg-orange-50 text-orange-500 rounded-xl border border-orange-200/60">
               <Users className="w-5 h-5" />
             </div>
             <div>
@@ -349,7 +349,7 @@ export default function ReportsPage() {
         {reportCards.map((rep, idx) => (
           <div
             key={idx}
-            className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm hover:border-[#FED7AA] transition-all flex flex-col justify-between"
+            className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm hover:border-orange-200 transition-all flex flex-col justify-between"
           >
             <div>
               <h4 className="text-xs font-bold text-slate-900">{rep.title}</h4>
@@ -535,7 +535,7 @@ export default function ReportsPage() {
                   {analytics?.monthlyHeadcountTrend?.map((m, idx) => (
                     <div key={idx} className="flex items-center justify-between text-xs">
                       <span className="text-slate-600 font-medium">{m.month}</span>
-                      <span className="font-bold text-orange-700 bg-[#FFF7ED] border border-[#FED7AA]/60 px-2 py-0.5 rounded-md">
+                      <span className="font-bold text-orange-700 bg-orange-50 border border-orange-200/60 px-2 py-0.5 rounded-md">
                         {m.headcount} Total
                       </span>
                     </div>

@@ -338,7 +338,7 @@ export default function NotificationsPage() {
       case 'LOW':
         return <span className="rounded-md bg-slate-100 px-2 py-0.5 text-[10px] font-medium text-slate-600">LOW</span>;
       default:
-        return <span className="rounded-md bg-[#FFF7ED] px-2 py-0.5 text-[10px] font-semibold text-orange-800 border border-[#FED7AA]">NORMAL</span>;
+        return <span className="rounded-md bg-orange-50 px-2 py-0.5 text-[10px] font-semibold text-orange-800 border border-orange-200">NORMAL</span>;
     }
   };
 
@@ -618,7 +618,7 @@ export default function NotificationsPage() {
                   onClick={() => setActiveDetailNotif(item)}
                   className={`group relative cursor-pointer rounded-2xl border p-4 shadow-sm transition-all hover:shadow-md ${
                     !item.isRead
-                      ? 'border-orange-200 bg-[#FFF7ED]/50 ring-1 ring-orange-500/10'
+                      ? 'border-orange-200 bg-orange-50/50 ring-1 ring-orange-500/10'
                       : 'border-slate-200 bg-white hover:border-slate-300'
                   }`}
                 >
@@ -666,7 +666,7 @@ export default function NotificationsPage() {
                         className={`rounded-lg border p-1.5 ${
                           item.isRead
                             ? 'border-slate-200 bg-white text-slate-400 hover:text-orange-600'
-                            : 'border-[#FED7AA] bg-[#FFF7ED] text-orange-600 hover:bg-[#FFEDD5]'
+                            : 'border-orange-200 bg-orange-50 text-orange-600 hover:bg-orange-100'
                         }`}
                         title={item.isRead ? 'Mark as Unread' : 'Mark as Read'}
                       >

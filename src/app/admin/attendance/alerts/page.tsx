@@ -249,7 +249,7 @@ export default function AttendanceAlertsPage() {
         );
       case 'MISSED_CHECKOUT':
         return (
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-semibold bg-[#FFF7ED] text-orange-800 border border-[#FED7AA]">
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-semibold bg-orange-50 text-orange-800 border border-orange-200">
             <LogOut className="w-3.5 h-3.5 text-orange-500" />
             Missed Check-out
           </span>
@@ -281,13 +281,13 @@ export default function AttendanceAlertsPage() {
         );
       case 'SENT':
         return (
-          <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-[#FFF7ED] text-orange-800 border border-[#FED7AA]">
+          <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-orange-50 text-orange-800 border border-orange-200">
             Sent
           </span>
         );
       case 'READ':
         return (
-          <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-[#FFF7ED] text-orange-800 border border-[#FED7AA]">
+          <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-orange-50 text-orange-800 border border-orange-200">
             Read
           </span>
         );
@@ -359,7 +359,7 @@ export default function AttendanceAlertsPage() {
               <p className="text-2xl font-bold text-slate-900 mt-1">{stats.total}</p>
               <p className="text-xs text-slate-400 mt-0.5">{stats.pending} pending action</p>
             </div>
-            <div className="p-3 rounded-lg bg-[#FFF7ED] text-orange-500 border border-[#FED7AA]/60">
+            <div className="p-3 rounded-lg bg-orange-50 text-orange-500 border border-orange-200/60">
               <Bell className="w-6 h-6" />
             </div>
           </div>
@@ -395,7 +395,7 @@ export default function AttendanceAlertsPage() {
               <p className="text-2xl font-bold text-orange-600 mt-1">{stats.missedCheckouts}</p>
               <p className="text-xs text-slate-400 mt-0.5">Unclosed daily shift</p>
             </div>
-            <div className="p-3 rounded-lg bg-[#FFF7ED] text-orange-500 border border-[#FED7AA]/60">
+            <div className="p-3 rounded-lg bg-orange-50 text-orange-500 border border-orange-200/60">
               <LogOut className="w-6 h-6" />
             </div>
           </div>

@@ -77,7 +77,7 @@ export const AssignTicketModal: React.FC<AssignTicketModalProps> = ({
       <div className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4 animate-in fade-in duration-200">
       <div className="w-full max-w-md bg-white rounded-2xl shadow-2xl border border-slate-100 overflow-hidden flex flex-col">
         {/* Header */}
-        <div className="flex items-center justify-between px-6 py-4 bg-white border-b border-[#FED7AA]/60 text-slate-900">
+        <div className="flex items-center justify-between px-6 py-4 bg-white border-b border-orange-200/60 text-slate-900">
           <div className="flex items-center gap-3">
             <div className="p-2 bg-orange-50 rounded-xl border border-orange-200 text-orange-500">
               <UserCheck className="w-5 h-5 text-orange-500" />
@@ -104,7 +104,7 @@ export const AssignTicketModal: React.FC<AssignTicketModalProps> = ({
             </div>
           )}
 
-          <div className="p-3 bg-[#FFF7ED] border border-[#FED7AA]/80 rounded-xl text-xs text-orange-950">
+          <div className="p-3 bg-orange-50 border border-orange-200/80 rounded-xl text-xs text-orange-950">
             <span className="font-bold">Ticket Details:</span> {ticket.requestType} • Priority: {ticket.priority} • Submitted by: {ticket.creatorName}
           </div>
 

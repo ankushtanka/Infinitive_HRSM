@@ -172,7 +172,7 @@ export default function PayslipDetailPage() {
               <button
                 onClick={() => setIsEmailModalOpen(true)}
                 disabled={isLoading || !payslipData}
-                className="flex items-center gap-1.5 rounded-xl border border-[#FED7AA] bg-[#FFF7ED] px-3.5 py-2 text-xs font-semibold text-orange-700 hover:bg-[#FFEDD5] transition-colors disabled:opacity-50"
+                className="flex items-center gap-1.5 rounded-xl border border-orange-200 bg-orange-50 px-3.5 py-2 text-xs font-semibold text-orange-700 hover:bg-orange-100 transition-colors disabled:opacity-50"
               >
                 <Mail className="h-4 w-4 text-orange-500" />
                 <span>Email Slip</span>

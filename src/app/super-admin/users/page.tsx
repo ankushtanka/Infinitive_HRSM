@@ -709,12 +709,12 @@ export default function SuperAdminUsersPage() {
         <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-2xs">
           <div className="flex items-center justify-between">
             <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Total Users</span>
-            <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#FFF7ED] text-orange-600">
+            <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-orange-50 text-orange-600">
               <Users className="h-4 w-4" />
             </div>
           </div>
           <p className="mt-2 text-2xl font-extrabold text-slate-900">{summary.totalUsers}</p>
-          <span className="mt-1 inline-block text-[10px] font-semibold text-orange-600 bg-[#FFF7ED] px-2 py-0.5 rounded">
+          <span className="mt-1 inline-block text-[10px] font-semibold text-orange-600 bg-orange-50 px-2 py-0.5 rounded">
             All Tenants
           </span>
         </div>
@@ -779,12 +779,12 @@ export default function SuperAdminUsersPage() {
         <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-2xs">
           <div className="flex items-center justify-between">
             <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Sessions</span>
-            <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#FFF7ED] text-orange-600">
+            <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-orange-50 text-orange-600">
               <Globe className="h-4 w-4" />
             </div>
           </div>
           <p className="mt-2 text-2xl font-extrabold text-slate-900">{summary.activeSessions}</p>
-          <span className="mt-1 inline-block text-[10px] font-semibold text-orange-600 bg-[#FFF7ED] px-2 py-0.5 rounded">
+          <span className="mt-1 inline-block text-[10px] font-semibold text-orange-600 bg-orange-50 px-2 py-0.5 rounded">
             Live Tokens
           </span>
         </div>
@@ -982,9 +982,9 @@ export default function SuperAdminUsersPage() {
                           user.role === 'SUPER_ADMIN'
                             ? 'bg-rose-50 text-rose-700 border border-rose-200'
                             : user.role === 'ADMIN'
-                            ? 'bg-[#FFF7ED] text-orange-700 border border-[#FED7AA]'
+                            ? 'bg-orange-50 text-orange-700 border border-orange-200'
                             : user.role === 'HR'
-                            ? 'bg-[#FFF7ED] text-orange-700 border border-[#FED7AA]'
+                            ? 'bg-orange-50 text-orange-700 border border-orange-200'
                             : user.role === 'MANAGER'
                             ? 'bg-amber-50 text-amber-700 border border-amber-200'
                             : 'bg-slate-100 text-slate-700 border border-slate-200'
@@ -1064,7 +1064,7 @@ export default function SuperAdminUsersPage() {
                       {user.activeSessionsCount > 0 ? (
                         <button
                           onClick={() => handleOpenSessions(user)}
-                          className="inline-flex items-center gap-1 rounded-full bg-[#FFF7ED] px-2 py-0.5 text-[10px] font-bold text-orange-700 border border-[#FED7AA] hover:bg-[#FFEDD5] cursor-pointer"
+                          className="inline-flex items-center gap-1 rounded-full bg-orange-50 px-2 py-0.5 text-[10px] font-bold text-orange-700 border border-orange-200 hover:bg-orange-100 cursor-pointer"
                         >
                           <Globe className="h-3 w-3" />
                           {user.activeSessionsCount} Live
@@ -1090,7 +1090,7 @@ export default function SuperAdminUsersPage() {
                         <button
                           onClick={() => handleOpenEditModal(user)}
                           title="Edit User Profile"
-                          className="rounded-lg border border-[#FED7AA] bg-[#FFF7ED] p-1.5 text-orange-700 hover:bg-[#FFEDD5] cursor-pointer"
+                          className="rounded-lg border border-orange-200 bg-orange-50 p-1.5 text-orange-700 hover:bg-orange-100 cursor-pointer"
                         >
                           <Edit2 className="h-3.5 w-3.5" />
                         </button>
@@ -1143,7 +1143,7 @@ export default function SuperAdminUsersPage() {
                         <button
                           onClick={() => handleOpenSessions(user)}
                           title="View & Revoke Active Sessions"
-                          className="rounded-lg border border-[#FED7AA] bg-[#FFF7ED] p-1.5 text-orange-700 hover:bg-[#FFEDD5] cursor-pointer"
+                          className="rounded-lg border border-orange-200 bg-orange-50 p-1.5 text-orange-700 hover:bg-orange-100 cursor-pointer"
                         >
                           <Globe className="h-3.5 w-3.5" />
                         </button>
@@ -1231,10 +1231,10 @@ export default function SuperAdminUsersPage() {
                     <h4 className="font-extrabold text-slate-900 text-sm">{viewingUserFullDetails?.name || viewingUser.name}</h4>
                     <p className="text-slate-500">{viewingUserFullDetails?.email || viewingUser.email}</p>
                     <div className="mt-1 flex items-center gap-2">
-                      <span className="font-mono text-[10px] font-bold text-orange-700 bg-[#FFF7ED] px-1.5 py-0.5 rounded border border-[#FED7AA]">
+                      <span className="font-mono text-[10px] font-bold text-orange-700 bg-orange-50 px-1.5 py-0.5 rounded border border-orange-200">
                         {viewingUserFullDetails?.employeeId || viewingUser.employeeId}
                       </span>
-                      <span className="font-bold text-orange-700 bg-[#FFF7ED] px-1.5 py-0.5 rounded border border-[#FED7AA]">
+                      <span className="font-bold text-orange-700 bg-orange-50 px-1.5 py-0.5 rounded border border-orange-200">
                         {formatRoleLabel(viewingUserFullDetails?.role || viewingUser.role)}
                       </span>
                     </div>
@@ -1340,7 +1340,7 @@ export default function SuperAdminUsersPage() {
           <div className="w-full max-w-xl rounded-2xl bg-white p-6 shadow-2xl border border-slate-200 space-y-4 max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
               <div className="flex items-center gap-2.5">
-                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#FFF7ED] text-orange-600">
+                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-orange-50 text-orange-600">
                   <Edit2 className="h-5 w-5" />
                 </div>
                 <div>
@@ -2360,7 +2360,7 @@ export default function SuperAdminUsersPage() {
               </div>
 
               {/* Security & Activation Notice */}
-              <div className="rounded-xl border border-[#FED7AA] bg-[#FFF7ED]/50 p-3 flex items-start gap-2.5">
+              <div className="rounded-xl border border-orange-200 bg-orange-50/50 p-3 flex items-start gap-2.5">
                 <ShieldCheck className="h-4 w-4 text-orange-600 shrink-0 mt-0.5" />
                 <div className="text-[11px] text-slate-600 leading-relaxed">
                   <span className="font-bold text-orange-950">Secure Invitation Architecture:</span> A single-use 6-digit OTP code (24-hour expiration) will be sent via Gmail SMTP to the user&apos;s official email address. The account will remain in <strong className="text-slate-800">Pending Verification</strong> until the user activates their account and configures their password.

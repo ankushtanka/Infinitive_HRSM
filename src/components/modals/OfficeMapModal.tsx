@@ -70,7 +70,7 @@ export function OfficeMapModal({
         {/* Header */}
         <div className="flex items-center justify-between border-b border-slate-100 bg-slate-50/70 px-5 py-3.5">
           <div className="flex items-center gap-2.5">
-            <div className="rounded-xl bg-[#FFF7ED] p-2 text-orange-500 border border-[#FED7AA]/60">
+            <div className="rounded-xl bg-orange-50 p-2 text-orange-500 border border-orange-200/60">
               <MapPin className="h-4 w-4" />
             </div>
             <div>
@@ -118,7 +118,7 @@ export function OfficeMapModal({
               <Navigation className="h-3 w-3 text-slate-400" />
               Lat: {lat.toFixed(6)}, Lng: {lng.toFixed(6)}
             </span>
-            <span className="inline-flex items-center gap-1 rounded-lg bg-[#FFF7ED] px-2.5 py-1 text-[11px] font-semibold text-orange-700 border border-[#FED7AA]">
+            <span className="inline-flex items-center gap-1 rounded-lg bg-orange-50 px-2.5 py-1 text-[11px] font-semibold text-orange-700 border border-orange-200">
               <Radio className="h-3 w-3 text-orange-500" />
               Radius: {radius}m
             </span>

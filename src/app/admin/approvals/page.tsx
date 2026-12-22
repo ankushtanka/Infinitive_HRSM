@@ -188,19 +188,19 @@ export default function UnifiedApprovalsPage() {
       case 'LEAVE':
         return {
           label: 'Leave Request',
-          bg: 'bg-[#FFF7ED] text-orange-700 border-[#FED7AA]',
+          bg: 'bg-orange-50 text-orange-700 border-orange-200',
           icon: CalendarDays,
         };
       case 'ATTENDANCE_CORRECTION':
         return {
           label: 'Attendance Regularization',
-          bg: 'bg-[#FFF7ED] text-orange-700 border-[#FED7AA]',
+          bg: 'bg-orange-50 text-orange-700 border-orange-200',
           icon: Clock,
         };
       case 'PROFILE_CHANGE':
         return {
           label: 'Profile Change',
-          bg: 'bg-[#FFF7ED] text-orange-700 border-[#FED7AA]',
+          bg: 'bg-orange-50 text-orange-700 border-orange-200',
           icon: User,
         };
       case 'ASSET_REQUEST':
@@ -275,7 +275,7 @@ export default function UnifiedApprovalsPage() {
           </div>
           <h2 className="text-xl font-extrabold text-slate-900 tracking-tight flex items-center gap-2">
             <span>Unified HR Approval Center</span>
-            <span className="rounded-full bg-[#FFF7ED] px-2.5 py-0.5 text-[10px] font-bold text-orange-700 border border-[#FED7AA]">
+            <span className="rounded-full bg-orange-50 px-2.5 py-0.5 text-[10px] font-bold text-orange-700 border border-orange-200">
               {stats.pendingCount} Pending Queue
             </span>
           </h2>
@@ -331,7 +331,7 @@ export default function UnifiedApprovalsPage() {
           <p className="text-[10px] text-rose-700 font-medium mt-0.5">Declined Requests</p>
         </div>
 
-        <div className="rounded-2xl border border-[#FED7AA]/80 bg-[#FFF7ED]/50 p-4 shadow-xs">
+        <div className="rounded-2xl border border-orange-200/80 bg-orange-50/50 p-4 shadow-xs">
           <div className="flex items-center justify-between">
             <span className="text-[11px] font-extrabold uppercase tracking-wider text-orange-800">Avg Response SLA</span>
             <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-orange-200/60 text-orange-800">
@@ -794,7 +794,7 @@ export default function UnifiedApprovalsPage() {
                   </div>
                 )}
                                {selectedItem.details?.adminComments && (
-                  <div className="rounded-xl bg-[#FFF7ED] p-3 border border-[#FED7AA]/60">
+                  <div className="rounded-xl bg-orange-50 p-3 border border-orange-200/60">
                     <span className="font-bold text-orange-950 block mb-0.5">HR Admin Comments:</span>
                     <p className="text-slate-900 font-medium">{selectedItem.details.adminComments}</p>
                   </div>
@@ -802,7 +802,7 @@ export default function UnifiedApprovalsPage() {
 
                 {/* ✨ Supporting Document Review / Download Box */}
                 {selectedItem.details?.attachmentFileId && (
-                  <div className="rounded-xl border border-orange-200 bg-[#FFF7ED] p-3.5 mt-2">
+                  <div className="rounded-xl border border-orange-200 bg-orange-50 p-3.5 mt-2">
                     <span className="font-bold text-orange-950 mb-1.5 flex items-center gap-1.5 text-xs">
                       <Paperclip className="h-3.5 w-3.5 text-orange-600" />
                       Uploaded Supporting Document ({selectedItem.details.proofType || 'Proof'}):

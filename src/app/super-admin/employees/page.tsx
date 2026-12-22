@@ -407,9 +407,9 @@ export default function SuperAdminEmployeesPage() {
 
     let colorClasses = 'bg-slate-100 text-slate-700 border-slate-200';
     if (roleKey === 'SUPER_ADMIN') {
-      colorClasses = 'bg-[#FFF7ED] text-orange-700 border-[#FED7AA]';
+      colorClasses = 'bg-orange-50 text-orange-700 border-orange-200';
     } else if (roleKey === 'ADMIN') {
-      colorClasses = 'bg-[#FFF7ED] text-orange-700 border-[#FED7AA]';
+      colorClasses = 'bg-orange-50 text-orange-700 border-orange-200';
     } else if (roleKey === 'HR') {
       colorClasses = 'bg-emerald-100 text-emerald-800 border-emerald-300';
     } else if (roleKey === 'MANAGER') {
@@ -750,7 +750,7 @@ export default function SuperAdminEmployeesPage() {
 
                     {/* Employee ID & Organization */}
                     <td className="py-3 px-4">
-                      <span className="font-mono text-xs font-bold text-orange-700 bg-[#FFF7ED] px-2 py-0.5 rounded border border-[#FED7AA]">
+                      <span className="font-mono text-xs font-bold text-orange-700 bg-orange-50 px-2 py-0.5 rounded border border-orange-200">
                         {emp.employeeId}
                       </span>
                       <div className="flex items-center gap-1 text-[10px] text-slate-500 mt-1">
@@ -803,7 +803,7 @@ export default function SuperAdminEmployeesPage() {
                         <button
                           onClick={() => openEditModal(emp)}
                           title="Edit Profile"
-                          className="rounded-lg border border-[#FED7AA] bg-[#FFF7ED] p-1.5 text-orange-700 hover:bg-[#FFEDD5] transition-colors cursor-pointer"
+                          className="rounded-lg border border-orange-200 bg-orange-50 p-1.5 text-orange-700 hover:bg-orange-100 transition-colors cursor-pointer"
                         >
                           <Edit3 className="h-3.5 w-3.5" />
                         </button>
@@ -900,7 +900,7 @@ export default function SuperAdminEmployeesPage() {
                 <h4 className="text-base font-extrabold text-slate-900">{selectedEmployee.fullName}</h4>
                 <p className="text-xs font-medium text-slate-500">{selectedEmployee.designation} &bull; {selectedEmployee.department}</p>
                 <div className="mt-1.5 flex items-center gap-2">
-                  <span className="font-mono text-xs font-bold text-orange-600 bg-[#FFF7ED] px-2 py-0.5 rounded border border-[#FED7AA]">
+                  <span className="font-mono text-xs font-bold text-orange-600 bg-orange-50 px-2 py-0.5 rounded border border-orange-200">
                     {selectedEmployee.employeeId}
                   </span>
                   {renderRoleBadge(selectedEmployee)}

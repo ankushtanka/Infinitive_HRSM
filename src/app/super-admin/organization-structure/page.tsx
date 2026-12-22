@@ -676,7 +676,7 @@ export default function OrganizationStructurePage() {
                 department: organizations[0]?.departments[0]?.department || 'General',
               });
             }}
-            className="flex items-center gap-1.5 rounded-xl border border-[#FED7AA] bg-[#FFF7ED] px-3.5 py-1.5 text-xs font-bold text-orange-700 hover:bg-[#FFEDD5] transition-colors"
+            className="flex items-center gap-1.5 rounded-xl border border-orange-200 bg-orange-50 px-3.5 py-1.5 text-xs font-bold text-orange-700 hover:bg-orange-100 transition-colors"
           >
             <Plus className="h-3.5 w-3.5" />
             <span>Add Designation</span>
@@ -690,12 +690,12 @@ export default function OrganizationStructurePage() {
         <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-2xs">
           <div className="flex items-center justify-between">
             <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Organizations</span>
-            <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#FFF7ED] text-orange-600">
+            <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-orange-50 text-orange-600">
               <Building2 className="h-4 w-4" />
             </div>
           </div>
           <p className="mt-2 text-2xl font-extrabold text-slate-900">{summary.totalOrganizations}</p>
-          <span className="mt-1 inline-block text-[10px] font-semibold text-orange-600 bg-[#FFF7ED] px-2 py-0.5 rounded">
+          <span className="mt-1 inline-block text-[10px] font-semibold text-orange-600 bg-orange-50 px-2 py-0.5 rounded">
             Multi-Tenant Active
           </span>
         </div>
@@ -704,12 +704,12 @@ export default function OrganizationStructurePage() {
         <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-2xs">
           <div className="flex items-center justify-between">
             <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Departments</span>
-            <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#FFF7ED] text-orange-600">
+            <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-orange-50 text-orange-600">
               <Layers className="h-4 w-4" />
             </div>
           </div>
           <p className="mt-2 text-2xl font-extrabold text-slate-900">{summary.totalDepartments}</p>
-          <span className="mt-1 inline-block text-[10px] font-semibold text-orange-600 bg-[#FFF7ED] px-2 py-0.5 rounded">
+          <span className="mt-1 inline-block text-[10px] font-semibold text-orange-600 bg-orange-50 px-2 py-0.5 rounded">
             System Units
           </span>
         </div>
@@ -718,12 +718,12 @@ export default function OrganizationStructurePage() {
         <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-2xs">
           <div className="flex items-center justify-between">
             <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Designations</span>
-            <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#FFF7ED] text-orange-600">
+            <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-orange-50 text-orange-600">
               <Briefcase className="h-4 w-4" />
             </div>
           </div>
           <p className="mt-2 text-2xl font-extrabold text-slate-900">{summary.totalDesignations}</p>
-          <span className="mt-1 inline-block text-[10px] font-semibold text-orange-600 bg-[#FFF7ED] px-2 py-0.5 rounded">
+          <span className="mt-1 inline-block text-[10px] font-semibold text-orange-600 bg-orange-50 px-2 py-0.5 rounded">
             Job Titles
           </span>
         </div>
@@ -1047,7 +1047,7 @@ export default function OrganizationStructurePage() {
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
                         <h3 className="text-sm font-extrabold text-slate-900 truncate">{org.name}</h3>
-                        <span className="rounded-md bg-[#FFF7ED] px-2 py-0.5 text-[10px] font-bold text-orange-700 border border-[#FED7AA]">
+                        <span className="rounded-md bg-orange-50 px-2 py-0.5 text-[10px] font-bold text-orange-700 border border-orange-200">
                           {org.code}
                         </span>
                         <span
@@ -1086,7 +1086,7 @@ export default function OrganizationStructurePage() {
                         setModalSuccess(null);
                         setAddDeptModal({ isOpen: true, organizationId: org.organizationId });
                       }}
-                      className="rounded-lg bg-[#FFF7ED] border border-[#FED7AA] px-2.5 py-1 text-[11px] font-bold text-orange-700 hover:bg-[#FFEDD5]"
+                      className="rounded-lg bg-orange-50 border border-orange-200 px-2.5 py-1 text-[11px] font-bold text-orange-700 hover:bg-orange-100"
                     >
                       + Dept
                     </button>
@@ -1119,14 +1119,14 @@ export default function OrganizationStructurePage() {
                         const isDeptExpanded = !!expandedDepts[deptKey];
 
                         return (
-                          <div key={deptKey} className="ml-2 border-l-2 border-[#FED7AA]/80 pl-4 space-y-2">
+                          <div key={deptKey} className="ml-2 border-l-2 border-orange-200/80 pl-4 space-y-2">
                             {/* Department Node Header */}
                             <div className="flex items-center justify-between rounded-xl border border-slate-200 bg-white p-3 shadow-2xs hover:bg-slate-50/60">
                               <div
                                 onClick={() => toggleDept(deptKey)}
                                 className="flex cursor-pointer items-center gap-3 flex-1 min-w-0"
                               >
-                                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#FFF7ED] text-orange-600 font-bold text-xs">
+                                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-orange-50 text-orange-600 font-bold text-xs">
                                   <Layers className="h-4 w-4" />
                                 </div>
                                 <div className="min-w-0">
@@ -1153,7 +1153,7 @@ export default function OrganizationStructurePage() {
                                       department: dept.department,
                                     });
                                   }}
-                                  className="rounded-lg border border-[#FED7AA] bg-[#FFF7ED] px-2 py-0.5 text-[10px] font-bold text-orange-700 hover:bg-[#FFEDD5]"
+                                  className="rounded-lg border border-orange-200 bg-orange-50 px-2 py-0.5 text-[10px] font-bold text-orange-700 hover:bg-orange-100"
                                 >
                                   + Desig
                                 </button>
@@ -1195,7 +1195,7 @@ export default function OrganizationStructurePage() {
                                           >
                                             <Briefcase className="h-3.5 w-3.5 text-orange-600 shrink-0" />
                                             <span className="font-bold text-slate-800">{desig.designation}</span>
-                                            <span className="rounded bg-[#FFF7ED] px-1.5 py-0.5 text-[9px] font-semibold text-orange-700">
+                                            <span className="rounded bg-orange-50 px-1.5 py-0.5 text-[9px] font-semibold text-orange-700">
                                               {desig.level}
                                             </span>
                                             <span className="text-[10px] text-slate-400">({desig.count} Staff)</span>
@@ -1250,7 +1250,7 @@ export default function OrganizationStructurePage() {
                                                   <div className="min-w-0 flex-1">
                                                     <div className="flex items-center justify-between">
                                                       <p className="truncate text-xs font-bold text-slate-900">{emp.name}</p>
-                                                      <span className="text-[9px] font-mono text-orange-600 bg-[#FFF7ED] px-1 rounded">
+                                                      <span className="text-[9px] font-mono text-orange-600 bg-orange-50 px-1 rounded">
                                                         {emp.employeeId}
                                                       </span>
                                                     </div>
@@ -1775,7 +1775,7 @@ export default function OrganizationStructurePage() {
                     </div>
                     <div>
                       <p className="font-extrabold text-slate-900 text-sm">{viewDetailsModal.data.name}</p>
-                      <span className="font-mono text-[10px] text-orange-600 bg-[#FFF7ED] px-1.5 py-0.5 rounded font-bold">
+                      <span className="font-mono text-[10px] text-orange-600 bg-orange-50 px-1.5 py-0.5 rounded font-bold">
                         {viewDetailsModal.data.employeeId}
                       </span>
                     </div>

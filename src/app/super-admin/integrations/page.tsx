@@ -386,7 +386,7 @@ export default function SuperAdminIntegrationsPage() {
           <div>
             <div className="flex items-center gap-2">
               <h2 className="text-xl font-extrabold text-slate-900">System Integration Hub</h2>
-              <span className="rounded-full bg-[#FFEDD5] px-2.5 py-0.5 text-[10px] font-extrabold text-orange-800 border border-[#FED7AA]">
+              <span className="rounded-full bg-orange-100 px-2.5 py-0.5 text-[10px] font-extrabold text-orange-800 border border-orange-200">
                 GATEWAYS & DRIVERS
               </span>
             </div>
@@ -520,7 +520,7 @@ export default function SuperAdminIntegrationsPage() {
                         </div>
                         <div className="flex justify-between text-slate-600">
                           <span className="text-slate-400">Sync Mode:</span>
-                          <span className="rounded bg-[#FFEDD5] px-1.5 py-0.5 text-[10px] text-orange-800 font-bold">
+                          <span className="rounded bg-orange-100 px-1.5 py-0.5 text-[10px] text-orange-800 font-bold">
                             {item.config?.syncMode || 'Manual Batch'}
                           </span>
                         </div>
@@ -581,7 +581,7 @@ export default function SuperAdminIntegrationsPage() {
                       <button
                         onClick={syncBiometricNow}
                         disabled={syncingBio || item.status === 'DISABLED'}
-                        className="flex items-center gap-1 rounded-xl bg-[#FFF7ED] border border-[#FED7AA] px-3 py-1.5 text-xs font-bold text-orange-700 hover:bg-[#FFEDD5] disabled:opacity-50"
+                        className="flex items-center gap-1 rounded-xl bg-orange-50 border border-orange-200 px-3 py-1.5 text-xs font-bold text-orange-700 hover:bg-orange-100 disabled:opacity-50"
                       >
                         <Zap className={`h-3.5 w-3.5 text-orange-600 ${syncingBio ? 'animate-spin' : ''}`} />
                         <span>Sync Now</span>
@@ -699,7 +699,7 @@ export default function SuperAdminIntegrationsPage() {
                 (activityStream || []).map((act) => (
                   <div key={act.id} className="flex items-start justify-between rounded-xl bg-slate-50 p-3 border border-slate-100 text-xs">
                     <div className="flex items-start gap-2.5">
-                      <div className="mt-0.5 rounded-lg bg-[#FFEDD5] p-1.5 text-orange-700">
+                      <div className="mt-0.5 rounded-lg bg-orange-100 p-1.5 text-orange-700">
                         <Sliders className="h-3.5 w-3.5" />
                       </div>
                       <div>

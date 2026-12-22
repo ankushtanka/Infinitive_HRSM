@@ -38,7 +38,7 @@ const STATE_LABEL: Record<LiveRow['state'], string> = {
 const STATE_STYLE: Record<LiveRow['state'], string> = {
   WORKING: 'bg-emerald-50 text-emerald-700 border-emerald-200',
   CHECKED_OUT: 'bg-slate-100 text-slate-600 border-slate-200',
-  ON_LEAVE: 'bg-[#FFF7ED] text-orange-700 border-[#FED7AA]',
+  ON_LEAVE: 'bg-orange-50 text-orange-700 border-orange-200',
   NOT_MARKED: 'bg-amber-50 text-amber-700 border-amber-200',
 };
 
@@ -178,7 +178,7 @@ export function LiveAttendanceBoard({ pollMs = 10000, organizationId }: { pollMs
               key={t.key}
               onClick={() => setFilter(filter === t.key ? 'ALL' : t.key)}
               className={`rounded-xl border p-3 text-left transition-all cursor-pointer ${
-                filter === t.key ? 'border-orange-400 bg-[#FFF7ED]/50 ring-1 ring-orange-300' : 'border-slate-200 bg-white hover:bg-slate-50'
+                filter === t.key ? 'border-orange-400 bg-orange-50/50 ring-1 ring-orange-300' : 'border-slate-200 bg-white hover:bg-slate-50'
               }`}
             >
               <div className={`flex items-center justify-between ${t.tone}`}>
@@ -238,10 +238,10 @@ export function LiveAttendanceBoard({ pollMs = 10000, organizationId }: { pollMs
             </select>
           )}
           {selectedRow && (
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-[#FED7AA] bg-[#FFF7ED] px-2.5 py-1 text-[11px] font-semibold text-orange-700">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-orange-200 bg-orange-50 px-2.5 py-1 text-[11px] font-semibold text-orange-700">
               <MapPin className="h-3 w-3" />
               Focused: {selectedRow.name}
-              <button onClick={() => setSelectedId(null)} className="rounded-full p-0.5 hover:bg-[#FFEDD5] cursor-pointer" aria-label="Clear focus">
+              <button onClick={() => setSelectedId(null)} className="rounded-full p-0.5 hover:bg-orange-100 cursor-pointer" aria-label="Clear focus">
                 <X className="h-3 w-3" />
               </button>
             </span>
@@ -294,7 +294,7 @@ export function LiveAttendanceBoard({ pollMs = 10000, organizationId }: { pollMs
                     key={r.employeeId}
                     onClick={canFocus ? () => toggleSelected(r.employeeId) : undefined}
                     title={canFocus ? 'Show on map' : undefined}
-                    className={`${selectedId === r.employeeId ? 'bg-[#FFF7ED]/70' : 'hover:bg-slate-50/60'} ${canFocus ? 'cursor-pointer' : ''}`}
+                    className={`${selectedId === r.employeeId ? 'bg-orange-50/70' : 'hover:bg-slate-50/60'} ${canFocus ? 'cursor-pointer' : ''}`}
                   >
                     <td className="px-3 py-2.5">
                       <div className="font-bold text-slate-900">{r.name}</div>

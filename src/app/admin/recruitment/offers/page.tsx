@@ -142,9 +142,9 @@ export default function OfferLettersPage() {
       case 'DRAFT':
         return <span className="rounded-full bg-slate-100 text-slate-700 px-2.5 py-0.5 text-[10px] font-bold border border-slate-200">DRAFT</span>;
       case 'GENERATED':
-        return <span className="rounded-full bg-[#FFF7ED] text-orange-800 px-2.5 py-0.5 text-[10px] font-bold border border-[#FED7AA]">GENERATED</span>;
+        return <span className="rounded-full bg-orange-50 text-orange-800 px-2.5 py-0.5 text-[10px] font-bold border border-orange-200">GENERATED</span>;
       case 'SENT':
-        return <span className="rounded-full bg-[#FFF7ED] text-orange-800 px-2.5 py-0.5 text-[10px] font-bold border border-[#FED7AA]">SENT</span>;
+        return <span className="rounded-full bg-orange-50 text-orange-800 px-2.5 py-0.5 text-[10px] font-bold border border-orange-200">SENT</span>;
       case 'ACCEPTED':
         return <span className="rounded-full bg-emerald-100 text-emerald-800 px-2.5 py-0.5 text-[10px] font-bold border border-emerald-200">ACCEPTED</span>;
       case 'DECLINED':

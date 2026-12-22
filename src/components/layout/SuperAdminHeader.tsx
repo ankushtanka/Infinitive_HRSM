@@ -67,18 +67,18 @@ export const SuperAdminHeader: React.FC<SuperAdminHeaderProps> = ({
   const roleDisplay = formatRoleLabel(activeUser.role || 'SUPER_ADMIN');
 
   return (
-    <header className="sticky top-0 z-30 flex h-16 w-full items-center justify-between border-b border-[#F0E4D6] bg-white px-4 backdrop-blur-md sm:px-6 shadow-2xs">
+    <header className="sticky top-0 z-30 flex h-16 w-full items-center justify-between border-b border-hrms-border bg-white px-4 backdrop-blur-md sm:px-6 shadow-2xs">
       {/* Left Section: Mobile Menu Toggle & Title */}
       <div className="flex items-center gap-3">
         <button
           onClick={onToggleSidebar}
-          className="rounded-xl p-2 text-slate-600 hover:bg-[#FFF7ED] hover:text-[#9A3412] lg:hidden transition-colors"
+          className="rounded-xl p-2 text-slate-600 hover:bg-orange-50 hover:text-orange-800 lg:hidden transition-colors"
           aria-label="Toggle Sidebar"
         >
           <Menu className="h-5 w-5" />
         </button>
         <div className="flex items-center gap-2">
-          <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#FFF7ED] font-bold text-orange-600 text-xs border border-[#FED7AA]">
+          <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-orange-50 font-bold text-orange-600 text-xs border border-orange-200">
             SA
           </span>
           <h1 className="text-base font-bold tracking-tight text-[#0F172A] hidden sm:block">
@@ -121,7 +121,7 @@ export const SuperAdminHeader: React.FC<SuperAdminHeaderProps> = ({
       <div className="flex items-center gap-2.5">
         <Link
           href="/super-admin/dashboard"
-          className="relative rounded-xl p-2 text-slate-500 transition-colors hover:bg-[#FFF7ED] hover:text-[#EA580C]"
+          className="relative rounded-xl p-2 text-slate-500 transition-colors hover:bg-orange-50 hover:text-orange-600"
           title="Super Admin Support & Documentation"
         >
           <HelpCircle className="h-5 w-5" />
@@ -130,7 +130,7 @@ export const SuperAdminHeader: React.FC<SuperAdminHeaderProps> = ({
         <div className="relative">
           <Link
             href="/super-admin/notifications"
-            className="relative rounded-xl p-2 text-slate-500 transition-colors hover:bg-[#FFF7ED] hover:text-[#EA580C]"
+            className="relative rounded-xl p-2 text-slate-500 transition-colors hover:bg-orange-50 hover:text-orange-600"
             title="System Notifications"
           >
             <Bell className="h-5 w-5" />
@@ -138,13 +138,13 @@ export const SuperAdminHeader: React.FC<SuperAdminHeaderProps> = ({
           </Link>
         </div>
 
-        <div className="h-5 w-[1px] bg-[#FED7AA]"></div>
+        <div className="h-5 w-[1px] bg-orange-200"></div>
 
         {/* User Profile Dropdown */}
         <div className="relative shrink-0" ref={dropdownRef}>
           <button
             onClick={() => setIsProfileOpen(!isProfileOpen)}
-            className="flex h-10 max-w-[200px] sm:max-w-[240px] items-center gap-2 rounded-xl p-1 transition-colors hover:bg-[#FFF7ED] min-w-0 cursor-pointer"
+            className="flex h-10 max-w-[200px] sm:max-w-[240px] items-center gap-2 rounded-xl p-1 transition-colors hover:bg-orange-50 min-w-0 cursor-pointer"
           >
             <div className="relative h-9 w-9 shrink-0 overflow-hidden rounded-full ring-2 ring-orange-500/30">
               <img
@@ -166,11 +166,11 @@ export const SuperAdminHeader: React.FC<SuperAdminHeaderProps> = ({
 
           {/* Profile Menu Dropdown */}
           {isProfileOpen && (
-            <div className="absolute right-0 mt-2 w-56 rounded-2xl border border-[#FED7AA] bg-white p-1.5 shadow-2xl z-50 text-xs animate-fade-in">
-              <div className="border-b border-[#F0E4D6] px-3 py-2">
+            <div className="absolute right-0 mt-2 w-56 rounded-2xl border border-orange-200 bg-white p-1.5 shadow-2xl z-50 text-xs animate-fade-in">
+              <div className="border-b border-hrms-border px-3 py-2">
                 <p className="text-xs font-bold text-[#0F172A]">{activeUser.name}</p>
                 <p className="text-[11px] text-[#64748B] truncate">{activeUser.email}</p>
-                <span className="mt-1 inline-block rounded-full bg-[#FFF7ED] px-2 py-0.5 text-[10px] font-semibold text-orange-700 border border-[#FED7AA]">
+                <span className="mt-1 inline-block rounded-full bg-orange-50 px-2 py-0.5 text-[10px] font-semibold text-orange-700 border border-orange-200">
                   {roleDisplay}
                 </span>
               </div>
@@ -178,7 +178,7 @@ export const SuperAdminHeader: React.FC<SuperAdminHeaderProps> = ({
                 <Link
                   href="/super-admin/settings"
                   onClick={() => setIsProfileOpen(false)}
-                  className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 hover:bg-[#FFF7ED] hover:text-[#9A3412] font-medium transition-colors"
+                  className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 hover:bg-orange-50 hover:text-orange-800 font-medium transition-colors"
                 >
                   <User className="h-4 w-4 text-orange-500" />
                   <span>My Profile & Settings</span>
@@ -186,7 +186,7 @@ export const SuperAdminHeader: React.FC<SuperAdminHeaderProps> = ({
                 <Link
                   href="/super-admin/security"
                   onClick={() => setIsProfileOpen(false)}
-                  className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 hover:bg-[#FFF7ED] hover:text-[#9A3412] font-medium transition-colors"
+                  className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 hover:bg-orange-50 hover:text-orange-800 font-medium transition-colors"
                 >
                   <ShieldAlert className="h-4 w-4 text-orange-500" />
                   <span>Security Center</span>
@@ -194,13 +194,13 @@ export const SuperAdminHeader: React.FC<SuperAdminHeaderProps> = ({
                 <Link
                   href="/super-admin/settings"
                   onClick={() => setIsProfileOpen(false)}
-                  className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 hover:bg-[#FFF7ED] hover:text-[#9A3412] font-medium transition-colors"
+                  className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 hover:bg-orange-50 hover:text-orange-800 font-medium transition-colors"
                 >
                   <Settings className="h-4 w-4 text-orange-500" />
                   <span>System Settings</span>
                 </Link>
               </div>
-              <div className="border-t border-[#F0E4D6] pt-1 text-rose-600">
+              <div className="border-t border-hrms-border pt-1 text-rose-600">
                 <button
                   onClick={() => {
                     setIsProfileOpen(false);

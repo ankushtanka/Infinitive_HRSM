@@ -227,7 +227,7 @@ export default function EmployeePayrollPage() {
     }
     if (st === 'APPROVED' || st === 'PROCESSED') {
       return (
-        <span className="inline-flex items-center gap-1 rounded-full bg-[#FFF7ED] px-2.5 py-0.5 text-[10px] font-bold text-[#C2410C] border border-[#FED7AA]">
+        <span className="inline-flex items-center gap-1 rounded-full bg-orange-50 px-2.5 py-0.5 text-[10px] font-bold text-orange-700 border border-orange-200">
           <ShieldCheck className="h-3 w-3" />
           <span>{st}</span>
         </span>
@@ -242,7 +242,7 @@ export default function EmployeePayrollPage() {
       );
     }
     return (
-      <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2.5 py-0.5 text-[10px] font-bold text-slate-600 border border-[#F0E4D6]">
+      <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2.5 py-0.5 text-[10px] font-bold text-slate-600 border border-hrms-border">
         <span>{st}</span>
       </span>
     );
@@ -279,11 +279,11 @@ export default function EmployeePayrollPage() {
         )}
 
         {/* Page Top Header */}
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between mb-6 pb-2 border-b border-[#F0E4D6]">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between mb-6 pb-2 border-b border-hrms-border">
           <div>
             <div className="flex items-center gap-2.5">
               <h1 className="text-2xl font-black tracking-tight text-slate-900">Employee Payroll Portal</h1>
-              <span className="inline-flex items-center gap-1 rounded-full bg-[#FFF7ED] px-2.5 py-0.5 text-[11px] font-bold text-[#C2410C] border border-[#FED7AA]">
+              <span className="inline-flex items-center gap-1 rounded-full bg-orange-50 px-2.5 py-0.5 text-[11px] font-bold text-orange-700 border border-orange-200">
                 <CreditCard className="h-3.5 w-3.5" />
                 <span>{activeUser?.employeeId || 'STAFF'}</span>
               </span>
@@ -300,9 +300,9 @@ export default function EmployeePayrollPage() {
             <button
               onClick={() => fetchPayrollData(true)}
               disabled={isLoading || isRefreshing}
-              className="inline-flex items-center gap-2 rounded-xl border border-[#F0E4D6] bg-white px-4 py-2.5 text-xs font-bold text-slate-700 shadow-2xs hover:bg-slate-50 hover:text-slate-900 disabled:opacity-50 transition-all cursor-pointer"
+              className="inline-flex items-center gap-2 rounded-xl border border-hrms-border bg-white px-4 py-2.5 text-xs font-bold text-slate-700 shadow-2xs hover:bg-slate-50 hover:text-slate-900 disabled:opacity-50 transition-all cursor-pointer"
             >
-              <RefreshCw className={`h-3.5 w-3.5 ${isRefreshing || isLoading ? 'animate-spin text-[#C2410C]' : 'text-slate-500'}`} />
+              <RefreshCw className={`h-3.5 w-3.5 ${isRefreshing || isLoading ? 'animate-spin text-orange-700' : 'text-slate-500'}`} />
               <span>{isRefreshing ? 'Refreshing...' : 'Refresh Data'}</span>
             </button>
           </div>
@@ -342,7 +342,7 @@ export default function EmployeePayrollPage() {
             {/* Payroll Financial KPI Summary Cards */}
             <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
               {/* 1. Latest Net Payout */}
-              <div className="rounded-xl border border-[#F0E4D6] bg-white p-5 shadow-xs flex flex-col justify-between space-y-2">
+              <div className="rounded-xl border border-hrms-border bg-white p-5 shadow-xs flex flex-col justify-between space-y-2">
                 <div className="flex items-center justify-between text-slate-400">
                   <span className="text-[10px] font-extrabold uppercase tracking-wider text-slate-500">Latest Net Payout</span>
                   <DollarSign className="h-4 w-4 text-emerald-600" />
@@ -365,10 +365,10 @@ export default function EmployeePayrollPage() {
               </div>
 
               {/* 2. Gross Salary */}
-              <div className="rounded-xl border border-[#F0E4D6] bg-white p-5 shadow-xs flex flex-col justify-between space-y-2">
+              <div className="rounded-xl border border-hrms-border bg-white p-5 shadow-xs flex flex-col justify-between space-y-2">
                 <div className="flex items-center justify-between text-slate-400">
                   <span className="text-[10px] font-extrabold uppercase tracking-wider text-slate-500">Gross Salary</span>
-                  <TrendingUp className="h-4 w-4 text-[#C2410C]" />
+                  <TrendingUp className="h-4 w-4 text-orange-700" />
                 </div>
                 {latestRecord ? (
                   <div>
@@ -386,7 +386,7 @@ export default function EmployeePayrollPage() {
               </div>
 
               {/* 3. Total Deductions */}
-              <div className="rounded-xl border border-[#F0E4D6] bg-white p-5 shadow-xs flex flex-col justify-between space-y-2">
+              <div className="rounded-xl border border-hrms-border bg-white p-5 shadow-xs flex flex-col justify-between space-y-2">
                 <div className="flex items-center justify-between text-slate-400">
                   <span className="text-[10px] font-extrabold uppercase tracking-wider text-slate-500">Total Deductions</span>
                   <TrendingDown className="h-4 w-4 text-rose-500" />
@@ -407,10 +407,10 @@ export default function EmployeePayrollPage() {
               </div>
 
               {/* 4. Payment Status */}
-              <div className="rounded-xl border border-[#F0E4D6] bg-white p-5 shadow-xs flex flex-col justify-between space-y-2">
+              <div className="rounded-xl border border-hrms-border bg-white p-5 shadow-xs flex flex-col justify-between space-y-2">
                 <div className="flex items-center justify-between text-slate-400">
                   <span className="text-[10px] font-extrabold uppercase tracking-wider text-slate-500">Payment Status</span>
-                  <ShieldCheck className="h-4 w-4 text-[#C2410C]" />
+                  <ShieldCheck className="h-4 w-4 text-orange-700" />
                 </div>
                 {latestRecord ? (
                   <div>
@@ -430,7 +430,7 @@ export default function EmployeePayrollPage() {
 
             {/* Latest Payslip Highlight Hero Box */}
             {latestRecord && (
-              <div className="rounded-xl border border-[#F0E4D6] bg-white p-6 shadow-xs flex flex-col md:flex-row items-center justify-between gap-6">
+              <div className="rounded-xl border border-hrms-border bg-white p-6 shadow-xs flex flex-col md:flex-row items-center justify-between gap-6">
                 <div className="space-y-2 text-center md:text-left">
                   <div className="flex items-center justify-center md:justify-start gap-2.5">
                     <h2 className="text-lg font-black text-slate-900">
@@ -444,23 +444,23 @@ export default function EmployeePayrollPage() {
                   <div className="flex items-center justify-center md:justify-start gap-3 text-xs pt-1">
                     <button
                       onClick={() => handleOpenPayslipModal(latestRecord)}
-                      className="inline-flex items-center gap-2 rounded-xl bg-[#F97316] px-4 py-2.5 text-xs font-bold text-[#081220] shadow-sm hover:bg-[#EA580C] transition-all cursor-pointer"
+                      className="inline-flex items-center gap-2 rounded-xl bg-orange-500 px-4 py-2.5 text-xs font-bold text-[#081220] shadow-sm hover:bg-orange-600 transition-all cursor-pointer"
                     >
                       <Eye className="h-4 w-4" />
                       <span>View Detailed Payslip</span>
                     </button>
                     <button
                       onClick={() => handleOpenPayslipModal(latestRecord)}
-                      className="inline-flex items-center gap-2 rounded-xl border border-[#F0E4D6] bg-white px-4 py-2.5 text-xs font-bold text-[#0F172A] hover:bg-[#FFF7ED] hover:border-[#FED7AA] hover:text-[#C2410C] transition-colors cursor-pointer"
+                      className="inline-flex items-center gap-2 rounded-xl border border-hrms-border bg-white px-4 py-2.5 text-xs font-bold text-[#0F172A] hover:bg-orange-50 hover:border-orange-200 hover:text-orange-700 transition-colors cursor-pointer"
                     >
-                      <Download className="h-3.5 w-3.5 text-[#C2410C]" />
+                      <Download className="h-3.5 w-3.5 text-orange-700" />
                       <span>Download Statement</span>
                     </button>
                   </div>
                 </div>
 
                 {/* Financial Summary Strip */}
-                <div className="grid grid-cols-3 gap-3 text-center text-xs font-mono bg-[#FFFBF7] p-4 rounded-xl border border-[#F0E4D6] min-w-[320px]">
+                <div className="grid grid-cols-3 gap-3 text-center text-xs font-mono bg-hrms-bg p-4 rounded-xl border border-hrms-border min-w-[320px]">
                   <div>
                     <span className="text-[10px] text-slate-400 font-sans block mb-0.5">Gross Salary</span>
                     <span className="text-sm font-extrabold text-slate-900">
@@ -484,11 +484,11 @@ export default function EmployeePayrollPage() {
             )}
 
             {/* Payroll History Section */}
-            <div className="rounded-xl border border-[#F0E4D6] bg-white shadow-xs overflow-hidden">
+            <div className="rounded-xl border border-hrms-border bg-white shadow-xs overflow-hidden">
               {/* Filter Controls Bar */}
-              <div className="border-b border-[#F0E4D6] p-4 flex flex-col md:flex-row items-center justify-between gap-3 bg-[#FFFBF7]">
+              <div className="border-b border-hrms-border p-4 flex flex-col md:flex-row items-center justify-between gap-3 bg-hrms-bg">
                 <div className="flex items-center gap-2">
-                  <FileText className="h-4 w-4 text-[#C2410C]" />
+                  <FileText className="h-4 w-4 text-orange-700" />
                   <h3 className="text-xs font-extrabold text-slate-900 uppercase tracking-wider">Payroll History & Statements</h3>
                 </div>
 
@@ -504,7 +504,7 @@ export default function EmployeePayrollPage() {
                         setSearchQuery(e.target.value);
                         setCurrentPage(1);
                       }}
-                      className="w-full rounded-xl border border-[#F0E4D6] bg-white pl-8 pr-3 py-1.5 text-xs font-medium text-slate-800 placeholder-slate-400 outline-none focus:border-[#F97316] focus:ring-1 focus:ring-[#F97316]"
+                      className="w-full rounded-xl border border-hrms-border bg-white pl-8 pr-3 py-1.5 text-xs font-medium text-slate-800 placeholder-slate-400 outline-none focus:border-orange-500 focus:ring-1 focus:ring-orange-500"
                     />
                   </div>
 
@@ -516,7 +516,7 @@ export default function EmployeePayrollPage() {
                         setFilterYear(e.target.value);
                         setCurrentPage(1);
                       }}
-                      className="rounded-xl border border-[#F0E4D6] bg-white px-3 py-1.5 text-xs font-bold text-slate-700 outline-none cursor-pointer"
+                      className="rounded-xl border border-hrms-border bg-white px-3 py-1.5 text-xs font-bold text-slate-700 outline-none cursor-pointer"
                     >
                       <option value="All">All Years</option>
                       {availableYears.map((yr) => (
@@ -534,7 +534,7 @@ export default function EmployeePayrollPage() {
                       setFilterStatus(e.target.value);
                       setCurrentPage(1);
                     }}
-                    className="rounded-xl border border-[#F0E4D6] bg-white px-3 py-1.5 text-xs font-bold text-slate-700 outline-none cursor-pointer"
+                    className="rounded-xl border border-hrms-border bg-white px-3 py-1.5 text-xs font-bold text-slate-700 outline-none cursor-pointer"
                   >
                     <option value="All">All Statuses</option>
                     <option value="PAID">PAID</option>
@@ -547,7 +547,7 @@ export default function EmployeePayrollPage() {
                   {(filterYear !== 'All' || filterStatus !== 'All' || searchQuery) && (
                     <button
                       onClick={handleResetFilters}
-                      className="inline-flex items-center gap-1 rounded-xl border border-[#F0E4D6] bg-slate-100 px-3 py-1.5 text-xs font-bold text-slate-600 hover:bg-slate-200 transition-colors cursor-pointer"
+                      className="inline-flex items-center gap-1 rounded-xl border border-hrms-border bg-slate-100 px-3 py-1.5 text-xs font-bold text-slate-600 hover:bg-slate-200 transition-colors cursor-pointer"
                     >
                       <RotateCcw className="h-3.5 w-3.5" />
                       <span>Reset</span>
@@ -572,7 +572,7 @@ export default function EmployeePayrollPage() {
                   {/* Desktop / Tablet Table View */}
                   <div className="hidden sm:block overflow-x-auto min-h-0 max-h-[580px] overflow-y-auto overscroll-contain pr-1" style={{ scrollbarWidth: 'thin' }}>
                     <table className="w-full text-left text-xs text-slate-600">
-                      <thead className="sticky top-0 z-10 bg-[#FFFBF7] backdrop-blur-xs border-b border-[#F0E4D6] text-slate-700 font-extrabold uppercase tracking-wider text-[10px]">
+                      <thead className="sticky top-0 z-10 bg-hrms-bg backdrop-blur-xs border-b border-hrms-border text-slate-700 font-extrabold uppercase tracking-wider text-[10px]">
                         <tr>
                           <th className="py-3.5 px-4">Payroll Period</th>
                           <th className="py-3.5 px-4">Gross Salary</th>
@@ -582,9 +582,9 @@ export default function EmployeePayrollPage() {
                           <th className="py-3.5 px-4 text-right">Actions</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-[#F0E4D6] font-medium">
+                      <tbody className="divide-y divide-hrms-border font-medium">
                         {paginatedRecords.map((r) => (
-                          <tr key={r._id || r.id || r.payrollPeriod} className="hover:bg-[#FFF7ED]/30 transition-colors">
+                          <tr key={r._id || r.id || r.payrollPeriod} className="hover:bg-orange-50/30 transition-colors">
                             <td className="py-3.5 px-4 font-bold text-slate-900">
                               {r.payPeriod || r.payrollPeriod || 'Period'}
                             </td>
@@ -601,7 +601,7 @@ export default function EmployeePayrollPage() {
                             <td className="py-3.5 px-4 text-right space-x-2">
                               <button
                                 onClick={() => handleOpenPayslipModal(r)}
-                                className="inline-flex items-center gap-1.5 rounded-xl border border-[#F0E4D6] bg-white px-3 py-1.5 text-xs font-bold text-[#C2410C] hover:bg-indigo-50 transition-colors cursor-pointer"
+                                className="inline-flex items-center gap-1.5 rounded-xl border border-hrms-border bg-white px-3 py-1.5 text-xs font-bold text-orange-700 hover:bg-indigo-50 transition-colors cursor-pointer"
                               >
                                 <Eye className="h-3.5 w-3.5" />
                                 <span>View Payslip</span>
@@ -614,9 +614,9 @@ export default function EmployeePayrollPage() {
                   </div>
 
                   {/* Mobile Card View (< 640px) */}
-                  <div className="block sm:hidden divide-y divide-[#F0E4D6] p-3 space-y-3">
+                  <div className="block sm:hidden divide-y divide-hrms-border p-3 space-y-3">
                     {paginatedRecords.map((r) => (
-                      <div key={r._id || r.id || r.payrollPeriod} className="rounded-xl border border-[#F0E4D6] bg-white p-4 space-y-3">
+                      <div key={r._id || r.id || r.payrollPeriod} className="rounded-xl border border-hrms-border bg-white p-4 space-y-3">
                         <div className="flex items-center justify-between">
                           <span className="font-bold text-slate-900 text-sm">{r.payPeriod || r.payrollPeriod}</span>
                           {getStatusBadge(r.status)}
@@ -652,7 +652,7 @@ export default function EmployeePayrollPage() {
 
               {/* Pagination Footer */}
               {filteredRecords.length > 0 && (
-                <div className="flex flex-col sm:flex-row items-center justify-between gap-3 border-t border-[#F0E4D6] bg-[#FFFBF7] px-4 py-3 text-xs text-slate-500">
+                <div className="flex flex-col sm:flex-row items-center justify-between gap-3 border-t border-hrms-border bg-hrms-bg px-4 py-3 text-xs text-slate-500">
                   <div>
                     Showing <span className="font-bold text-slate-800">{paginatedRecords.length}</span> of{' '}
                     <span className="font-bold text-slate-800">{filteredRecords.length}</span> statements
@@ -661,7 +661,7 @@ export default function EmployeePayrollPage() {
                     <button
                       disabled={currentPage <= 1}
                       onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
-                      className="inline-flex items-center gap-1 rounded-xl border border-[#F0E4D6] bg-white px-3 py-1.5 font-bold text-slate-700 disabled:opacity-40 transition-colors cursor-pointer"
+                      className="inline-flex items-center gap-1 rounded-xl border border-hrms-border bg-white px-3 py-1.5 font-bold text-slate-700 disabled:opacity-40 transition-colors cursor-pointer"
                     >
                       <ChevronLeft className="h-4 w-4" />
                       <span>Previous</span>
@@ -672,7 +672,7 @@ export default function EmployeePayrollPage() {
                     <button
                       disabled={currentPage >= totalPages}
                       onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
-                      className="inline-flex items-center gap-1 rounded-xl border border-[#F0E4D6] bg-white px-3 py-1.5 font-bold text-slate-700 disabled:opacity-40 transition-colors cursor-pointer"
+                      className="inline-flex items-center gap-1 rounded-xl border border-hrms-border bg-white px-3 py-1.5 font-bold text-slate-700 disabled:opacity-40 transition-colors cursor-pointer"
                     >
                       <span>Next</span>
                       <ChevronRight className="h-4 w-4" />

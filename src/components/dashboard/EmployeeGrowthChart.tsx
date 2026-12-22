@@ -43,9 +43,9 @@ export const EmployeeGrowthChart: React.FC = () => {
   const hasData = (state.employees || []).length > 0;
 
   return (
-    <div className="flex h-full w-full flex-col justify-between rounded-xl border border-[#F0E4D6] bg-white p-5 shadow-xs transition-all hover:shadow-sm">
+    <div className="flex h-full w-full flex-col justify-between rounded-xl border border-hrms-border bg-white p-5 shadow-xs transition-all hover:shadow-sm">
       {/* Header */}
-      <div className="flex items-center justify-between border-b border-[#F7EFE5] pb-3.5">
+      <div className="flex items-center justify-between border-b border-hrms-divider pb-3.5">
         <div>
           <div className="flex items-center gap-2">
             <h3 className="text-base font-semibold text-[#0F172A]">Employee Growth Trend</h3>
@@ -62,7 +62,7 @@ export const EmployeeGrowthChart: React.FC = () => {
       {/* Main Chart Body */}
       {!hasData ? (
         <div className="flex min-h-[220px] flex-1 flex-col items-center justify-center py-8 text-center">
-          <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-[#FFF7ED] text-[#C2410C] border border-[#FED7AA]">
+          <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-orange-50 text-orange-700 border border-orange-200">
             <Users className="h-6 w-6" />
           </div>
           <h4 className="mt-3 text-sm font-semibold text-[#0F172A]">No employees recorded</h4>
@@ -79,8 +79,8 @@ export const EmployeeGrowthChart: React.FC = () => {
             >
               <defs>
                 <linearGradient id="growthGradient" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor="#F97316" stopOpacity={0.3} />
-                  <stop offset="95%" stopColor="#F97316" stopOpacity={0.0} />
+                  <stop offset="5%" stopColor="var(--primary)" stopOpacity={0.3} />
+                  <stop offset="95%" stopColor="var(--primary)" stopOpacity={0.0} />
                 </linearGradient>
               </defs>
               <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#F7EFE5" />
@@ -100,7 +100,7 @@ export const EmployeeGrowthChart: React.FC = () => {
                 contentStyle={{
                   backgroundColor: '#0F172A',
                   borderRadius: '8px',
-                  border: '1px solid #FED7AA',
+                  border: '1px solid var(--primary-pale-border)',
                   color: '#fff',
                   fontSize: '12px',
                   padding: '8px 12px',
@@ -110,7 +110,7 @@ export const EmployeeGrowthChart: React.FC = () => {
               <Area
                 type="monotone"
                 dataKey="count"
-                stroke="#F97316"
+                stroke="var(--primary)"
                 strokeWidth={2.5}
                 fillOpacity={1}
                 fill="url(#growthGradient)"

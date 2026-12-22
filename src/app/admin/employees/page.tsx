@@ -620,7 +620,7 @@ export default function EmployeesPage() {
             onClick={(e) => e.stopPropagation()}
           >
             {/* Header with Photo & Source Badge */}
-            <div className="shrink-0 flex items-center justify-between border-b border-[#FED7AA]/60 bg-white p-4 text-slate-900">
+            <div className="shrink-0 flex items-center justify-between border-b border-orange-200/60 bg-white p-4 text-slate-900">
               <div className="flex items-center gap-3">
                 {selectedEmployee.avatar ? (
                   <img

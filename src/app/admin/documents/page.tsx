@@ -284,7 +284,7 @@ export default function DocumentsPage() {
                                 ? 'bg-rose-50 text-rose-600 border border-rose-200'
                                 : isImage
                                 ? 'bg-emerald-50 text-emerald-600 border border-emerald-200'
-                                : 'bg-[#FFF7ED] text-orange-600 border border-[#FED7AA]'
+                                : 'bg-orange-50 text-orange-600 border border-orange-200'
                             }`}
                           >
                             {isImage ? <FileImage className="h-4 w-4" /> : <FileText className="h-4 w-4" />}
@@ -322,7 +322,7 @@ export default function DocumentsPage() {
                           {/* View Button */}
                           <button
                             onClick={() => setViewTarget(doc)}
-                            className="rounded-lg p-1.5 text-slate-500 hover:bg-[#FFF7ED] hover:text-orange-600 transition"
+                            className="rounded-lg p-1.5 text-slate-500 hover:bg-orange-50 hover:text-orange-600 transition"
                             title="View / Preview Document"
                           >
                             <Eye className="h-4 w-4" />

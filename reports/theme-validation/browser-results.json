@@ -1,0 +1,25 @@
+{
+  "checks": [
+    "Appearance & Branding is reachable from Settings",
+    "Default theme and organisation name load",
+    "Preview is private; cancel restores saved colours without a write",
+    "Save updates the workspace and survives a reload",
+    "Invalid HEX is blocked; pale custom colours use readable text",
+    "Desktop and mobile layouts render without horizontal overflow",
+    "Reset restores the original; failed saves leave the workspace unchanged",
+    "Other-tab changes refresh the saved theme without overwriting a draft",
+    "Body-mounted dialog content inherits brand colours",
+    "EMPLOYEE workspace uses saved organisation branding",
+    "MANAGER workspace uses saved organisation branding",
+    "SUPER_ADMIN workspace uses saved organisation branding",
+    "HR can preview but cannot save organisation branding",
+    "Another account receives its own organisation theme",
+    "An unavailable branding service shows a retry and recovers",
+    "Logout confirmation uses the saved organisation theme",
+    "Logout reaches login and keeps branding without restoring auth data",
+    "Login and account recovery screens use the saved theme"
+  ],
+  "errors": [],
+  "apiRequests": 94,
+  "note": "All API responses were local fixtures; no live data used."
+}

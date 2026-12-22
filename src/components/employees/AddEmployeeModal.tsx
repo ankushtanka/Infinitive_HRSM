@@ -476,7 +476,7 @@ export const AddEmployeeModal: React.FC<AddEmployeeModalProps> = ({
         onClick={(e) => e.stopPropagation()}
       >
         {/* Modal Header (Fixed / Shrink-0) */}
-        <div className="shrink-0 flex items-center justify-between border-b border-[#FED7AA]/60 bg-white p-4 text-slate-900">
+        <div className="shrink-0 flex items-center justify-between border-b border-orange-200/60 bg-white p-4 text-slate-900">
           <div className="flex items-center gap-2">
             <UserPlus className="h-5 w-5 text-orange-500" />
             <div>
@@ -592,7 +592,7 @@ export const AddEmployeeModal: React.FC<AddEmployeeModalProps> = ({
               />
 
           {/* SECTION 1: IDENTITY DOCUMENT & AUTOMATIC PHOTO EXTRACTION */}
-          <div className="rounded-2xl border border-[#FED7AA]/80 bg-[#FFF7ED]/50 p-4 space-y-4">
+          <div className="rounded-2xl border border-orange-200/80 bg-orange-50/50 p-4 space-y-4">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <Sparkles className="h-4 w-4 text-orange-500" />
@@ -924,7 +924,7 @@ export const AddEmployeeModal: React.FC<AddEmployeeModalProps> = ({
         </div>
 
         {/* Fixed / Sticky Modal Footer (shrink-0) */}
-        <div className="shrink-0 flex items-center justify-end gap-3 border-t border-[#FED7AA]/50 bg-white p-3.5 sm:p-4 shadow-xs">
+        <div className="shrink-0 flex items-center justify-end gap-3 border-t border-orange-200/50 bg-white p-3.5 sm:p-4 shadow-xs">
           <button
             type="button"
             onClick={handleClose}

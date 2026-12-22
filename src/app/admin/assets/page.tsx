@@ -757,7 +757,7 @@ export default function AdminAssetsPage() {
       case 'AVAILABLE':
         return <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">Available</span>;
       case 'ASSIGNED':
-        return <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#FFF7ED] text-orange-700 border border-[#FED7AA]">Assigned</span>;
+        return <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-orange-50 text-orange-700 border border-orange-200">Assigned</span>;
       case 'UNDER_MAINTENANCE':
         return <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200">Maintenance</span>;
       case 'LOST':
@@ -824,7 +824,7 @@ export default function AdminAssetsPage() {
             </button>
             <button
               onClick={() => setShowAddLicenseModal(true)}
-              className="flex items-center gap-1.5 rounded-xl border border-[#FED7AA] bg-[#FFF7ED] px-3.5 py-2 text-xs font-semibold text-orange-700 shadow-xs hover:bg-[#FFEDD5] transition-colors"
+              className="flex items-center gap-1.5 rounded-xl border border-orange-200 bg-orange-50 px-3.5 py-2 text-xs font-semibold text-orange-700 shadow-xs hover:bg-orange-100 transition-colors"
             >
               <Key className="h-4 w-4 text-orange-500" />
               <span>Add License</span>
@@ -1124,7 +1124,7 @@ export default function AdminAssetsPage() {
                           <td className="px-4 py-3.5">
                             {asset.assignedTo ? (
                               <div className="flex items-center gap-2">
-                                <div className="flex h-6 w-6 items-center justify-center rounded-full bg-[#FFF7ED] text-orange-700 font-bold text-[10px] border border-[#FED7AA]">
+                                <div className="flex h-6 w-6 items-center justify-center rounded-full bg-orange-50 text-orange-700 font-bold text-[10px] border border-orange-200">
                                   {asset.assignedTo.employeeName.charAt(0).toUpperCase()}
                                 </div>
                                 <span className="font-bold text-slate-900 text-xs">
@@ -1324,7 +1324,7 @@ export default function AdminAssetsPage() {
                   <div key={lic._id} className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm space-y-3">
                     <div className="flex items-start justify-between">
                       <div className="flex items-center gap-2.5">
-                        <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#FFF7ED] text-orange-500 border border-[#FED7AA]/60">
+                        <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-orange-50 text-orange-500 border border-orange-200/60">
                           <Key className="h-4 w-4" />
                         </div>
                         <div>
@@ -1376,7 +1376,7 @@ export default function AdminAssetsPage() {
                     <div className="flex items-center justify-end gap-2 pt-1 border-t border-slate-100">
                       <button
                         onClick={() => handleOpenManageLicense(lic)}
-                        className="flex items-center gap-1 text-xs font-semibold text-orange-700 hover:bg-[#FFEDD5] bg-[#FFF7ED] px-3 py-1.5 rounded-xl border border-[#FED7AA] transition"
+                        className="flex items-center gap-1 text-xs font-semibold text-orange-700 hover:bg-orange-100 bg-orange-50 px-3 py-1.5 rounded-xl border border-orange-200 transition"
                       >
                         <UserPlus className="h-3.5 w-3.5 text-orange-500" />
                         <span>Manage Seats ({assigned})</span>
@@ -1510,7 +1510,7 @@ export default function AdminAssetsPage() {
                           <td className="px-4 py-3.5">
                             <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold border ${
                               h.status === 'ACTIVE'
-                                ? 'bg-[#FFF7ED] text-orange-700 border border-[#FED7AA]'
+                                ? 'bg-orange-50 text-orange-700 border border-orange-200'
                                 : 'bg-slate-100 text-slate-700 border-slate-300'
                             }`}>
                               {h.status}
@@ -1914,13 +1914,13 @@ export default function AdminAssetsPage() {
                 </div>
 
                 {Boolean(formData.assignedToEmployeeId) && (
-                  <div className="rounded-xl border border-[#FED7AA] bg-[#FFF7ED]/60 p-3.5 space-y-3">
+                  <div className="rounded-xl border border-orange-200 bg-orange-50/60 p-3.5 space-y-3">
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-2">
                         <UserCheck className="h-4 w-4 text-orange-600" />
                         <span className="font-bold text-slate-900 text-xs">Assignment Preview & Details</span>
                       </div>
-                      <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#FFF7ED] text-orange-700 border border-[#FED7AA]">
+                      <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-orange-50 text-orange-700 border border-orange-200">
                         Status: ASSIGNED
                       </span>
                     </div>
@@ -1929,7 +1929,7 @@ export default function AdminAssetsPage() {
                       const selectedEmp = employees.find((e) => e.employeeId === formData.assignedToEmployeeId);
                       return (
                         <div className="flex items-center gap-3 bg-white p-2.5 rounded-lg border border-orange-100 text-xs">
-                          <div className="flex h-8 w-8 items-center justify-center rounded-full bg-[#FFF7ED] text-orange-700 font-bold border border-[#FED7AA]">
+                          <div className="flex h-8 w-8 items-center justify-center rounded-full bg-orange-50 text-orange-700 font-bold border border-orange-200">
                             {selectedEmp?.fullName?.charAt(0) || 'E'}
                           </div>
                           <div>
@@ -2351,8 +2351,8 @@ export default function AdminAssetsPage() {
               {Boolean(reassignForm.newEmployeeId) && (() => {
                 const newEmp = employees.find((e) => e.employeeId === reassignForm.newEmployeeId);
                 return (
-                  <div className="flex items-center gap-2.5 bg-[#FFF7ED]/70 p-2.5 rounded-xl border border-[#FED7AA] text-xs">
-                    <div className="flex h-7 w-7 items-center justify-center rounded-full bg-[#FFF7ED] text-orange-700 font-bold text-xs border border-[#FED7AA]">
+                  <div className="flex items-center gap-2.5 bg-orange-50/70 p-2.5 rounded-xl border border-orange-200 text-xs">
+                    <div className="flex h-7 w-7 items-center justify-center rounded-full bg-orange-50 text-orange-700 font-bold text-xs border border-orange-200">
                       {newEmp?.fullName?.charAt(0) || 'N'}
                     </div>
                     <div>
@@ -2460,7 +2460,7 @@ export default function AdminAssetsPage() {
           <div className="bg-white rounded-2xl border border-slate-200 shadow-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-6 space-y-5">
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
               <div className="flex items-center gap-2.5">
-                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#FFF7ED] text-orange-500 border border-[#FED7AA]/60">
+                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-orange-50 text-orange-500 border border-orange-200/60">
                   <Laptop className="h-5 w-5" />
                 </div>
                 <div>
@@ -2539,7 +2539,7 @@ export default function AdminAssetsPage() {
 
             {/* Current Assignment Details */}
             {selectedAsset.assignedTo ? (
-              <div className="rounded-xl border border-[#FED7AA]/80 bg-[#FFF7ED]/50 p-4 space-y-1.5 text-xs">
+              <div className="rounded-xl border border-orange-200/80 bg-orange-50/50 p-4 space-y-1.5 text-xs">
                 <h4 className="font-bold text-slate-900 flex items-center gap-1.5">
                   <UserCheck className="h-4 w-4 text-orange-500" />
                   Currently Assigned Personnel
@@ -2573,7 +2573,7 @@ export default function AdminAssetsPage() {
                     <div key={i} className="p-3 hover:bg-slate-50/50 space-y-1">
                       <div className="flex items-center justify-between font-semibold text-slate-800">
                         <span>{h.employeeName} ({h.employeeId})</span>
-                        <span className={`text-[10px] px-2 py-0.5 rounded-full ${h.status === 'ACTIVE' ? 'bg-[#FFF7ED] text-orange-700 border border-[#FED7AA]' : 'bg-slate-100 text-slate-600'}`}>
+                        <span className={`text-[10px] px-2 py-0.5 rounded-full ${h.status === 'ACTIVE' ? 'bg-orange-50 text-orange-700 border border-orange-200' : 'bg-slate-100 text-slate-600'}`}>
                           {h.status}
                         </span>
                       </div>
