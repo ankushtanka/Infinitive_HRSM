@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, Suspense } from 'react';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import Image from 'next/image';
 import { useAuthStore } from '@/store/authStore';
@@ -22,6 +22,9 @@ import {
 
 function LoginFormContent() {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const portalRole = searchParams.get('portalRole')?.toLowerCase();
+  const validPortalRole = ['admin', 'manager', 'employee', 'intern'].includes(portalRole || '') ? portalRole : undefined;
   const { login, requestOtp, isAuthenticated, isHydrated, getRoleDashboardRoute } = useAuthStore();
 
   const [authMode, setAuthMode] = useState<'PASSWORD' | 'OTP'>('PASSWORD');
@@ -52,7 +55,7 @@ function LoginFormContent() {
     setSuccessMessage(null);
 
     try {
-      const res = await login({ identifier: identifier.trim(), password, rememberMe });
+      const res = await login({ identifier: identifier.trim(), password, rememberMe, portalRole: validPortalRole as 'admin' | 'manager' | 'employee' | 'intern' | undefined });
 
       if (res.requiresTwoFactor && res.twoFactorToken) {
         router.push(`/verify-otp?email=${encodeURIComponent(identifier.trim())}&twoFactorToken=${res.twoFactorToken}`);
@@ -84,11 +87,12 @@ function LoginFormContent() {
     setSuccessMessage(null);
 
     try {
-      const res = await requestOtp(identifier.trim());
+      const res = await requestOtp(identifier.trim(), validPortalRole as 'admin' | 'manager' | 'employee' | 'intern' | undefined);
       if (res.success) {
         setSuccessMessage(res.message || 'A 6-digit verification code has been sent to your email.');
         setTimeout(() => {
-          router.push(`/verify-otp?email=${encodeURIComponent(identifier.trim().toLowerCase())}`);
+          const portalQuery = validPortalRole ? `&portalRole=${validPortalRole}` : '';
+          router.push(`/verify-otp?email=${encodeURIComponent(identifier.trim().toLowerCase())}${portalQuery}`);
         }, 1200);
       } else {
         setErrorMessage(res.message || 'Failed to send OTP verification code.');
@@ -139,7 +143,7 @@ function LoginFormContent() {
           <div className="mb-4 inline-flex items-center gap-2 rounded-full bg-orange-100/80 px-3.5 py-1.5 text-[10px] font-extrabold uppercase tracking-[0.12em] text-orange-800 ring-1 ring-orange-200/70">
             <Lock className="h-3.5 w-3.5" /> Secure workspace
           </div>
-          <h1 className="text-4xl font-extrabold leading-none tracking-[-0.045em] text-slate-950 sm:text-5xl">Welcome back</h1>
+          <h1 className="text-4xl font-extrabold leading-none tracking-[-0.045em] text-slate-950 sm:text-5xl">{validPortalRole ? `${validPortalRole[0].toUpperCase()}${validPortalRole.slice(1)} sign in` : 'Welcome back'}</h1>
           <p className="mt-2 text-sm leading-6 text-slate-500 sm:text-base">Sign in to your Infinitive Cloud account.</p>
         </div>
 

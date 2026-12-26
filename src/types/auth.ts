@@ -27,6 +27,7 @@ export interface LoginPayload {
   identifier: string; // Email or Employee ID
   password: string;
   rememberMe?: boolean;
+  portalRole?: 'admin' | 'manager' | 'employee' | 'intern';
 }
 
 export interface LoginResponse {
